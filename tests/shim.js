@@ -1,0 +1,1 @@
+<script>window.districtTick=()=>{const x=()=>P.inCar&&PCAR?PCAR.x:P.x, z=()=>P.inCar&&PCAR?PCAR.z:P.z; for(let n=0;n<300&&wantedUnits(x(),z()).length;n++) worldTick(.3); WORLD.t=0; worldTick(.3); flushWorldProps(); return false;}; window.doDistrictLoad=()=>districtTick();</script>

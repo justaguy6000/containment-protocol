@@ -1,0 +1,89 @@
+Third-party assets used by Containment Protocol
+================================================
+
+Human avatars and animations (assets/avatars/*.glb)
+  Microsoft Rocketbox Avatar Library — https://github.com/microsoft/Microsoft-Rocketbox
+  Converted to glTF (textures downscaled, animations retargeted). Licensed under the MIT License:
+
+    MIT License
+    
+    Copyright (c) 2020 Microsoft
+    
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+    
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+    
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+Props, surface textures and HDRI sky (assets/props/*.glb, assets/tex/*)
+  Poly Haven — https://polyhaven.com — CC0 1.0 (public domain).
+  Models: fire_hydrant, metal_trash_can, street_lamp_01, concrete_road_barrier, concrete_road_barrier_02, potted_plant_01, potted_plant_02, potted_plant_04, modular_street_seating, planter_box_01,
+    sofa_02, modern_arm_chair_01, metal_office_desk, steel_frame_shelves_01, steel_frame_shelves_02, CashRegister_01, round_wooden_table_01, dining_chair_02, WetFloorSign_01, fire_alarm,
+    korean_fire_extinguisher_01, security_camera_02, medical_box, wall_clock, industrial_microscope, chemistry_set, plastic_crate_01, cardboard_box_01, ammo_box, wooden_military_crate,
+    clipboard, projector_screen, vintage_microwave, metal_stool_01, security_light, utility_box_01, utility_box_02, exterior_aircon_unit, water_manhole_cover, covered_car, old_tyre,
+    rollershutter_door, shrub_02, island_tree_01 (decimated, textures downscaled).
+  Textures: asphalt_02, asphalt_04, concrete, concrete_pavement, concrete_tile_facade, brick_wall_001, painted_plaster_wall, floor_tiles_04, sparse_grass, metal_plate, rectangular_facade_tiles.
+  HDRI: kloofendal_48d_partly_cloudy_puresky.
+  Interior furniture (loaded inside the downtown towers): GothicBed_01, Sofa_01, sofa_03, ArmChair_01, mid_century_lounge_chair, modern_coffee_table_01,
+    side_table_01, ClassicNightstand_01, Chandelier_01, modern_ceiling_lamp_01, hanging_picture_frame_02, standing_picture_frame_01, ornate_mirror_01,
+    drawer_cabinet, modern_wooden_cabinet, throw_pillows_01, electric_stove, CoffeeCart_01, vintage_suitcase, classic_laptop, ceiling_fan (textures downscaled).
+  Flats and offices in every building: dining_table, wooden_bookshelf_worn, painted_wooden_cabinet, GothicCabinet_01, painted_wooden_nightstand,
+    ceramic_vase_01, hanging_picture_frame_01, fancy_picture_frame_01, desk_lamp_arm_01, television_02, vintage_electric_kettle, wooden_cutting_board,
+    pot_enamel_01, wine_bottles_01, plunger, all_purpose_cleaner, rubber_duck_toy, wicker_basket_01, office_notepads, stationery_supplies,
+    binder_notebook, vintage_stapler, gaming_console, boombox, alarm_clock_01 (textures downscaled).
+  Interior surfaces: laminate_floor_02, herringbone_parquet, marble_01, floor_tiles_06, rounded_square_tiled_wall, interior_tiles, kitchen_wood.
+  Building fronts (assets/tex/kit_*): window modules from modular_urban_apartments_facade and modular_factory_facade,
+    rendered to colour / normal / gloss textures.
+
+Skyscraper facade materials (assets/tex/facade0*)
+  ambientCG — https://ambientcg.com — CC0 1.0 (public domain).
+  Materials: Facade001, Facade006, Facade018A, Facade019A, Facade020A, Facade021A (normal and roughness maps downscaled).
+  Interior materials: Carpet012, Wallpaper001A (downscaled to 512 px).
+
+Modelled in the game itself (no free model exists for these): door leaves, frames and hardware, toilets, basins and vanities,
+bathtubs and showers, fridges and fitted kitchens — finished with the real materials listed above.
+
+Vehicles (assets/vehicles/*.glb)
+  by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky), licensed under CC-BY-4.0
+  (http://creativecommons.org/licenses/by/4.0/). Textures downscaled and repacked into .glb; some cars are repainted in game.
+  "Fairheaven LT '80 - Low poly model" https://sketchfab.com/3d-models/fairheaven-lt-80-low-poly-model-e2678da920cc4be68dbc193727919ffb
+  "Fairheaven LT '80 Cop Cruiser - Low poly model" https://sketchfab.com/3d-models/fairheaven-lt-80-cop-cruiser-low-poly-model-61766c1e6e1e4b2b803c174f33433a74
+  "Negotiator '80 - Low poly model" https://sketchfab.com/3d-models/negotiator-80-low-poly-model-892b2684fb37442299bfad9222cf331c
+  "LCT 3000 '95 - Low poly model" https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa
+  "Shvan '92 - Low poly model" https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f
+  "MD '84 Armored - Low poly model" https://sketchfab.com/3d-models/md-84-armored-low-poly-model-26e809cce40e4359a3199649f12ef295
+  "Canyon '75 Taxi - Low poly model" https://sketchfab.com/3d-models/canyon-75-taxi-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4
+  "Shvan '92 Ambulance - Low Poly model" https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484
+  "Riverside '88 - Low poly model" https://sketchfab.com/3d-models/riverside-88-low-poly-model-8509a7f82665442592627940b7a1cfab
+  "Kiri '86 - Low poly model" https://sketchfab.com/3d-models/kiri-86-low-poly-model-5c17c582ef9549798f694b660feea42a
+
+Guns (assets/guns/*.glb) and the ending's freight truck (assets/vehicles/semi.glb), from Sketchfab, licensed under CC-BY-4.0
+(http://creativecommons.org/licenses/by/4.0/). Rigged models baked to static meshes; textures downscaled and repacked.
+  g17: "Low-Poly G17" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-g17-60efc54ac59e47d18bdff94b2f5144ff
+  p320: "Sig Sauer P320 M18" by N-Gon (https://sketchfab.com/NGon001) — https://sketchfab.com/3d-models/sig-sauer-p320-m18-e51207a7d4b5436fa89230a787bae914
+  m9: "Low-Poly Beretta 92fs" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-beretta-92fs-859943889553467eaa0203400117c595
+  fn57: "FN Five-seveN" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/fn-five-seven-b896f7b001864805ae09bb2280b1795a
+  deagle: "Low-Poly Desert Eagle" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-desert-eagle-b81da261345f4462b2c4412352162287
+  r870: "Low-Poly Remington 870" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-remington-870-8766498ce778479aa03c3b6078937510
+  bm4: "Low-Poly Benelli M4 Super 90" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-benelli-m4-super-90-caea90a9470143b69e6042f75b9c59cc
+  mp5: "Low-Poly HK MP5" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-hk-mp5-80980f757c2c463ebc73460a31611652
+  vector: "Low-Poly Kriss Vector" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-kriss-vector-ec2fb60fecaf4aea94b681a52ec7bc26
+  apc9: "Low-Poly MP9" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-mp9-0d1122bae88b45509205d24c884d11e1
+  p90: "Low-Poly FN P90" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-fn-p90-96b61ebbbf154843b621ebf7f48647fc
+  m4: "Low-Poly M4a1" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-m4a1-8cab1cbeb82c4396a154f9fc8771417b
+  akm: "Low-Poly AKM" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-akm-849b7cdf8622487485febc40db89e734
+  hk416: "Low-Poly HK416" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-hk416-059e968f6f764357880807c62c117ab7
+  scarh: "Low-Poly FN SCAR-L" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-fn-scar-l-b1e821e1e3464bdca3b34531c06f2952
+  semi: "Logistics Semi-Truck - 3D Model" by Nez1x75 (https://sketchfab.com/Nez1x75) — https://sketchfab.com/3d-models/logistics-semi-truck-3d-model-cd48bf440b4d4f3a8a7c93b5926be663

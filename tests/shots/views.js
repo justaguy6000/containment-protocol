@@ -1,0 +1,83 @@
+<script>
+window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c);
+const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabled){setTimeout(__go,300);return;}
+ try{ const v=location.hash.slice(1); document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q==='mid'));
+  const eng=['ctrl','panel','hall','hallfloor','turb'].includes(v); document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.r===(eng?'engineer':'guard')));
+  VIDEO.render=+(new URLSearchParams(location.search).get('rd')||4); VIDEO.builder='threaded';
+  $('pname').value='Alex'; startGame(); G.paused=false; INPUT.locked=true; damagePlayer=()=>{};
+  const run=n=>{for(let i=0;i<n;i++)step(1/30);};
+  const at=(x,z,y,tx,tz,p)=>{P.x=x;P.z=z;P.y=y;P.yaw=Math.atan2(-(tx-x),-(tz-z));P.pitch=p||0;};
+  if(v.startsWith('cut')){ const X=+v.slice(3); run(5); if(!ASSETS.semi){ const gl=new THREE.GLTFLoader(); gl.load('assets/vehicles/semi.glb',g=>{ASSETS.semi=prepSemi(g.scene);}); } }
+  if(v.startsWith('cut')) setTimeout(()=>{ const X=+v.slice(3); truckEnding(); let n=0; while(CUT.t<X && n<5000){ updateCut(1/30); n++; } updateCut=()=>{}; },4000);
+  if(v==='wanted'){ at(0,20,0,0,12.2,0); run(10); friendlyHit(NPC.nair, 999); run(4); }
+  if(v==='inv'){ at(-11.3,13.2,0,-17,21,.02); run(20); G.money=900; buyOutfit('hoodie'); closeUI(); INV.add({t:'mask'}); INV.add({t:'gun',id:'akm',mags:1}); P.mask=true; refreshLook(); openInv(); invSel='s2'; drawInv(); }
+  const goD=(x,z)=>{ P.x=x; P.z=z; P.y=0; for(let n=0;n<300 && wantedUnits(x,z).length;n++) worldTick(.3); WORLD.t=0; worldTick(.3); flushWorldProps(); };
+  const enterRe=(re,cb)=>{ goD(600,-5); const e=INTERACTS.find(i=>i.dyn?(/Open the door — /.test(i.dyn())&&re.test('Enter '+i.dyn().replace('Open the door — ',''))):re.test(i.label||'')); window.__E=e; P.x=e.x;P.z=e.z; e.act(); e.act(); setTimeout(()=>{ if(!INTERIOR.on){ const E=BLDG.open&&BLDG.open[0]; if(E) enterBuilding(E.T,true); } },600); setTimeout(cb,3800); };
+  const fixUI=()=>{ G.paused=false; $('pause').hidden=true; };
+  const flatAt=(d)=>{ const side=Math.sign(d.z-INTERIOR.oz), rx0=d.x-1.3; return (u,v)=>[rx0+u, d.z+side*v]; };
+  const look=(F,u,v,tu,tv,p)=>{ const [x,z]=F(u,v),[tx,tz]=F(tu,tv); at(x,z,0,tx,tz,p||0); };
+  const OFF=/LLP|Insurance|Analytics|Engineering|Capital|Media|Partners|Logistics|Architects|Software|Accounting|Brokers|Consulting|Title/;
+  if(v==='entr'){ goD(600,-5); const e=INTERACTS.find(i=>/^Enter /.test(i.label||'')&&!OFF.test(i.label)); const T=e; at(e.x,e.z,0,e.x,e.z,0); const dx=e.x-P.x; /* step back from the door along the way out */ const out=e; const inter=INTERACTS.indexOf(e); const tt=e; const b=(()=>{let best=null,bd=1e9; for(const k of INTERACTS) if(k===e){} return null;})(); const vx=e.x-600, vz=e.z+5; P.x=e.x; P.z=e.z; const T2=null; setTimeout(()=>{},0); const ex=e.x, ez=e.z; const nrm=(()=>{ for(const [nx,nz] of [[0,-1],[0,1],[-1,0],[1,0]]) if(!pointSolid(ex+nx*3,1,ez+nz*3)&&pointSolid(ex-nx*1.2,1,ez-nz*1.2)) return [nx,nz]; return [0,-1]; })(); at(ex+nrm[0]*5.5+nrm[1]*1.5, ez+nrm[1]*5.5+nrm[0]*1.5, 0, ex-nrm[0]*.6, ez-nrm[1]*.6, .14); run(20); }
+  if(v==='flatL'||v==='flatK'||v==='flatB'||v==='flatR'||v==='pick'||v==='kick'){ enterRe(/^Enter (?!.*(LLP|Insurance|Analytics|Engineering|Capital|Media|Partners|Logistics|Architects|Software|Accounting|Brokers|Consulting|Title))/, ()=>{ goFloor(2); setTimeout(()=>{ fixUI(); const d=DOORS.find(d=>d.room&&d.locked); const F=flatAt(d);
+      if(v==='pick'){ const side=Math.sign(d.z-INTERIOR.oz); at(d.x+.25,d.z-side*.85,0,d.x+.4,d.z,0); startLockpick(d); for(let i=0;i<70;i++) step(1/30); G.paused=true; }
+      else if(v==='kick'){ const side=Math.sign(d.z-INTERIOR.oz); at(d.x,d.z-side*1.1,0,d.x+.4,d.z,0); startKick(d); for(let i=0;i<12;i++) step(1/30); G.paused=true; }
+      else { breakIn(d,false); for(const a of ACTORS) if(a.resident) removeActor(a); for(const dd of DOORS) if(dd.styled&&!dd.room) { dd.locked=false; openDoor(dd,P.x,P.z,999); }
+        if(v==='flatL') look(F,5.0,3.0,9.6,7.6,.02); if(v==='flatK') look(F,8.4,4.6,5.6,.4,.18); if(v==='flatB') look(F,4.3,3.4,0,3.0,-.1); if(v==='flatR') look(F,4.2,5.2,-.2,7.4,.12); run(12); fixUI(); } },3200); }); }
+  if(v==='hotelB'){ goD(600,600); enterTower(0); setTimeout(()=>{goFloor(9); setTimeout(()=>{ fixUI(); const d=DOORS.find(d=>d.room); breakIn(d,false); for(const a of ACTORS) if(a.resident) removeActor(a); const side=Math.sign(d.z-INTERIOR.oz), rx0=d.x-2.9; for(const dd of DOORS) if(dd.styled&&!dd.room){dd.locked=false;openDoor(dd,P.x,P.z,999);} at(rx0+1.9+.9,d.z+side*1.45,0,rx0-.3,d.z+side*2.2,.2); run(12); fixUI(); },3200);},3200); }
+  if(v==='office'){ enterRe(OFF, ()=>{ goFloor(2); setTimeout(()=>{ fixUI(); at(INTERIOR.ox-24,INTERIOR.oz-8,0,INTERIOR.ox+6,INTERIOR.oz+4,.06); run(12); fixUI(); },3200); }); }
+  if(v==='alobby'){ enterRe(/^Enter (?!.*(LLP|Insurance|Analytics|Engineering|Capital|Media|Partners|Logistics|Architects|Software|Accounting|Brokers|Consulting|Title))/, ()=>{ fixUI(); at(INTERIOR.ox-1,INTERIOR.oz-4.5,0,INTERIOR.ox+3,INTERIOR.oz+5,.05); run(12); fixUI(); }); }
+  if(v==='olobby'){ enterRe(OFF, ()=>{ fixUI(); at(INTERIOR.ox-6,INTERIOR.oz-7,0,INTERIOR.ox+2,INTERIOR.oz+7,.06); run(12); fixUI(); }); }
+  if(v==='opts'){ run(5); openOptions('video'); }
+  if(v==='edge'){ goD(-300,-300); at(-315,-300,0,-420,-300,.05); run(20); }
+  if(v==='storesS'){ goD(600,-330); at(560,-322,0,640,-380,.08); run(20); }
+  if(v==='drive'){ at(PCAR.x+1,PCAR.z,0,PCAR.x,PCAR.z,0); enterCar(); run(15); }
+  if(v==='chase'){ at(PCAR.x+1,PCAR.z,0,PCAR.x,PCAR.z,0); enterCar(); camMode=0; run(40); }
+  if(v==='carsSt'){ goD(600,-5); const V=TRAFFIC.slice().sort((a,b)=>Math.hypot(a.x-600,a.z+5)-Math.hypot(b.x-600,b.z+5))[0]; V.spd=0; V.cur=0; const sx=V.x+Math.cos(V.h)*5.5+Math.sin(V.h)*3, sz=V.z-Math.sin(V.h)*5.5+Math.cos(V.h)*3; at(sx,sz,0,V.x,V.z,.08); for(let i=0;i<8;i++) step(1/30); camera.position.set(sx,1.6,sz); vehicleDetailTick(1); }
+  if(v==='nightSt'){ goD(600,-5); SKY.h=21.7; SKY.cloud=SKY.tc=0; SKY.rain=SKY.tr=0; skyTick(.01); at(628,-60,0,700,-40,.04); run(20); SKY.envT=0; skyTick(.01); }
+  if(v==='rainSt'){ goD(600,-5); SKY.h=15; SKY.cloud=SKY.tc=1; SKY.rain=SKY.tr=1; skyTick(.01); at(628,-60,0,700,-40,.04); run(20); SKY.envT=0; skyTick(.01); }
+  if(v==='entrOpen'){ goD(600,-5); const e=INTERACTS.find(i=>i.dyn&&/Open the door — /.test(i.dyn())&&!OFF.test(i.dyn())); e.act(); for(let i=0;i<30;i++) step(1/30); const E=BLDG.open[0]; const [ex,ez]=E.W(1.2,4.2), [tx,tz]=E.W(0,0); at(ex,ez,0,tx,tz,.06); run(5); }
+  if(v==='liftIn'){ enterRe(OFF, ()=>{ fixUI(); const E=ELEVS[0]; E.target=1; E.hold=99; E.open=1; liftTick(.01); at(E.cab[0]-E.nx*.6,E.cab[1]-E.nz*.6,0,E.cab[0]+E.nx*6,E.cab[1]+E.nz*6,.02); run(10); fixUI(); }); }
+  if(v==='liftOut'){ enterRe(OFF, ()=>{ fixUI(); const E=ELEVS[0]; E.target=1; E.hold=99; E.open=.55; liftTick(.01); at(E.x+E.nx*3.5+E.tx*1.2,E.z+E.nz*3.5+E.tz*1.2,0,E.x,E.z,.0); run(10); fixUI(); }); }
+  if(v==='stairs'){ enterRe(/^Enter |Walk in|Open the door/, ()=>{ fixUI(); const S=STAIRS[0]; at(S.x+S.nx*.9,S.z+S.nz*.9,0,S.x-S.nx*4,S.z-S.nz*4,-.15); run(10); fixUI(); }); }
+  if(v==='crawl'){ goD(600,-5); const a=ACTORS.find(a=>!a.gone&&a.alive&&a.role==='ped'&&Math.hypot(a.x-600,a.z+5)<120); a.role='civ'; a.path2=null; downActor(a); a.downT=2; P.x=a.x-4; P.z=a.z-4; for(let i=0;i<45;i++) step(1/30); at(a.x-3.2,a.z-3.2,0,a.x,a.z,-.25); run(3); }
+  if(v==='vmGun'){ G.prim='hk416'; switchWeapon('prim'); at(5,17.4,0,5,10,0); run(40); }
+  if(v==='vmAds'){ G.prim='akm'; switchWeapon('prim'); at(5,17.4,0,5,10,0); run(30); INPUT.rdown=true; run(30); }
+  if(v==='vmPistol'){ G.side='g17'; switchWeapon('side'); at(5,17.4,0,5,10,0); run(40); }
+  if(v==='semiTest'){ at(0,48,0,0,70,.05); new THREE.GLTFLoader().load('assets/vehicles/semi.glb',g=>{ const P_=prepSemi(g.scene); const grp=new THREE.Group(); for(const p of P_){ const m=new THREE.Mesh(p.geo,p.mat); grp.add(m);} const m2=new THREE.Mesh(P_[0].geo,new THREE.MeshBasicMaterial({map:P_[0].mat.map})); m2.position.x=6; grp.add(m2); grp.position.set(-3,0,64); grp.rotation.y=Math.PI/2; scene.add(grp); console.log('OK semi '+P_[0].mat.type+' map '+(P_[0].mat.map&&P_[0].mat.map.image&&P_[0].mat.map.image.width)); run(10); }); }
+  if(v==='storesSt'){ goD(600,0); at(628,-60,0,700,-40,.04); run(30); }
+  if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
+  if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }
+  if(v==='downtownSt'){ goD(600,600); at(452,452,0,585,560,.22); run(30); }
+  if(v==='lobbyT'){ goD(600,600); enterTower(0); setTimeout(()=>{ at(INTERIOR.ox+1, INTERIOR.oz-10.5, 0, INTERIOR.ox-6, INTERIOR.oz+6, .12); run(10); G.paused=false; $('pause').hidden=true; },3000); }
+  if(v==='corrT'){ goD(600,600); enterTower(0); setTimeout(()=>goFloor(9),3000); setTimeout(()=>{ at(INTERIOR.ox-29, INTERIOR.oz+.3, 0, INTERIOR.ox+30, INTERIOR.oz, .02); run(10); G.paused=false; $('pause').hidden=true; },5200); }
+  if(v==='roomT'){ goD(600,600); enterTower(0); setTimeout(()=>goFloor(9),3000); setTimeout(()=>{ const d=DOORS.find(d=>d.room); breakIn(d,false); const sgn=Math.sign(d.z-INTERIOR.oz); at(d.x-.3, d.z+sgn*.9, 0, d.x+3.6, d.z+sgn*6.5, .05); run(10); G.paused=false; $('pause').hidden=true; },5200); }
+  if(v==='lodV'){ goD(600,600); at(546,432,0,560,250,.06); run(20); }
+  if(v==='lodM'){ goD(600,0); at(546,355,0,560,560,.12); run(20); }
+  if(v==='lobby2'){ at(3,21,0,-4.6,16,.05); run(30); }
+  if(v==='cafe3'){ at(-11.3,13.2,0,-17,21,.02); run(30); }
+  if(v==='storage'){ at(-11,7,0,-6,-6,.05); run(30); }
+  if(v==='lab'){ at(-22,6.5,0,-22,-3,-.2); run(30); }
+  if(v==='armory'){ at(-22,22.5,0,-28,15,-.12); run(30); }
+  if(v==='front'){ at(-6,30.5,0,-30,22,.1); run(40); }
+  if(v==='back'){ at(16,-36.3,0,2,-34.3,.06); run(30); }
+  if(v==='corr'){ at(-4,10,0,-20,11.6,.0); run(30); }
+  if(v==='blood2'){ at(0.6,16,0,0,12.2,-.05); run(20); const b=()=>{bloodBurst(0.2,1.35,13.3, -.1,0,-1, 1.8,0); woundSpray(0.2,1.35,13.3,-.1,0,-1,NPC.nair,'5.56×45mm');}; b(); for(let i=0;i<4;i++) step(1/30); G.paused=true; }
+  if(v==='cafe2'){ at(-19,-77.5,0,-19,-84.8,.14); run(30); }
+  if(v==='lobbyw'){ at(-4.5,15.5,0,-9.85,13.6,.05); run(30); }
+  if(v==='labdoor'){ at(-20.5,10.8,0,-22,8,.22); run(30); }
+  if(v==='tunnel2'){ at(-10.3,-25,B1,-8.8,-30,0); run(30); }
+  if(v==='cafe'){ at(-2,-56,0,-19,-83,-.04); run(40); }
+  if(v==='ctrl'){ at(13,-62.8,B1,26.5,-62,.02); run(30); }
+  if(v==='panel'){ at(23.4,-61.2,B1,26.5,-62,.0); run(10); openReactor(); R_.alarms.lop=true; updatePanel(); }
+  if(v==='hall'){ at(2,-67.6,B1,9,-89,-.42); run(30); }
+  if(v==='hallfloor'){ at(23,-77,HALL,8,-93,.12); run(30); }
+  if(v==='turb'){ at(-20,-68,HALL,-20,-100,.08); run(30); }
+  if(v==='tunnel'){ at(-10.5,-14,B1,-10.5,-50,0); run(30); }
+  if(v==='annex'){ at(-6,-38.5,0,6,-60,.12); run(40); }
+  if(v==='blood'){ at(1.5,15.2,0,0,12.17,-.05); run(20); woundSpray(0.3,1.35,13.4,0,0,-1,NPC.nair,'5.56×45mm'); woundSpray(-.4,1.2,13.6,0,-.1,-1,NPC.nair,'9×19mm'); for(let i=0;i<6;i++) bulletHole(-1+i*.35,1.1+Math.sin(i)*.3,12.33,0,0,1,i%2); bloodPool(0.5,13.9,0); run(60); }
+  if(v==='dg'){ at(-19,-101.2,0,-19,-110,-.12); run(30); }
+  if(v==='flags'){ at(-26,49,0,-20,41.4,.3); run(30); }
+  console.log('OK view '+v);
+ }catch(e){console.log('ERR '+e.stack)} };
+setTimeout(__go,500);
+</script>

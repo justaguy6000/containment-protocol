@@ -1,0 +1,40 @@
+name: tests
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: 'Screenshot views to render (space separated; see tests/shots/views.js)'
+        default: 'storesSt downtownSt entrOpen flatL flatK office liftOut nightSt rainSt vmGun cut8 cut17'
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [logic10, logic11, logic13, logic14, logic15, logic16, logic18, logic19, world, buildings, vehicles, life, guns]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ${{ matrix.test }}
+        run: NICE= tests/run-logic.sh ${{ matrix.test }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'log-${{ matrix.test }}', path: 'out/*.log' }
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render screenshots (part ${{ matrix.part }} of 4)
+        run: |
+          V="${{ github.event.inputs.shots || 'storesSt downtownSt entrOpen flatL flatK office liftOut nightSt rainSt vmGun cut8 cut17' }}"
+          set -- $V; mine=""; i=0; for v in "$@"; do [ $((i % 4)) = ${{ matrix.part }} ] && mine="$mine $v"; i=$((i+1)); done
+          [ -n "$mine" ] && NICE= tests/run-shots.sh $mine || echo nothing to render
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.part }}', path: 'out/shots/*.png' }
