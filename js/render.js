@@ -74,11 +74,10 @@ function installHeightFog() {
 #endif`;
   C.fog_vertex = `#ifdef USE_FOG
   vFogDepth = - mvPosition.z;
-  vec4 fogW = vec4( transformed, 1.0 );
-  #ifdef USE_INSTANCING
-    fogW = instanceMatrix * fogW;
-  #endif
-  vFogWorld = ( modelMatrix * fogW ).xyz;
+  /* world position from the view-space one (the view matrix is a pure rotation + translation): works in every shader,
+     sprites included, which have no 'transformed' */
+  vec3 fogP = mvPosition.xyz - viewMatrix[3].xyz;
+  vFogWorld = vec3( dot( viewMatrix[0].xyz, fogP ), dot( viewMatrix[1].xyz, fogP ), dot( viewMatrix[2].xyz, fogP ) );
 #endif`;
   C.fog_pars_fragment = `#ifdef USE_FOG
   uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogWorld;
