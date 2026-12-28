@@ -63,7 +63,7 @@ function prepInfected(n, g) {
 // ---------------------------------------------------------------- the blast
 function aftermathStart() {
   if (AFTER.phase || !G || G.ended) return;
-  AFTER.phase = 'blast'; AFTER.t = 0; G.phase = 'after'; closeUI(); loadAftermath(); G.hideT = null;
+  AFTER.phase = 'blast'; AFTER.t = 0; G.phase = 'after'; if (G.ui) closeUI(); loadAftermath(); G.hideT = null;
   const [bx, bz] = AFTER.blast, inside = typeof INTERIOR !== 'undefined' && INTERIOR.on, T = inside ? INTERIOR.tower : null;
   const wp = inside ? (T.x != null ? [T.x, T.z] : T.door) : playerXZ(), d = Math.hypot(wp[0] - bx, wp[1] - bz);
   AFTER.ctx = { inside, T, d, wx: wp[0], wz: wp[1] };
