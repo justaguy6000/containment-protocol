@@ -772,7 +772,7 @@ function nearInstitute(x, z) { return x > -60 && x < 60 && z > -70 && z < 60; }
 function onDischarge() {
   let screamed = false;
   if (!nearInstitute(P.x, P.z) || (typeof INTERIOR !== 'undefined' && INTERIOR.on)) {
-    panicAround(P.x, P.z, 45); // screams, people running for it
+    panicAround(P.x, P.z, typeof INTERIOR !== 'undefined' && INTERIOR.on ? 400 : 130); // gunfire carries: the whole floor indoors, blocks around outdoors
     if (!WANTED.stars && G.time - (G.pubShotT || -99) > 20) { G.pubShotT = G.time; if (typeof witnessCrime === 'function') witnessCrime(1, 'firing a gun in public', 45); }
     return;
   }

@@ -199,7 +199,9 @@ function panicAround(x, z, r) {
   for (const a of ACTORS) {
     if (!a.alive || a.gone || a.downed || a.team !== 'civ' || a.fleeing || G.hostage === a) continue;
     const d = Math.hypot(a.x - x, a.z - z); if (d > r) continue;
-    if (d > 14 && !los(a.x, 1.6, a.z, P.x, 1.5, P.z)) continue;
+    const indoor = a.x > 3000; // inside a building everyone on the floor hears it; outside, the bang carries ~90 m, further only if they see it
+    if (!indoor && d > 90 && !los(a.x, 1.6, a.z, P.x, 1.5, P.z)) continue;
+    if (d > 20) { a.fleeDelay = G.time + d / 60 + rand(0, .8); } // far away: a beat before they realise
     a.sit = false; a.routine = null; a.path.length = 0;
     if (Math.random() < .25 && d < 8) { a.scaredT = rand(8, 15); a.scaredPose = 'cower'; } // some freeze
     else { a.fleeing = true; a.fleeT = 0; a.scaredT = 0; }
@@ -209,9 +211,20 @@ function panicAround(x, z, r) {
 // where a scared person runs to: outdoors, away from you; indoors, the nearest exit (lift, stairs, street door)
 function fleeTick(a, dt) {
   a.fleeT = (a.fleeT || 0) + dt; a.sit = false; a.pose = null; a.crouch = 0;
+  if (a.fleeDelay && G.time < a.fleeDelay) { a.moveSpd = 0; a.lookAt = [P.x, P.z, 1.6]; return; } // still taking it in
   if (a.x > 3000 && INAV) {
-    if (!a.path.length) { const ex = INAV.pois.filter(p => /lift|elevator|stairs|leave|exit/i.test(p.label)); if (ex.length) { const e = ex.sort((p, q) => Math.hypot(q.x - P.x, q.z - P.z) - Math.hypot(p.x - P.x, p.z - P.z) + (Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z)) * .6)[0]; setGoal(a, e.x, e.z); a.fleeExit = true; } }
-    if (followPath(a, 4.2, dt) && a.fleeExit && !a.path.length) removeActor(a);
+    // indoors: pathfind to the exit that's furthest from you relative to how close it is to them (lift, stairs, street door)
+    if (!a.path.length && !a.liftE) { const ex = INAV.pois.filter(p => /lift|elevator|stairs|leave|exit/i.test(p.label)); if (ex.length) { const e = ex.sort((p, q) => Math.hypot(q.x - P.x, q.z - P.z) - Math.hypot(p.x - P.x, p.z - P.z) + (Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z)) * .6)[0]; setGoal(a, e.x, e.z); a.fleeExit = e; if (!a.path.length) { const dx = a.x - P.x, dz = a.z - P.z, d = Math.hypot(dx, dz) || 1; setGoal(a, a.x + dx / d * 12, a.z + dz / d * 12); } } }
+    if (a.liftE) { // waiting at the lift: hammer the call button, get in when the doors open
+      const E = a.liftE; a.moveSpd = 0; a.liftT = (a.liftT || 0) + dt; if (typeof liftCall === 'function') liftCall(E);
+      if (E.open > .75) { if (aiMove(a, E.cab[0], E.cab[1], 3.2, dt)) { removeActor(a); } } else if (a.liftT > 14) { a.liftE = null; a.fleeExit = INAV.pois.find(p => /stairs/i.test(p.label)) || null; if (a.fleeExit) setGoal(a, a.fleeExit.x, a.fleeExit.z); }
+      return;
+    }
+    if (followPath(a, 4.2, dt) && a.fleeExit && !a.path.length) {
+      const E = typeof ELEVS !== 'undefined' && /lift|elevator/i.test(a.fleeExit.label || '') ? ELEVS.slice().sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0] : null;
+      if (E && Math.hypot(E.x - a.x, E.z - a.z) < 4) { a.liftE = E; a.liftT = 0; say(shortName(a), pick(['Come on, come on!', 'Open! OPEN!', 'Hurry!']), false, 1.6); }
+      else { const d = DOORS.find(o => Math.hypot(o.x - a.x, o.z - a.z) < 2.5 && !o.locked); if (d) openDoor(d, a.x, a.z, 3); removeActor(a); } // through the stair door / out of the street door
+    }
     return;
   }
   const dx = a.x - P.x, dz = a.z - P.z, d = Math.hypot(dx, dz) || 1;

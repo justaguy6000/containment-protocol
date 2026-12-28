@@ -53,6 +53,7 @@ function goFloorNow(f, stairs) {
 function floorMenu(stairs) {
   const T = INTERIOR.tower, list = [];
   if (INTERIOR.floor !== 0) list.push(0);
+  if (stairs) { for (const f of [INTERIOR.floor + 1, INTERIOR.floor - 1]) if (f > 0 && f <= T.floors && !list.includes(f)) list.push(f); } /* the stairs go one floor at a time too */
   const mine = G.hotelRoom && G.hotelRoom.tower === T.i ? G.hotelRoom.floor : null;
   if (mine && mine !== INTERIOR.floor) list.push(mine);
   if (T.floors <= 9) { for (let f = 1; f <= T.floors; f++) if (f !== INTERIOR.floor && f !== mine && !list.includes(f)) list.push(f); }
@@ -84,7 +85,7 @@ function buildLobby(T, rec) {
   sbox(ox - 6, 0, oz + 4, 6, 1.1, 1, MAT.wood, { cover: true }); sbox(ox - 6, 1.1, oz + 4, 6.2, .06, 1.2, MAT.granite || MAT.black, false); sign(T.hotel ? 'RECEPTION' : 'CONCIERGE', ox - 6, 3.4, z1 - .2, Math.PI, 4, .5, '#13202b', '#f2c230');
   sign(T.name.toUpperCase(), ox, 4.1, z1 - .2, Math.PI, 10, .7, '#13202b', '#f1efe6');
   const clerk = spawnActor({ look: T.hotel ? 'reception' : 'guard', name: T.hotel ? 'Front desk' : 'Concierge', team: 'civ', role: 'civ', x: ox - 6, z: oz + 5.2, h: Math.PI, hp: 60, pose: 'cross' }); clerk.home = [ox - 6, oz + 5.2, Math.PI]; rec.actors.push(clerk);
-  addInteract(ox - 6, 1.3, oz + 3.4, T.hotel ? 'Front desk — book a room' : 'Concierge', () => T.hotel ? hotelDesk(T) : dlg('Concierge', pick(['Residents only past this point, unless you\'re visiting someone.', 'Good evening. Who are you here to see?']), [['Just looking around.', closeUI]]), { r: 2.5 });
+  addInteract(ox - 6, 1.3, oz + 3.4, T.hotel ? 'Front desk — book a room' : 'Concierge', () => T.hotel ? hotelDesk(T) : leaseDesk(T, 'Concierge'), { r: 2.5, dyn: () => T.hotel ? 'Front desk — book a room' : 'Talk to the concierge' });
   // elevators and stairs on the back wall
   // seating groups: a sofa facing two armchairs across a coffee table, under a chandelier (real models)
   const sofaK = T.hotel || T.i % 2 ? 'sofa1' : 'sofa3';
@@ -235,6 +236,20 @@ function searchSpot2Now(st, i, loot, nm) {
   else if (loot === 'minor' && Math.random() < .7) { if (Math.random() < .5) { INV.add({ t: 'loot', name: 'Smartphone', value: 120, wt: .2 }); msg = 'An old smartphone. The pawn shop might want it.'; } else { const c = Math.round(rand(20, 80)); G.money += c; msg = `${money(c)} in loose change and bills.`; } }
   toast(msg, 3);
 }
+// ---------- apartment buildings: the super / concierge rents you a flat ----------
+const LEASE_OPEN = ['Ight, you want a flat?', 'You lookin\' for a place? I got a couple flats open.', 'Hey. You here about the apartment?', 'Need a flat? We got vacancies.', 'You a resident? No? You want a flat, then?'];
+function leaseDesk(T, who) {
+  const top = Math.max(2, T.floors || 6), mine = G.hotelRoom && G.hotelRoom.tower === T.i ? G.hotelRoom : null;
+  if (mine) { dlg(who, pick([`Hey, it's you. You're in ${mine.num}, floor ${mine.floor}. Lifts are behind me.`, `Flat ${mine.num}, floor ${mine.floor} — same as yesterday. Rent's paid up.`]), [['Thanks.', closeUI], ['I want to move out.', () => { G.hotelRoom = null; dlg(who, 'Ight. Leave the keys on the counter.', [['Okay.', closeUI]]); }]]); return; }
+  const offers = [['A one-bed', 850, [2, Math.min(top, 6)]], ['A two-bed with a balcony', 1250, [Math.min(top, 4), Math.min(top, 14)]]]; if (top >= 10) offers.push(['The penthouse', 3400, [top, top]]);
+  const opts = offers.map(([n, price, [f0, f1]]) => { const f = Math.round(rand(f0, f1)), k = Math.floor(rand(0, 4)); return [`${n} on floor ${f} — ${money(price)} a month`, () => {
+    if (G.money < price) { dlg(who, pick(['Come back when you got the money.', 'That\'s first month up front, friend.']), [['Fine.', closeUI]]); return; }
+    G.money -= price; G.hotelRoom = { tower: T.i, floor: f, room: k, num: f * 100 + k + 1 }; AU.ok();
+    dlg(who, `Ight. Flat ${G.hotelRoom.num}, floor ${f}. Here's your keys — don't lose 'em, the locksmith's fifty bucks.`, [['Thanks.', closeUI]]); }]; });
+  opts.push(['Just visiting.', () => dlg(who, pick(['Sign in, then. Who you seeing?', 'Ight, don\'t make a mess.', 'Visitors till ten, then you\'re out.']), [['Okay.', closeUI]])]);
+  opts.push(['No thanks.', closeUI]);
+  dlg(who, pick(LEASE_OPEN) + ` (You have ${money(G.money)}.)`, opts);
+}
 // ---------- the hotel front desk ----------
 function hotelDesk(T) {
   const opts = HOTEL_RATES.map(([n, price, [f0, f1]]) => [`${n} — ${money(price)} / night`, () => {
@@ -243,7 +258,7 @@ function hotelDesk(T) {
   }]);
   if (G.hotelRoom) opts.unshift([`Where is my room again?`, () => dlg('Front desk', `Room ${G.hotelRoom.num}, on floor ${G.hotelRoom.floor}. The elevators are behind you.`, [['Thanks.', closeUI]])]);
   opts.push(['Just looking.', closeUI]);
-  dlg('Grand Helix Hotel — front desk', `Welcome to the Grand Helix. You have ${money(G.money)}.`, opts);
+  dlg('Grand Helix Hotel — front desk', pick(['Hey there — you need a room tonight?', 'Evening! Checking in, or you want a room?', 'Welcome to the Grand Helix. Looking for a room?', 'Hi, hi. Room for one?']) + ` (You have ${money(G.money)}.)`, opts);
 }
 // residents with guns open fire once you are inside their room
 function towerTick(dt) {

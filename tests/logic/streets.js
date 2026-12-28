@@ -20,7 +20,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   P.hp=100; P.alive=true; G.ended=false; damagePlayer=()=>{}; killPlayer=(r)=>console.log('T killPlayer '+r);
   // ---- your car hits a person
   P.x=560; P.z=-100; run(30); let V=TRAFFIC.find(U=>!U.patrol&&Math.hypot(U.x-P.x,U.z-P.z)<120); takeCar(V,false,true); P.inCar=PCAR; run(2);
-  const a=spawnActor({ look:'civilian', name:'Walker', team:'civ', role:'civ', x:PCAR.x+Math.sin(PCAR.h)*2.6, z:PCAR.z+Math.cos(PCAR.h)*2.6, h:0, hp:60, speed:1.3, app:{} });
+  const a=spawnActor({ look:'civilian', name:'Walker', team:'civ', role:'civ', x:PCAR.x+Math.sin(PCAR.h)*1.8, z:PCAR.z+Math.cos(PCAR.h)*1.8, h:0, hp:60, speed:1.3, app:{} });
   PCAR.v=12; carHitsPeople(); log('ran into a person at 43 km/h: alive '+a.alive+' downed '+!!a.downed+' hp '+Math.round(a.hp)); if(a.alive&&!a.downed) log('ERR the person shrugged off a car');
   // ---- reckless driving: no witnesses = no stars; a patrol car watching = stars + pursuit
   WANTED.stars=0; WANTED.hot=false; for(const b of ACTORS) if(b.team==='civ'&&b!==a) b.gone=true; RECK.cd=0; const near=VEH.filter(U=>U!==PCAR&&Math.hypot(U.x-PCAR.x,U.z-PCAR.z)<60).length;

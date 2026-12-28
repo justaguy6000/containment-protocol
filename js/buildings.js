@@ -178,7 +178,7 @@ function makeEntrance(b, f, uid) {
   // what's behind it
   const floors = office ? Math.max(2, Math.floor(b.h / 3.9) - 1) : Math.max(2, Math.floor(b.h / 3.2) - 1);
   const [ox, oz] = W(0, 1.7);
-  const T = { i: 'b' + Math.round((b.x0 + b.x1) / 2) + '_' + Math.round((b.z0 + b.z1) / 2), name: office ? name : `${name}, ${num} ${street}`, short: name, h: b.h, kind, floors: Math.min(floors, 40), door: W(0, .5), out: [ox, oz], outYaw: Math.atan2(-f.nx, -f.nz), w: f.len, generic: true, entrance: E };
+  const T = { i: 'b' + Math.round((b.x0 + b.x1) / 2) + '_' + Math.round((b.z0 + b.z1) / 2), name: office ? name : `${name}, ${num} ${street}`, short: name, h: b.h, kind, floors: Math.min(floors, 90), door: W(0, .5), out: [ox, oz], outYaw: Math.atan2(-f.nx, -f.nz), w: f.len, generic: true, entrance: E };
   const [ix, iz] = W(0, .75);
   E.T = T; addInteract(ix, 1.3, iz, '', () => (E.openA || 0) < -1 ? enterBuilding(T, true) : openEntrance(E), { r: 2.4, dyn: () => (E.openA || 0) < -1 ? `Walk in — ${name}` : `Open the door — ${name}` });
 }
@@ -327,7 +327,8 @@ function buildAptLobby(T, rec) {
   sbox(x1 - .17, 1.2, oz + 2.4, .03, .9, 1.2, MAT.cork || MAT.wood, false); for (let i = 0; i < 5; i++) sbox(x1 - .19, 1.3 + Math.random() * .6, oz + 1.95 + Math.random() * .9, .01, .22, .17, MAT.white, false);
   sign("RESIDENTS' NOTICES", x1 - .19, 2.25, oz + 2.4, -Math.PI / 2, 1.2, .14, '#1d2226', '#f1efe6');
   placeProp('ext', x0 + .3, 0, z1 - .5, Math.PI / 2); placeProp('pullstation', x0 + .2, 1.2, z1 - 1.2, Math.PI / 2);
-  if (T.h > 60) { sbox(ox - 3.5, 0, oz + 1.5, 2.2, 1.05, .7, I.kwood, { cover: true }); sbox(ox - 3.5, 1.05, oz + 1.5, 2.3, .05, .8, I.counter, false); const dm = spawnActor({ look: 'guard', name: 'Doorman', team: 'civ', role: 'civ', x: ox - 3.5, z: oz + 2.3, h: Math.PI, hp: 60, pose: 'cross' }); dm.home = [dm.x, dm.z, dm.h]; rec.actors.push(dm); }
+  if (T.h > 60) { sbox(ox - 3.5, 0, oz + 1.5, 2.2, 1.05, .7, I.kwood, { cover: true }); sbox(ox - 3.5, 1.05, oz + 1.5, 2.3, .05, .8, I.counter, false); const dm = spawnActor({ look: 'guard', name: 'Doorman', team: 'civ', role: 'civ', x: ox - 3.5, z: oz + 2.3, h: Math.PI, hp: 60, pose: 'cross' }); dm.home = [dm.x, dm.z, dm.h]; rec.actors.push(dm); addInteract(ox - 3.5, 1.3, oz + 1.1, '', () => leaseDesk(T, 'Doorman'), { r: 2.2, dyn: () => 'Talk to the doorman' }); }
+  else { const su = spawnActor({ look: 'civilian', name: 'Building super', team: 'civ', role: 'civ', x: ox + 3.2, z: oz + 1.2, h: Math.PI, hp: 60, app: { fem: Math.random() < .3 } }); su.home = [su.x, su.z, su.h]; rec.actors.push(su); su.talkFn = () => leaseDesk(T, 'Super'); addInteract(ox + 3.2, 1.3, oz + .4, '', () => leaseDesk(T, 'Super'), { r: 1.8, dyn: () => 'Talk to the super' }); }
   for (let i = 0; i < (Math.random() * 2 | 0); i++) { const a = spawnActor({ look: 'civilian', name: 'Resident', team: 'civ', role: 'civ', x: ox + rand(-4, 4), z: oz + rand(-3, 2), h: rand(0, TAU), hp: 60, app: { fem: Math.random() < .5 } }); a.home = [a.x, a.z, a.h]; rec.actors.push(a); }
 }
 // ---------- office buildings: lobby ----------
@@ -348,7 +349,10 @@ function buildOfficeLobby(T, rec) {
   sbox(ox, 0, oz + 3.2, 5, 1.1, .8, I.kwood, { cover: true }); sbox(ox, 1.1, oz + 3.2, 5.2, .06, .9, I.granite || MAT.granite, false); monitorAt(ox - 1, 1.16, oz + 3.4, Math.PI); monitorAt(ox + 1.2, 1.16, oz + 3.4, Math.PI);
   const rc = spawnActor({ look: 'reception', name: 'Receptionist', team: 'civ', role: 'civ', x: ox - 1, z: oz + 4.1, h: Math.PI, hp: 60, sit: true, pose: 'type' }); rc.home = [rc.x, rc.z, rc.h]; rec.actors.push(rc);
   const gd = spawnActor({ look: 'guard', name: 'Building security', team: 'civ', role: 'civ', x: ox + 1.3, z: oz + 4.1, h: Math.PI, hp: 80, pose: 'cross' }); gd.home = [gd.x, gd.z, gd.h]; rec.actors.push(gd);
-  addInteract(ox, 1.3, oz + 2.5, 'Reception', () => dlg('Reception', pick([`Welcome to ${T.short}. Do you have an appointment?`, 'Visitors need to sign in. Who are you here to see?', 'The lifts are through the barriers. You\'ll need a pass after six.']), [['Just dropping something off.', closeUI], ['Never mind.', closeUI]]), { r: 2.6 });
+  addInteract(ox, 1.3, oz + 2.5, 'Reception', () => dlg('Reception', pick([`Hi! Welcome to ${T.short} — you here for a meeting?`, 'Hey, who are you here to see?', 'Morning! You got an appointment, or are you here about the job?', 'You need a visitor pass? Who\'s it for?', 'Sorry, are you a delivery? Packages go on the cart.']), [
+    ['"I\'m here for a meeting."', () => dlg('Reception', pick(['Ight, sign in here. Take the lifts up — floor two, they\'ll meet you.', 'Sure, grab a pass. Lifts are through the barriers.']), [['Thanks.', closeUI]])],
+    ['"Is there any office space for rent?"', () => dlg('Reception', pick(['We\'ve got a suite on the top floor. Leasing office is open nine to five — I can take your number?', 'Everything\'s leased right now, sorry. Try the tower on Grand Ave.']), [['Thanks.', closeUI]])],
+    ['Just dropping something off.', closeUI], ['Never mind.', closeUI]]), { r: 2.6, dyn: () => 'Talk to reception' });
   // security barriers (speed gates) between the lobby and the lifts
   for (let i = -2; i <= 2; i++) { const gx = ox + i * 1.1; sbox(gx, 0, oz - .4, .2, 1.0, 1.4, IM.steel, true); sbox(gx, 1.0, oz - .4, .22, .03, 1.42, MAT.black, false); sbox(gx + .1, .45, oz - .4, .005, .1, .06, MAT.greenLed || MAT.glow, false); if (i < 2) sbox(gx + .55, .35, oz - .4, .7, .6, .012, MAT.glass, false); }
   // the directory board and lifts

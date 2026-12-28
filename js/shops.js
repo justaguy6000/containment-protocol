@@ -178,10 +178,20 @@ const DISTRICT_SPECIALS = {
 };
 // six downtown towers (interiors arrive in Phase 4)
 const TOWERS = [[495, 495, 'Grand Helix Hotel', 210], [675, 495, 'Meridian Tower', 260], [585, 585, 'Harbor Point Apartments', 180], [765, 675, 'Aster Residences', 230], [495, 765, 'One Kessler Plaza', 240], [855, 855, 'Skyline Lofts', 170]];
+// the named tower's entrance: glass doors in a granite surround on the real wall it faces the avenue with, a canopy and its name
+function towerEntrance(bx, bz, n, ti) {
+  const fz = LIB_LAST ? LIB_LAST[1] : bz - 26, K = typeof KITS !== 'undefined' && KITS.doors.glass, ry = Math.PI; // the door faces -z (TOWER_DEF door is on the south side)
+  sbox(bx, 0, fz - .25, 9.4, 3.4, .5, MAT.granite || MAT.precast, false, 2); sbox(bx, 0, fz - .3, 8.2, 2.9, .5, MAT.dark, false); // surround and reveal
+  if (K) for (const [hx, sd] of [[-4, 1], [-2, -1], [0, 1], [2, -1]]) { kitLeafStatic(K, 1.98, 2.7, bx + hx + (sd < 0 ? 2 : 0) - (sd < 0 ? 0 : 0), fz - .56, 0, sd); }
+  else sbox(bx, 0, fz - .58, 8, 2.8, .06, MAT.glass, false);
+  sbox(bx, 3.9, fz - 3, 14, .35, 6, MAT.dark, false); for (const e of [-1, 1]) sbox(bx + e * 6.6, 0, fz - 5.6, .25, 3.9, .25, MAT.steel || MAT.dark, false); // canopy on two posts
+  sign(n.toUpperCase(), bx, 4.6, fz - .7, Math.PI, 12, 1, '#13202b', '#f1efe6');
+  TOWER_DEF_FRONT[ti] = fz; addInteract(bx, 1.4, fz - 1.8, `Enter ${n}`, () => enterTower(ti), { r: 3.2 });
+}
+const TOWER_DEF_FRONT = {};
 TOWERS.forEach(([x, z, n, h], ti) => DISTRICT_SPECIALS.downtown[x + ',' + z] = (bx, bz, rec) => {
-  sbox(bx, -.1, bz, 66, .14, 66, MAT.granite || MAT.concrete, false, 6); building(bx - 26, bz - 26, bx + 26, bz + 26, h, MAT.towers && MAT.towers.length ? MAT.towers[ti % MAT.towers.length] : pick([MAT.f3, MAT.f5]));
-  sbox(bx, 0, bz - 27.5, 14, 5, 3, MAT.glass, false); sign(n.toUpperCase(), bx, 6.5, bz - 27.1, Math.PI, 12, 1, '#13202b', '#f1efe6');
-  addInteract(bx, 1.4, bz - 29.5, `Enter ${n}`, () => enterTower(ti), { r: 3.2 });
+  sbox(bx, -.1, bz, 66, .14, 66, MAT.granite || MAT.concrete, false, 6); LIB_LAST = null; building(bx - 26, bz - 26, bx + 26, bz + 26, h, MAT.towers && MAT.towers.length ? MAT.towers[ti % MAT.towers.length] : pick([MAT.f3, MAT.f5]));
+  towerEntrance(bx, bz, n, ti);
   for (let i = 0; i < 4; i++) tree(bx - 30 + i * 20, bz - 34);
 });
 // ---------- parked cars: some are real vehicles you can steal ----------

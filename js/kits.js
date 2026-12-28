@@ -22,7 +22,13 @@ function bakeNamed(root) {
   return out;
 }
 const kitBox = list => { const b = new THREE.Box3(); for (const p of list) { p.g.computeBoundingBox(); b.union(p.g.boundingBox); } return b; };
-function kitMat(m) { m.side = THREE.DoubleSide; m.envMapIntensity = .6; if (m.transparent && !/glass/i.test(m.name || '')) { m.transparent = false; m.alphaTest = .4; } m.needsUpdate = true; return m; }
+function kitMat(m) {
+  m.side = THREE.DoubleSide; m.envMapIntensity = .6;
+  if (m.metalness != null && (m.metalnessMap || m.metalness > .5)) { m.metalness = Math.min(m.metalness, .35); m.roughness = Math.max(m.roughness, .35); } // fully metallic surfaces read black without reflections
+  if (m.transparent && !(m.opacity < .6 || /glass/i.test(m.name || ''))) { m.transparent = false; m.alphaTest = .4; } // cut-outs stay crisp; real glass (low opacity) stays see-through
+  if (m.transparent) { m.depthWrite = false; m.opacity = Math.max(m.opacity, .18); }
+  m.needsUpdate = true; return m;
+}
 // door kit in "door space": the leaf has its hinge on x = 0 and runs to x = 1, bottom y = 0, height 1 (thickness in units of height);
 // the frame is centred on the opening, in units of the opening width (x) and leaf height (y, z)
 function prepDoorKit(def, root) {

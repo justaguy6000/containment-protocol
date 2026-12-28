@@ -8,7 +8,23 @@
 // ======================================================================
 const BLIB = { sets: {}, all: [], ok: false };
 const BLIB_FILES = ['downtown', 'brownstone', 'midcity', 'industrial'];
+// stand-alone skyscrapers (Sketchfab, CC-BY: see CREDITS), normalised to these heights in metres
+const SKY_FILES = { sky_mp: 320, sky_atl: 215, sky_sg: 130, sky_res: 62 };
+// glass that's merely "transparent" (no alpha texture) would be discarded whole by alphaTest: make it opaque, dark and shiny instead
+function libMat(m) {
+  m.vertexColors = false; m.side = THREE.DoubleSide; m.envMapIntensity = .7; /* double-sided: some roofs and parapets are single faces facing in */
+  if (m.transparent || m.opacity < 1) { m.transparent = false; if (m.map && m.opacity >= .99) m.alphaTest = .45; else { m.opacity = 1; m.alphaTest = 0; if (/glass|window|wins/i.test(m.name || '') || !m.map) { m.color.multiplyScalar(.55); m.metalness = Math.max(m.metalness || 0, .55); m.roughness = Math.min(m.roughness == null ? .2 : m.roughness, .2); } } }
+  m.needsUpdate = true; return m;
+}
+function prepSkyscraper(name, root, H) {
+  const parts = bakeToWorld(root), b = new THREE.Box3(); for (const [g] of parts) { g.computeBoundingBox(); b.union(g.boundingBox); }
+  const s0 = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = H / s0.y, T = new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z));
+  const byMat = new Map(); for (const [g, m] of parts) (byMat.get(m) || byMat.set(libMat(m), []).get(m)).push([g, T]);
+  const e = { set: 'sky', name, parts: [...byMat].map(([mat, l]) => ({ mat, geo: mergeGeos(l) })), w: s0.x * k, d: s0.z * k, h: H, kind: 'tower', super: H > 150 };
+  e.fp = streetFootprint(e); (BLIB.sets.sky = BLIB.sets.sky || []).push(e); BLIB.all.push(e); BLIB.ok = true;
+}
 function loadBuildingLibrary(gl, start, done) {
+  for (const n in SKY_FILES) { start(); gl.load('assets/buildings/' + n + '.glb', g => { try { prepSkyscraper(n, g.scene, SKY_FILES[n]); } catch (e) { console.warn('skyscraper', n, e); } done(); }, undefined, () => done()); }
   for (const n of BLIB_FILES) { start(); gl.load('assets/buildings/' + n + '.glb', g => { try { prepBuildingSet(n, g.scene); } catch (e) { console.warn('building set', n, e); } done(); }, undefined, () => done()); }
 }
 function prepBuildingSet(set, scene) {
@@ -18,7 +34,7 @@ function prepBuildingSet(set, scene) {
   for (const node of nodes) {
     const parts = bakeToWorld(node), b = new THREE.Box3(); for (const [g] of parts) { g.computeBoundingBox(); b.union(g.boundingBox); }
     const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), T = new THREE.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z);
-    const byMat = new Map(); for (const [g, m] of parts) { m.vertexColors = false; if (m.transparent) { m.transparent = false; m.alphaTest = .45; } m.envMapIntensity = .7; (byMat.get(m) || byMat.set(m, []).get(m)).push([g, T]); }
+    const byMat = new Map(); for (const [g, m] of parts) { libMat(m); (byMat.get(m) || byMat.set(m, []).get(m)).push([g, T]); }
     const name = node.name.replace(/^(Downtown|Brownstone|MidCity|Industrial)_/, '');
     const e = { set, name, parts: [...byMat].map(([mat, l]) => ({ mat, geo: mergeGeos(l) })), w: s.x, d: s.z, h: s.y,
       kind: set === 'downtown' ? (s.y > 40 ? 'tower' : 'midrise') : set === 'brownstone' ? 'row' : set === 'midcity' ? 'shop' : 'industrial' };
@@ -41,12 +57,13 @@ function streetFootprint(e) {
 // which kinds of building suit which part of town
 function libPool(tall, glass) {
   const d = BUILD_DIST ? unitDistrict(BUILD_DIST) : 'lab', S = BLIB.sets;
-  if (tall && (glass || d === 'downtown')) return (S.downtown || []).filter(e => e.kind === 'tower');
+  if (tall && (glass || d === 'downtown')) { const t = (S.downtown || []).filter(e => e.kind === 'tower'), sky = d === 'downtown' ? (S.sky || []).filter(e => e.h > 100) : []; return t.concat(sky, sky); } // downtown's tall lots: the real skyscrapers twice as often
   if (d === 'downtown') return (S.downtown || []).filter(e => e.kind === 'midrise').concat((S.brownstone || []).filter(e => e.h > 15));
   if (d === 'stores') return (S.midcity || []).concat(S.brownstone || [], S.midcity || []);
   if (d === 'commerce') return (S.brownstone || []).concat((S.downtown || []).filter(e => e.kind === 'midrise'), S.midcity || []);
   return (S.brownstone || []).concat(S.midcity || [], (S.downtown || []).filter(e => e.kind === 'midrise' && e.h < 30));
 }
+let LIB_LAST = null; // footprint [x0, z0, x1, z1, h] of the last building placed
 const LIB_LOD = { tower: 'f3', midrise: 'f4', row: 'f2', shop: 'f1', industrial: 'f6' };
 // place one library building: (x, z) centre of its footprint, rotation r (multiple of 90°), uniform scale s
 function placeLibBuilding(e, x, z, r, s) {
@@ -56,6 +73,7 @@ function placeLibBuilding(e, x, z, r, s) {
   const fp = e.fp || [-e.w / 2, e.w / 2, -e.d / 2, e.d / 2], c = Math.cos(r), sn = Math.sin(r); let fx0 = 1e9, fx1 = -1e9, fz0 = 1e9, fz1 = -1e9;
   for (const [lx, lz] of [[fp[0], fp[2]], [fp[1], fp[2]], [fp[0], fp[3]], [fp[1], fp[3]]]) { const wx = x + (lx * c + lz * sn) * s, wz = z + (-lx * sn + lz * c) * s; fx0 = Math.min(fx0, wx); fx1 = Math.max(fx1, wx); fz0 = Math.min(fz0, wz); fz1 = Math.max(fz1, wz); }
   solid(fx0, 0, fz0, fx1, e.h * s, fz1);
+  LIB_LAST = [fx0, fz0, fx1, fz1, e.h * s];
   if (LOD_REC) LOD_REC.push([+x.toFixed(1), 0, +z.toFixed(1), +(hw * 2).toFixed(1), +(e.h * s).toFixed(1), +(hd * 2).toFixed(1), LIB_LOD[e.kind] || 'f2', 8, 0]);
   MAPR.push([fx0, fz0, fx1, fz1, '#2c3036']);
   if (typeof registerBuilding === 'function') registerBuilding(fx0, fz0, fx1, fz1, e.h * s, LIB_LOD[e.kind] === 'f3' ? MAT.f3 : MAT.f2, e.kind === 'tower');

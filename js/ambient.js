@@ -278,7 +278,7 @@ function ambPos(L, s, o) {
   return o;
 }
 function ambPedTick(dt) {
-  const ls = G.lastShot; if (ls && ls !== AMB.lastShot && G.time - ls[2] < 1) { AMB.lastShot = ls; for (const p of AMB.peds) if (!p.a && Math.abs(p.x - ls[0]) < 70 && Math.abs(p.z - ls[1]) < 70) p.panic = rand(7, 11); }
+  const ls = G.lastShot; if (ls && ls !== AMB.lastShot && G.time - ls[2] < 1) { AMB.lastShot = ls; for (const p of AMB.peds) if (!p.a && Math.abs(p.x - ls[0]) < 130 && Math.abs(p.z - ls[1]) < 130) p.panic = rand(7, 11) + Math.hypot(p.x - ls[0], p.z - ls[1]) / 40; }
   for (const p of AMB.peds) {
     if (p.dead || p.a) continue;
     if (p.panic > 0) p.panic -= dt; const sp = p.panic > 0 ? 4.3 : p.spd;
