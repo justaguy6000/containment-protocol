@@ -139,7 +139,7 @@ function pickAvatar(lookName, fem, app) {
   return pool.length ? pick(pool) : null;
 }
 function makeAvatar(name, look) {
-  if (ASSETS.people && ASSETS.people[name] && typeof makePerson === 'function') { const m = makePerson(name, look); if (m) return m; name = /carla/.test(name) ? 'Female_Adult_01' : 'Male_Adult_05'; }
+  if (ASSETS.people && ASSETS.people[name] && typeof makePerson === 'function') { const m = makePerson(name, look); if (m) return m; name = PEOPLE_FEM.has(name) ? 'Female_Adult_01' : 'Male_Adult_05'; }
   const model = THREE.SkeletonUtils.clone(ASSETS.avatars[name].scene);
   const g = new THREE.Group(); g.rotation.order = 'YXZ'; const inner = new THREE.Group(); g.add(inner); inner.add(model);
   const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; });

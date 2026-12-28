@@ -46,9 +46,11 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='semiTest'){ at(0,48,0,0,70,.05); new THREE.GLTFLoader().load('assets/vehicles/semi.glb',g=>{ const P_=prepSemi(g.scene); const grp=new THREE.Group(); for(const p of P_){ const m=new THREE.Mesh(p.geo,p.mat); grp.add(m);} const m2=new THREE.Mesh(P_[0].geo,new THREE.MeshBasicMaterial({map:P_[0].mat.map})); m2.position.x=6; grp.add(m2); grp.position.set(-3,0,64); grp.rotation.y=Math.PI/2; scene.add(grp); console.log('OK semi '+P_[0].mat.type+' map '+(P_[0].mat.map&&P_[0].mat.map.image&&P_[0].mat.map.image.width)); run(10); }); }
   if(v==='libStores'){ goD(600,-5); at(570,-46,0,640,-40,.06); run(20); }
   if(v==='libLab'){ goD(180,90); at(140,52,0,200,60,.08); run(20); }
+  if(v==='crowd'||v==='crowdX'||v==='crowdNight'){ VIDEO.crowd=1; if(v==='crowdNight'&&typeof SKY!=='undefined'){ SKY.h=21.5; } goD(621,600); if(v==='crowdX') at(621,622.5,0,660,640,.04); else at(621,560,0,629,700,.03);
+    const w=(n)=>{ run(2); if(AMB.state<3&&n<300){ setTimeout(()=>w(n+1),80); return; } run(240); if(v==='crowdNight') SKY.h=21.5; run(2); fixUI(); }; w(0); }
   if(v==='libDowntown'){ goD(600,600); at(452,452,0,585,560,.22); run(20); }
   if(v==='libCivic'){ goD(-100,600); at(-120,553,0,-40,560,.1); run(20); }
-  if(v==='people'||v==='peopleWalk'){ at(0,48,0,0,56,.02); const walk=v==='peopleWalk'; ['rp_eric','rp_carla','rp_nathan','mx_police','Male_Adult_05'].forEach((n,i)=>{ const a=spawnActor({look:n==='mx_police'?'police':'civilian',name:'Test',team:'civ',role:'civ',x:-3+i*1.5,z:53,h:Math.PI,hp:60,app:{avatar:n,fem:n==='rp_carla'}}); a.home=null; if(walk){ a.moveSpd=1.3; } }); for(let i=0;i<20;i++){ for(const a of ACTORS) if(a.name==='Test'){ a.moveSpd=walk?1.3:0; animateActor(a,1/30);} } }
+  if(v==='people'||v==='peopleWalk'){ at(0,48,0,0,56,.02); const walk=v==='peopleWalk'; Object.keys(PEOPLE_FILES).forEach((n,i)=>{ const a=spawnActor({look:/police/.test(n)?'police':'civilian',name:'Test',team:'civ',role:'civ',x:-6.3+i*1.4,z:54,h:Math.PI,hp:60,app:{avatar:n,fem:PEOPLE_FEM.has(n)}}); a.home=null; if(walk){ a.moveSpd=1.3; } }); for(let i=0;i<20;i++){ for(const a of ACTORS) if(a.name==='Test'){ a.moveSpd=walk?1.3:0; animateActor(a,1/30);} } }
   if(v==='storesSt'){ goD(600,0); at(628,-60,0,700,-40,.04); run(30); }
   if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
   if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }

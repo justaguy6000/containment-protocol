@@ -10,6 +10,7 @@ const VOPTS = [
   ['entity', 'Entity Distance', 'slider', [50, 500, 25], 'How far away pedestrians and traffic are still drawn (100% = 140 m).'],
   ['libBuildings', 'Real Building Models', 'toggle', null, 'Fill the city with real building models (Sketchfab). Off = the lighter textured blocks. Applies to blocks built after you change it.'],
   ['scanPeople', 'Scanned People', 'toggle', null, 'Mix photo-scanned, re-rigged people (Sketchfab) into the crowds. Off = only the original avatars.'],
+  ['crowd', 'Downtown Crowds', 'slider', [0, 1, .25], 'How packed downtown is. 100% ≈ 2,000 cars and 2,500 people (instanced; only those right next to you are full actors). 0% = the old light traffic.'],
   ['carDetail', 'Car Detail Distance', 'slider', [30, 240, 10], 'On-screen cars closer than this are drawn with the full real model; farther ones (and any out of view) use a light stand-in.'],
   ['builder', 'Chunk Builder', 'cycle', [['threaded', 'Threaded'], ['semi', 'Semi Blocking'], ['blocking', 'Fully Blocking']], 'Threaded: new city blocks are built a little each frame (smooth, things pop in). Semi Blocking: builds more per frame. Fully Blocking: shows a loading screen and builds everything in range at once.'],
   ['lod', 'Distant Horizons', 'toggle', null, 'Past your render distance, draw a cheap version of the real skyline instead of fog.'],
@@ -49,6 +50,7 @@ function optLabel(o) {
   if (k === 'render' || k === 'sim') return `${name}: ${v} chunks`;
   if (k === 'entity') return `${name}: ${v}%`;
   if (k === 'carDetail') return `${name}: ${v} m`;
+  if (k === 'crowd') return `${name}: ${v <= 0 ? 'OFF' : Math.round(v * 100) + '%'}`;
   if (k === 'fov') return `${name}: ${v >= 70 && v <= 75 ? 'Normal (' + v + ')' : v >= 110 ? 'Quake Pro' : v}`;
   if (k === 'bright') return `${name}: ${v <= 0 ? 'Moody' : v >= 100 ? 'Bright' : v + '%'}`;
   return `${name}: ${v}`;
@@ -101,6 +103,7 @@ function debugHUD(raw) {
     '',
     `Units: ${units.length} loaded, ${vis} drawn, ${want} in the world  · last build ${WORLD.lastMs.toFixed(0)} ms`,
     `Entities: ${drawn}/${ents.length} people drawn, ${TRAFFIC.length} cars  · ${sim} simulated`,
+    typeof AMB !== 'undefined' && AMB.state >= 3 && AMB.group && AMB.group.visible ? `Downtown crowd: ${AMB.cars.filter(c => !c.dead).length} cars, ${AMB.peds.filter(p => !p.dead).length} people · ${AMB.carProm.size}+${AMB.pedProm.size} full actors near you` : '',
     `Draw calls: ${info.calls}  Triangles: ${(info.triangles / 1000).toFixed(0)}k  Geometries: ${mem.geometries}  Textures: ${mem.textures}`,
     `Colliders: ${BOXES.length}  Lights: ${LIGHTPTS.length}  Doors: ${DOORS.length}`,
   ].join('\n');

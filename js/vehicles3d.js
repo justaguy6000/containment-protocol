@@ -48,7 +48,7 @@ function prepVehicle(root, name) {
   const st = steer ? new THREE.Vector3(steer.x, steer.y, steer.z) : new THREE.Vector3(.4, .9, 1.2);
   return { name, parts, wheels, len: size.x, wid: size.z, height: size.y, roofY: size.y, eye: { x: st.x, y: st.y + .32, z: st.z - .55 } };
 }
-function pickVehicleModel(type) { const L = VEHICLE_MODELS[type]; if (!L || !ASSETS.veh) return null; const n = pick(L); return ASSETS.veh[n] || null; }
+function pickVehicleModel(type) { const L = VEHICLE_MODELS[type]; if (!L || !ASSETS.veh) return null; if (pickVehicleModel.force && ASSETS.veh[pickVehicleModel.force]) return ASSETS.veh[pickVehicleModel.force]; // a crowd car becoming real keeps its model const n = pick(L); return ASSETS.veh[n] || null; }
 // called by makeVehicle once the light procedural car exists: add the real model alongside it
 function attachVehicleModel(V, type, color, loList) {
   const M = pickVehicleModel(type); if (!M) return;
