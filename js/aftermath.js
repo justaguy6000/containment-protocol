@@ -102,11 +102,11 @@ function shockwaveHitsPlayer(d) {
 }
 /* something huge and far away (the plume, the dust wall) would be cut off past the view distance: draw it nearer, scaled
    so it looks exactly as big from where you stand */
-const _pv = new THREE.Vector3();
+const _pullV = new THREE.Vector3();
 function pullIn(s, base) {
-  const cam = camera.position, maxD = (camera.far || 600) * .82; _pv.copy(s.position); if (base) _pv.add(base);
-  const d = _pv.distanceTo(cam); if (d <= maxD) return; const k = maxD / d;
-  _pv.sub(cam).multiplyScalar(k).add(cam); if (base) _pv.sub(base); s.position.copy(_pv); s.scale.multiplyScalar(k);
+  const cam = camera.position, maxD = (camera.far || 600) * .82; _pullV.copy(s.position); if (base) _pullV.add(base);
+  const d = _pullV.distanceTo(cam); if (d <= maxD) return; const k = maxD / d;
+  _pullV.sub(cam).multiplyScalar(k).add(cam); if (base) _pullV.sub(base); s.position.copy(_pullV); s.scale.multiplyScalar(k);
 }
 // the dust wall: a ring of huge dust clouds rolling out along the ground with the shockwave
 function dustWall() {
