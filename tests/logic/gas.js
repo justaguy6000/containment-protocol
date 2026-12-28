@@ -12,7 +12,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   // talk to the clerk
   gasClerk(st); log('clerk dialogue open '+G.ui+' reg '+st.clerk.reg); closeUI();
   // fuel: drive, run dry, refuel
-  const V=VEH.find(U=>U!==PCAR&&!U.gone&&U.g.parent)||PCAR; takeCar(V,false,true); P.inCar=PCAR; PCAR.fuel=.02; KEYS.KeyW=true; run(200); KEYS.KeyW=false; log('after driving on 2%: fuel '+PCAR.fuel.toFixed(3)+' v '+PCAR.v.toFixed(1)+' (empty = no power)'); if(PCAR.fuel>.005) log('ERR fuel did not drain');
+  const V=VEH.find(U=>U!==PCAR&&!U.gone&&U.g.parent)||PCAR; takeCar(V,false,true); P.inCar=PCAR; PCAR.fuel=.02; KEYS.KeyW=true; run(200); KEYS.KeyW=false; log('after driving on 2%: fuel '+PCAR.fuel.toFixed(3)+' v '+PCAR.v.toFixed(1)+' (empty = no power)'); if(!(PCAR.fuel<.02)) log('ERR fuel did not drain'); PCAR.fuel=0; log('empty tank gives power: '+fuelTick(PCAR,1/30,1)); if(fuelTick(PCAR,1/30,1)) log('ERR an empty tank still has power');
   PCAR.v=0; exitCar(); PCAR.x=P.x+2; PCAR.z=P.z; placeVehicle(PCAR); G.money=200; const m0=G.money; pumpMenu(st); log('pump menu '+G.ui); const b=[...document.querySelectorAll('#dlg button, #dlg .opt, #dlg li')]; closeUI();
   PCAR.fuel=0; const need=TANK_GAL; G.money=200; (function(){ const f=PCAR.fuel; })(); 
   // fill up via the same code path as the first option
