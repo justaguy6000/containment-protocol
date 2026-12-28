@@ -66,6 +66,8 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     closeUI(); AFTER.briefed=true; exitInteriorNow(); giveKit('akm','g17',6,{});
     if(v==='checkpoint'){ goD(AFTER_CP.x-26,AFTER_CP.z-3); at(AFTER_CP.x-26,AFTER_CP.z-3,0,AFTER_CP.x,AFTER_CP.z,.1); run(20); window.step=()=>{}; return; }
     goD(560,-92); at(560,-92,0,560,-60,.05); run(20); AFTER.spawnT=99; for(let k=0;k<6;k++) spawnInfected(['normal','runner','axe','weak','shield','pistol'][k],553+k*2.6,-72+(k%2)*5,0); for(const z of AFTER.inf){ z.state='chase'; z.alerted=9; } run(30); window.step=()=>{}; }); }
+  if(v==='gas'){ goD(495,-140); at(507,-133,0,495,-160,.1); run(20); }
+  if(v==='gasIn'){ goD(495,-150); at(495-21,-150+(-1.0),0,495-26,-150-5,.02); run(20); }
   if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
   if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }
   if(v==='downtownSt'){ goD(600,600); at(452,452,0,585,560,.22); run(30); }

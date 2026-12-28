@@ -50,7 +50,11 @@ function loadAftermath() {
 }
 // a rigged infected: normalised to 1.78 m, feet on the ground, facing +z; root motion locked so the AI does the moving
 function prepInfected(n, g) {
-  const root = g.scene; root.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(root), h = b.max.y - b.min.y || 1, k = 1.78 / h;
+  const root = g.scene; root.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(root);
+  // skinned models: measure the skeleton, not the bind-pose mesh (some files keep the mesh in cm under a scaled armature)
+  const bones = []; root.traverse(o => { if (o.isBone) bones.push(o); });
+  if (bones.length > 8) { const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const o of bones) bb.expandByPoint(o.getWorldPosition(v)); const hb = bb.max.y - bb.min.y; if (hb > 1e-4) { bb.max.y += hb * .07; bb.min.y -= hb * .02; b = bb; } }
+  const h = b.max.y - b.min.y || 1, k = 1.78 / h;
   root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { const m = o.material; if (m.metalness != null) { m.metalness = Math.min(m.metalness, .2); m.roughness = Math.max(m.roughness, .5); } if (m.transparent && m.opacity > .9) { m.transparent = false; m.alphaTest = .4; } } } });
   const clips = {}; for (const c of g.animations) { for (const t of c.tracks) if (/\.position$/.test(t.name) && /root|hips|bip01(_|$)|pelvis|armature/i.test(t.name)) { const v = t.values; for (let i = 3; i < v.length; i += 3) { v[i] = v[0]; v[i + 2] = v[2]; } } clips[c.name] = c; }
   return { scene: root, clips, k, y0: -b.min.y * k, cx: -(b.min.x + b.max.x) / 2 * k, cz: -(b.min.z + b.max.z) / 2 * k, def: INF_DEF[n] };
@@ -304,7 +308,7 @@ function giveKit(id, side, mags, o) {
   later(30, () => G && AFTER.phase === 'mission' && say('Radio — Checkpoint 1', 'Okafor here. Drones show movement all over Kessler. They hunt by sound — keep your shots short.', true, 5));
 }
 function aftHazmatOverlay(on) {
-  let el = $('hazov'); if (!el) { el = document.createElement('div'); el.id = 'hazov'; el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse 72% 62% at 50% 48%, rgba(0,0,0,0) 62%, rgba(10,14,12,.55) 80%, rgba(5,6,5,.92) 100%);'; document.body.appendChild(el); }
+  let el = $('hazov'); if (!el) { el = document.createElement('div'); el.id = 'hazov'; el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse 80% 72% at 50% 48%, rgba(0,0,0,0) 70%, rgba(10,14,12,.4) 86%, rgba(5,6,5,.8) 100%);'; document.body.appendChild(el); }
   el.hidden = !on;
 }
 // the riot shield, held in the left hand in the view model; blocks one hit, then 4 s to bring it back up; breaks after 20 blocks
