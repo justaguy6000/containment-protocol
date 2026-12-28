@@ -65,8 +65,9 @@ function ambBuild() {
     const cross = kind === 'x' ? D.xr : D.zr;
     cross.forEach((q, i) => {
       const I = kind === 'x' ? [i, j] : [j, i], off = ((I[0] + I[1]) * 3.4) % AMB_CYCLE;
-      if (q - 11.5 > a + 2) L.stops.push({ s: q - 11.5 - a, off, axis: kind });
-      if (q + 11.5 < b - 2) L.stops.push({ s: Ls + arc + (b - (q + 11.5)), off, axis: kind });
+      const id = I[0] * 16 + I[1];
+      if (q - 11.5 > a + 2) L.stops.push({ s: q - 11.5 - a, off, axis: kind, id });
+      if (q + 11.5 < b - 2) L.stops.push({ s: Ls + arc + (b - (q + 11.5)), off, axis: kind, id });
     });
     L.stops.sort((p, q) => p.s - q.s); loops.push(L);
   };
@@ -216,7 +217,7 @@ function ambientTick(dt) {
   if (Math.abs(AMB.scale - clamp(VIDEO.crowd, 0, 1)) > .01) { ambRebuild(); return; }
   AMB.group.visible = true; AMB.t += dt;
   ambObstacles(px, pz);
-  for (const L of AMB.loops) ambLoopTick(L, dt);
+  ambOccupancy(); for (const L of AMB.loops) ambLoopTick(L, dt);
   ambPedTick(dt);
   AMB.promoT = (AMB.promoT || 0) - dt; if (AMB.promoT <= 0) { AMB.promoT = .25; ambPromote(px, pz); }
   ambDrivePromoted(dt);
@@ -250,8 +251,9 @@ function ambLoopTick(L, dt) {
     // traffic lights (and don't enter the junction unless there's room on the far side)
     for (const st of L.stops) {
       const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > 55 || d < -.5) continue;
-      const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 10 + .5;
-      if (lt === 2 && d > -.2 || lt === 1 && canStop || (d < 14 && ld.v < 2.5 && gap < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
+      const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 10 + .5, cross = AMB.occ[st.id] & (st.axis === 'x' ? 2 : 1);
+      // stop for red (or amber if there's room), for cross traffic still in the junction, and if the queue beyond won't let us clear it
+      if (lt === 2 && d > -.2 || lt === 1 && canStop || (cross && d > -.2) || (d < 14 && gap + ld.v * 1.5 < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
       break;
     }
     for (const ob of L.obs) { const d = ((ob.s - c.s) % L.len + L.len) % L.len - c.len / 2 - ob.r; if (d < 45) vt = Math.min(vt, Math.max(0, (d - 1.6) / 1.0)); }
@@ -260,6 +262,11 @@ function ambLoopTick(L, dt) {
     let mv = c.v * dt; if (n > 1 && mv > gap - .3) { mv = Math.max(0, gap - .3); c.v = Math.min(c.v, mv / Math.max(dt, 1e-3)); }
     c.s = (c.s + mv) % L.len;
   }
+}
+// which junctions have a car inside them, and moving along which axis (1 = x, 2 = z)
+function ambOccupancy() {
+  const occ = AMB.occ || (AMB.occ = new Uint8Array(256)); occ.fill(0);
+  for (const L of AMB.loops) { const bit = L.kind === 'x' ? 1 : 2; for (const c of L.cars) for (const st of L.stops) { const d = ((c.s - st.s) % L.len + L.len) % L.len; if (d < 23 + c.len / 2 || d > L.len - c.len / 2) occ[st.id] |= bit; } }
 }
 function ambPos(L, s, o) {
   s = (s % L.len + L.len) % L.len; let al, pe, da, dp;

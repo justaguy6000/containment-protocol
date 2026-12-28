@@ -17,6 +17,9 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     // stopped cars should mostly be waiting at a red (or queued behind someone who is)
     let atRed=0; for(const L of AMB.loops) for(const c of L.cars) if(c.v<.3) for(const st of L.stops){ const d=((st.s-c.s)%L.len+L.len)%L.len-c.len/2; if(d>=-.6&&d<3&&ambLight(st.axis,st.off)!==0) atRed++; }
     log('front-of-queue cars at a red/amber '+atRed);
+    // junction safety: never cars from both directions inside the same junction (sampled over 10 s)
+    let clash=0; for(let k=0;k<300;k++){ step(1/30); ambOccupancy(); for(let i=0;i<256;i++) if(AMB.occ[i]===3) clash++; }
+    log('junction clashes (frames x junctions) '+clash);
     log('promoted cars '+AMB.carProm.size+' peds '+AMB.pedProm.size+' ACTORS '+ACTORS.length+' VEH amb '+VEH.filter(V=>V.amb).length);
     const pc=[...AMB.carProm][0]; if(pc){ log('promoted car model '+(pc.V.model&&pc.V.model.name)+' = '+pc.model+' dist '+Math.hypot(pc.x-P.x,pc.z-P.z).toFixed(1)); }
     const pp=[...AMB.pedProm][0]; if(pp){ log('promoted ped avatar '+pp.a.m.name+' = '+AMB.chars[pp.ch]+' dist '+Math.hypot(pp.x-P.x,pp.z-P.z).toFixed(1)+' role '+pp.a.role); }
