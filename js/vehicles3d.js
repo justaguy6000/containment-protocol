@@ -35,14 +35,14 @@ function prepVehicle(root, name) {
     o.material.envMapIntensity = .9;
     (body.get(o.material) || body.set(o.material, []).get(o.material)).push([o.geometry, m]);
   });
-  const parts = []; for (const [mat, list] of body) { mat.vertexColors = false; parts.push({ mat, geo: mergeGeos(list), paint: mat === paintMat }); } // merged geometry has no vertex colours
+  const parts = []; for (const [mat, list] of body) { mat.vertexColors = false; mat.vertexTangents = false; parts.push({ mat, geo: mergeGeos(list), paint: mat === paintMat }); } // merged geometry has no vertex colours
   // wheels: one pivot per corner at the tyre centre; the axle is the game's x axis
   const corners = {};
   for (const w of wparts) { const k = (w.c.x > 0 ? 'L' : 'R') + (w.c.z > 0 ? 'F' : 'B'); (corners[k] = corners[k] || []).push(w); }
   const wheels = Object.values(corners).map(list => {
     const cen = new THREE.Vector3(); let n = 0; for (const w of list) { cen.add(w.c); n++; } cen.multiplyScalar(1 / n);
     const byMat = new Map(); for (const w of list) { const mm = new THREE.Matrix4().makeTranslation(-cen.x, -cen.y, -cen.z).multiply(w.m); (byMat.get(w.mat) || byMat.set(w.mat, []).get(w.mat)).push([w.geo, mm]); }
-    return { c: cen, parts: [...byMat].map(([mat, l]) => { mat.vertexColors = false; return { mat, geo: mergeGeos(l) }; }) };
+    return { c: cen, parts: [...byMat].map(([mat, l]) => { mat.vertexColors = false; mat.vertexTangents = false; return { mat, geo: mergeGeos(l) }; }) };
   });
   const size = box.getSize(new THREE.Vector3()); // model frame: x = length
   const st = steer ? new THREE.Vector3(steer.x, steer.y, steer.z) : new THREE.Vector3(.4, .9, 1.2);
@@ -118,5 +118,5 @@ function prepSemi(scene) {
   const M = new THREE.Matrix4().makeScale(k, k, k).multiply(rot).multiply(new THREE.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z));
   const byMat = new Map(); for (const [g, m] of list) (byMat.get(m) || byMat.set(m, []).get(m)).push([g, M]);
   for (const m of byMat.keys()) { if (m.metalness != null) { m.metalness = Math.min(m.metalness, .35); m.roughness = Math.max(m.roughness, .35); } m.envMapIntensity = 1; if (m.color && m.color.r + m.color.g + m.color.b < .05 && m.map) m.color.setRGB(1, 1, 1); m.vertexColors = false; if (m.transparent) { m.transparent = false; m.depthWrite = true; m.alphaTest = .45; } m.needsUpdate = true; } // fully metallic paint reads as black without reflections; one blended material for the whole truck sorts badly, so cut it out instead
-  return [...byMat].map(([mat, l]) => ({ mat, geo: mergeGeos(l) }));
+  return [...byMat].map(([mat, l]) => { mat.vertexTangents = false; return { mat, geo: mergeGeos(l) }; });
 }

@@ -278,6 +278,7 @@ function batchMesh(e) {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(e.n, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(e.u, 2));
   if (e.c) g.setAttribute('color', new THREE.Float32BufferAttribute(e.c, 3));
+  if (e.mat.vertexTangents) { e.mat.vertexTangents = false; e.mat.needsUpdate = true; } /* merged geometry has no tangents: a model's normal map would read zeros and shade black */
   g.computeBoundingSphere(); const m = new THREE.Mesh(g, e.mat); m.matrixAutoUpdate = false;
   m.userData.ck = { x: e.cx, z: e.cz, C: e.C, lod: e.lod };
   if (e.tags) for (const [t, s, n] of e.tags) t.ranges.push([g, s, n]);

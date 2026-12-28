@@ -12,7 +12,7 @@ const BLIB_FILES = ['downtown', 'brownstone', 'midcity', 'industrial'];
 const SKY_FILES = { sky_mp: 320, sky_atl: 215, sky_sg: 130, sky_res: 62 };
 // glass that's merely "transparent" (no alpha texture) would be discarded whole by alphaTest: make it opaque, dark and shiny instead
 function libMat(m) {
-  m.vertexColors = false; m.side = THREE.DoubleSide; m.envMapIntensity = .7; /* double-sided: some roofs and parapets are single faces facing in */
+  m.vertexColors = false; m.vertexTangents = false; m.side = THREE.DoubleSide; m.envMapIntensity = .7; /* double-sided: some roofs and parapets are single faces facing in */
   const glass = /glass|window|wins/i.test(m.name || '');
   if (m.metalness > .5) { m.metalness = glass ? .3 : .22; m.roughness = Math.max(m.roughness, glass ? .2 : .45); } /* glass too: where the GPU gives no reflections, metal and mirror-glass read pitch black */
   if (!m.map && m.color && m.color.r + m.color.g + m.color.b < .12) m.color.setScalar(glass ? .3 : .16); /* untextured near-black surfaces */ // glTF's default metalness is 1: without reflections that renders black

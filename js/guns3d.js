@@ -29,7 +29,7 @@ function prepGunModel(scene) {
   const byMat = new Map(); for (const [g, m] of list) { g.applyMatrix4(M); (byMat.get(m) || byMat.set(m, []).get(m)).push(g); }
   const bb = new THREE.Box3(); for (const gs of byMat.values()) for (const g of gs) { g.computeBoundingBox(); bb.union(g.boundingBox); }
   const T = new THREE.Matrix4().makeTranslation(0, -bb.max.y, -bb.min.z), parts = [];
-  for (const [m, gs] of byMat) { const merged = mergeGeos(gs.map(g => [g, T])); m.envMapIntensity = .9; m.vertexColors = false; if (m.transparent && m.opacity > .6) m.opacity = .5; parts.push({ geo: merged, mat: m }); }
+  for (const [m, gs] of byMat) { const merged = mergeGeos(gs.map(g => [g, T])); m.envMapIntensity = .9; m.vertexColors = false; m.vertexTangents = false; if (m.transparent && m.opacity > .6) m.opacity = .5; parts.push({ geo: merged, mat: m }); }
   // bore height: middle of the muzzle end; sight height: top of the rear third, near the centre line
   let fy0 = 1e9, fy1 = -1e9, sy = -1e9; const H = bb.max.y - bb.min.y;
   for (const { geo } of parts) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z < len * .04) { fy0 = Math.min(fy0, y); fy1 = Math.max(fy1, y); } if (z > len * .55 && z < len * .85 && Math.abs(x) < .15 * H) sy = Math.max(sy, y); } }
