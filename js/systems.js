@@ -184,7 +184,7 @@ function updateHideout(dt) {
   if (!left) { G.hideT = null; return; }
   G.hideT -= dt;
   if (G.hideT <= 60 && !G.hideWarn) { G.hideWarn = true; say('Dispatch', 'Intercepted chatter from the suspects. Something about "the delivery" in one minute. Move now!', true, 5); }
-  if (G.hideT <= 0) { G.hideT = null; if (typeof aftermathStart === 'function') aftermathStart(); else truckEnding(); } // the bomb goes off in the real downtown (js/aftermath.js)
+  if (G.hideT <= 0) { G.hideT = null; truckEnding(typeof aftermathStart === 'function' ? 'after' : null); } // the truck cutscene, then the blast reaches you in the real city (js/aftermath.js)
 }
 
 // ---------- cheat menu ( ` key ) ----------
@@ -207,7 +207,7 @@ function drawCheats() {
   <div class="cg"><button data-c="god"${on('god')}>God mode</button><button data-c="oneshot"${on('oneshot')}>One-shot kills</button><button data-c="ammo"${on('ammo')}>Infinite ammo</button><button data-c="nowanted"${on('nowanted')}>Never wanted</button></div>
   <h3>Time — ${CHEAT.speed}×</h3><div class="cg">${[.25, .5, 1, 2, 4, 8].map(s => `<button data-c="speed:${s}"${CHEAT.speed === s ? ' class="on"' : ''}>${s}×</button>`).join('')}<button data-c="raid">Start the raid now</button><button data-c="skip60">Skip 1 minute</button></div>
   <h3>Teleport</h3><div class="cg">${TP_SPOTS.map((t, i) => `<button data-c="tp:${i}">${t[0]}</button>`).join('')}<button data-c="maptp"${on('mapTp')}>Click the map (M) to teleport</button></div>
-  <h3>Player &amp; world</h3><div class="cg"><button data-c="money">+ $10,000</button><button data-c="heal">Full heal</button>${[0, 1, 2, 3, 4, 5, 6].map(n => `<button data-c="stars:${n}">${n}★</button>`).join('')}<button data-c="after">Aftermath: set off the bomb</button><button data-c="afterwake">Aftermath: wake in hospital</button><button data-c="afterkit">Aftermath: start the mission</button><button data-c="cut">Play the ending cutscene</button></div>
+  <h3>Player &amp; world</h3><div class="cg"><button data-c="money">+ $10,000</button><button data-c="heal">Full heal</button>${[0, 1, 2, 3, 4, 5, 6].map(n => `<button data-c="stars:${n}">${n}★</button>`).join('')}<button data-c="after">Aftermath: cutscene + bomb</button><button data-c="afternow">Aftermath: bomb now (skip cutscene)</button><button data-c="afterwake">Aftermath: wake in hospital</button><button data-c="afterkit">Aftermath: start the mission</button><button data-c="cut">Play the ending cutscene</button></div>
   <p class="credit">Time: ${Math.floor(G.time / 60)}:${String(Math.floor(G.time % 60)).padStart(2, '0')} · raid at ${Math.floor(G.raidAt / 60)}:00 · phase ${G.phase}</p>`;
 }
 function cheatCmd(c) {
@@ -222,7 +222,8 @@ function cheatCmd(c) {
   if (k === 'heal') { P.hp = 100; P.legInjured = false; if (P.wounds) for (const z in P.wounds) P.wounds[z] = []; }
   if (k === 'stars') { const n = +v; if (!n) { Object.assign(WANTED, { stars: 0, hot: false, cold: false }); if (G.rogue) loseThem(); WANTED.cold = false; } else { WANTED.stars = 0; crime(n, 'cheat menu'); } }
   if (k === 'cut') { closeUI(); truckEnding(); return; }
-  if (k === 'after') { closeUI(); aftermathStart(); return; }
+  if (k === 'after') { closeUI(); truckEnding('after'); return; }
+  if (k === 'afternow') { closeUI(); aftermathStart(); return; }
   if (k === 'afterwake') { closeUI(); AFTER.phase = 'blast'; aftermathWake(); return; }
   if (k === 'afterkit') { closeUI(); AFTER.phase = 'blast'; aftermathWake(); later(2, () => { closeUI(); AFTER.briefed = true; exitInteriorNow(); P.x = AFTER_CP.x - 6; P.z = AFTER_CP.z - 8; P.y = 0; giveKit('mp5', 'g17', 6, {}); P.x = AFTER_CP.x + 12; }); return; }
   drawCheats();

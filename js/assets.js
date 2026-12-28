@@ -100,7 +100,9 @@ function normProp(root, targetH) {
   const parts = [];
   root.traverse(o => { if (o.isMesh) { const m = o.matrixWorld.clone(); parts.push({ geo: o.geometry, mat: o.material, m }); o.material.envMapIntensity = .6; } });
   const base = new THREE.Matrix4().makeScale(s, s, s).multiply(new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2));
-  for (const p of parts) p.m.premultiply(base);
+  for (const p of parts) { p.m.premultiply(base);
+    if (p.m.determinant() < 0) { /* mirrored part: bake the mirror into its own geometry so instances keep a right-handed matrix */
+      const F = new THREE.Matrix4().makeScale(-1, 1, 1); p.geo = fixWinding((p.geo.index ? p.geo.toNonIndexed() : p.geo.clone()).applyMatrix4(F), F); p.m.multiply(F); } }
   return { parts, s, size: box.getSize(new THREE.Vector3()).multiplyScalar(s) };
 }
 

@@ -113,8 +113,8 @@ function blastFX() {
   const fire = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.2, .7), toneMapped: false, transparent: true, opacity: 1, depthWrite: false })); fire.position.set(bx, 0, bz); g.add(fire);
   const ring = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 96), new THREE.MeshBasicMaterial({ color: 0xd8cbb8, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(bx, 2, bz); g.add(ring);
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 64, 1, true), new THREE.MeshBasicMaterial({ color: 0xc8b8a2, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false })); wall.position.set(bx, 8, bz); g.add(wall);
-  const light = new THREE.PointLight(0xffb060, 40, 2500, 1.2); light.position.set(bx, 60, bz); g.add(light);
-  AFTER.fx = { fire, ring, wall, light, t: 0 };
+  /* no extra light: adding one recompiles every shader (a long freeze on old GPUs); the glow is the sky flash */
+  AFTER.fx = { fire, ring, wall, t: 0 };
   // the plume: a column of smoke billboards and a mushroom cap that keeps slowly growing and drifting
   const P_ = new THREE.Group(); P_.position.set(bx, 0, bz); scene.add(P_); AFTER.plume = P_; const mat = k => new THREE.SpriteMaterial({ map: smokeTex(k), transparent: true, depthWrite: false, fog: true, color: 0xffffff });
   for (let i = 0; i < 46; i++) { const cap = i > 30, s = new THREE.Sprite(mat(i < 6 ? 'fire' : 'smoke')); const y = cap ? rand(380, 520) : i * 14; s.userData = { y, r: cap ? rand(60, 160) : rand(4, 30), a: rand(0, TAU), sz: cap ? rand(140, 240) : 60 + i * 4, cap }; s.position.set(0, 0, 0); s.scale.setScalar(1); P_.add(s); }
@@ -123,7 +123,7 @@ function blastTick(dt) {
   const F = AFTER.fx; if (F) { F.t += dt; const t = F.t;
     const r = Math.min(140, 30 + t * 60); F.fire.scale.setScalar(r); F.fire.position.y = Math.min(260, t * 35); F.fire.material.opacity = clamp(1.6 - t / 4, 0, 1); F.fire.visible = F.fire.material.opacity > .01;
     const R = 20 + t * 343; F.ring.scale.setScalar(R); F.ring.material.opacity = clamp(.6 - t / 9, 0, .6); F.wall.scale.set(R, 16 + Math.min(40, t * 6), R); F.wall.material.opacity = clamp(.35 - t / 10, 0, .35);
-    F.light.intensity = Math.max(0, 40 - t * 9); if (t > 12) { AFTER.fxGroup.remove(F.fire, F.ring, F.wall, F.light); AFTER.fx = null; } }
+    if (typeof SKY !== 'undefined' && t < 4) SKY.flash = Math.max(SKY.flash || 0, .45 * (1 - t / 4)); if (t > 12) { AFTER.fxGroup.remove(F.fire, F.ring, F.wall); AFTER.fx = null; } }
   if (AFTER.plume) { const k = Math.min(1, (AFTER.t || 0) / 40 + .15); AFTER.plume.children.forEach((s, i) => { const u = s.userData; u.a += dt * .03; const y = u.y * (u.cap ? k : Math.min(1, k * 1.4)); s.position.set(Math.cos(u.a) * u.r * (u.cap ? k : 1), y, Math.sin(u.a) * u.r * (u.cap ? k : 1)); s.scale.setScalar(u.sz * (.4 + .6 * k)); s.material.opacity = u.cap ? .85 : .75; }); }
   if (AFTER.shake) { const S = AFTER.shake; S.t -= dt; if (S.t <= 0) AFTER.shake = null; else { const a = S.amp * Math.min(1, S.t); camera.position.x += rand(-.12, .12) * a; camera.position.y += rand(-.1, .1) * a; camera.rotation.z += rand(-.04, .04) * a; } }
   if (AFTER.throw) { const T_ = AFTER.throw; T_.t += dt; P.x += T_.vx * dt; P.z += T_.vz * dt; T_.vy -= 14 * dt; P.y = Math.max(0, (P.y || 0) + T_.vy * dt); T_.vx *= .985; T_.vz *= .985; camera.position.set(P.x, P.y + 1.2 - Math.min(1, T_.t) * .9, P.z); camera.rotation.z += dt * 4; camera.rotation.x += dt * 2.5; }
@@ -191,14 +191,19 @@ function aftTrappedDie(outside) { if (AFTER.phase === 'over') return; AFTER.phas
 function aftermathWake() {
   if (AFTER.phase === 'over' || AFTER.phase === 'hospital' || AFTER.phase === 'mission') return;
   AFTER.phase = 'hospital'; AFTER.trapped = null; AFTER.throw = null; AFTER.fall = null; AFTER.shake = null;
-  loadAftermath().then(() => {
-    if (!G || G.ended) return;
-    if (P.inCar) { P.inCar = null; } if (typeof exitInteriorNow === 'function') exitInteriorNow();
-    deadCitySwitch();
-    P.hp = 70; P.legInjured = false; P.stunT = 0; P.alive = true; if (P.wounds) for (const z in P.wounds) P.wounds[z] = [];
-    Object.assign(WANTED, { stars: 0, hot: false, cold: false }); G.rogue = false; G.copKilled = false;
-    buildWard(); camera.rotation.set(0, 0, 0);
-    setTimeout(() => { $('fade').style.opacity = 0; }, 400); AFTER.wakeT = 0;
+  toast('Loading…', 3);
+  /* never wait on the downloads forever: after 25 s carry on with whatever arrived */
+  Promise.race([loadAftermath(), new Promise(r => setTimeout(r, 25000))]).then(() => {
+    if (!G || G.ended) { $('fade').style.opacity = 0; return; }
+    try {
+      if (P.inCar) { P.inCar = null; } if (typeof exitInteriorNow === 'function') exitInteriorNow();
+      deadCitySwitch();
+      P.hp = 70; P.legInjured = false; P.stunT = 0; P.alive = true; if (P.wounds) for (const z in P.wounds) P.wounds[z] = [];
+      Object.assign(WANTED, { stars: 0, hot: false, cold: false }); G.rogue = false; G.copKilled = false;
+      buildWard(); camera.rotation.set(0, 0, 0);
+    } catch (e) { console.log('ERR aftermathWake ' + (e && e.stack || e)); }
+    finally { G.paused = false; $('hud').hidden = false; const fl = $('aftflash'); if (fl) fl.style.opacity = 0; setTimeout(() => { $('fade').style.opacity = 0; }, 400); }
+    AFTER.wakeT = 0;
     later(3.5, () => say('Dr. Okoye', `${G.name}? Can you hear me? Don't try to sit up yet.`, false, 4));
     later(8, () => wardTalk());
   });

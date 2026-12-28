@@ -252,8 +252,17 @@ let BATCH_CHUNK = 0; // when set, batches use this chunk size under their own ke
 function hideTagged(t) { for (const [g, s, n] of t.ranges) { const a = g.attributes.position.array; a.fill(0, s * 3, (s + n) * 3); g.attributes.position.needsUpdate = true; } t.ranges.length = 0; }
 const PANES = []; // individually breakable glass panes {mesh, box, broken}
 const BCHUNK = 64;
+/* a mirroring transform (negative scale) reverses triangle winding: the lit side then faces away and double-sided
+   materials shade it black. Swap two corners of every triangle to put the winding back (non-indexed geometry). */
+function fixWinding(g, m) {
+  if (m.determinant() >= 0) return g;
+  for (const k in g.attributes) { const a = g.attributes[k], A = a.array, s = a.itemSize, n = a.count;
+    for (let t = 0; t + 2 < n; t += 3) for (let j = 0; j < s; j++) { const i1 = (t + 1) * s + j, i2 = (t + 2) * s + j, v = A[i1]; A[i1] = A[i2]; A[i2] = v; }
+    a.needsUpdate = true; }
+  return g;
+}
 function batchGeo(geo, mat, matrix) {
-  let g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(matrix);
+  let g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(matrix); fixWinding(g, matrix);
   const C = BATCH_CHUNK || BCHUNK, key = (BATCH_CHUNK ? 'L|' : '') + mat.uuid + '|' + Math.floor(matrix.elements[12] / C) + '|' + Math.floor(matrix.elements[14] / C);
   let e = BATCH.get(key); if (!e) BATCH.set(key, e = { mat, p: [], n: [], u: [], c: mat.vertexColors ? [] : null, cx: Math.floor(matrix.elements[12] / C), cz: Math.floor(matrix.elements[14] / C), C, lod: !!BATCH_CHUNK });
   const P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv ? g.attributes.uv.array : null;

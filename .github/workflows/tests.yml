@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [logic10, logic11, logic13, logic14, logic15, logic16, logic18, logic19, world, buildings, vehicles, life, guns, ambient, rig, void, streets, kits, after, gas]
+        test: [logic10, logic11, logic13, logic14, logic15, logic16, logic18, logic19, world, buildings, vehicles, life, guns, ambient, rig, void, streets, kits, after, gas, lobby]
     steps:
       - uses: actions/checkout@v4
       - name: Run ${{ matrix.test }}

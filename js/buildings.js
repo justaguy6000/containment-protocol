@@ -61,7 +61,7 @@ function doorMats() {
 }
 // merge [geometry, matrix] pairs into one non-indexed geometry (position, normal, uv)
 function mergeGeos(list) {
-  let n = 0; const gs = list.map(([g, m]) => { const q = (g.index ? g.toNonIndexed() : g.clone()); q.applyMatrix4(m); n += q.attributes.position.count; return q; });
+  let n = 0; const gs = list.map(([g, m]) => { const q = (g.index ? g.toNonIndexed() : g.clone()); q.applyMatrix4(m); fixWinding(q, m); n += q.attributes.position.count; return q; });
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let o = 0;
   for (const q of gs) { const c = q.attributes.position.count; P.set(q.attributes.position.array, o * 3); N.set(q.attributes.normal.array, o * 3);
     const uv = q.attributes.uv; if (uv) { if (uv.normalized || !(uv.array instanceof Float32Array)) { const A = uv.array, k = !uv.normalized ? 1 : A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : A instanceof Int16Array ? 32767 : A instanceof Int8Array ? 127 : 1; for (let i = 0; i < c * 2; i++) U[o * 2 + i] = A[i] / k; } else U.set(uv.array, o * 2); } // decode compressed texture coordinates

@@ -40,7 +40,7 @@ function prepDoorKit(def, root) {
   const hingeMin = Math.abs(L.min.x - oc) >= Math.abs(L.max.x - oc);
   const Ml = new THREE.Matrix4().makeScale((hingeMin ? 1 : -1) / Lw, 1 / Lh, 1 / Lh).multiply(new THREE.Matrix4().makeTranslation(hingeMin ? -L.min.x : -L.max.x, -L.min.y, -zc));
   const Mf = new THREE.Matrix4().makeScale(1 / Ow, 1 / Lh, 1 / Lh).multiply(new THREE.Matrix4().makeTranslation(-oc, -L.min.y, -zc));
-  const K = { leaf: leaf.map(p => ({ geo: p.g.applyMatrix4(Ml), mat: kitMat(p.m) })), frame: frame.map(p => ({ geo: p.g.applyMatrix4(Mf), mat: kitMat(p.m) })), double: Ow > Lw * 1.5, leafAspect: Lh / Lw };
+  const K = { leaf: leaf.map(p => ({ geo: fixWinding(p.g.applyMatrix4(Ml), Ml), mat: kitMat(p.m) })), frame: frame.map(p => ({ geo: fixWinding(p.g.applyMatrix4(Mf), Mf), mat: kitMat(p.m) })), double: Ow > Lw * 1.5, leafAspect: Lh / Lw };
   const F = kitBox(K.frame.map(p => ({ g: p.geo }))); K.frameTop = K.frame.length ? F.max.y : 1; K.frameHalf = K.frame.length ? Math.max(-F.min.x, F.max.x) : .5;
   for (const p of K.leaf) p.geo.computeBoundingSphere();
   return K;

@@ -7,8 +7,8 @@
 // ======================================================================
 const CUT = { on: false, t: 0, scene: null, cam: null, objs: {}, parts: [], ts: 1 };
 
-function truckEnding() {
-  if (CUT.on || G.ended) return;
+function truckEnding(then) {
+  if (CUT.on || G.ended) return; CUT.then = then || null; /* 'after': the in-game blast and the Aftermath follow the cutscene */
   closeUI(); try { document.exitPointerLock(); } catch (e) {}
   AU.stopAll && AU.stopAll(); G.paused = false; $('hud').hidden = true; $('pause').hidden = true;
   buildCutScene(); CUT.on = true; CUT.t = 0; CUT.ts = 1; CUT.boom = false; CUT.ended = false;
@@ -193,6 +193,9 @@ function cutFinish() {
   CUT.on = false; const b = $('cinebars'); if (b) b.remove();
   if (CUT.scene) { CUT.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); }); CUT.scene = null; }
   AU.stopAll && AU.stopAll(); if (CUT.audio) { try { CUT.audio.forEach(n => n.stop && n.stop()); } catch (e) {} }
+  if (CUT.then === 'after' && typeof aftermathStart === 'function') { /* back to you, wherever you are, as the blast reaches you */
+    CUT.then = null; $('hud').hidden = false; G.paused = false; $('pause').hidden = true; aftermathStart();
+    later(.5, () => toast('Click to look around.', 3)); return; }
   endGame('lose', { mode: 'truck', reason: 'The gunmen were never stopped. Four minutes after they went to ground, a freight truck packed with explosives detonated in the heart of downtown.' }, 0);
 }
 function renderCut() {
