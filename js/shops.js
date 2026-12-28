@@ -175,7 +175,9 @@ const DISTRICT_SPECIALS = {
     '-180,495': (bx, bz, rec) => { makeShop(null, bx - 30, bz - 33, bx - 6, bz - 20, 's', rec, { name: 'DRIVEEASY RENTALS', svc: 'rental', noShelves: true }); sbox(bx + 10, -.1, bz, 44, .14, 66, MAT.lot, false, 6); for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) parkedCar(bx - 8 + c * 6.4, bz - 22 + r * 14, r % 2 ? Math.PI : 0, rec, false); },
   },
   downtown: {},
+  stores: {},
 };
+for (const [d, x, z] of [['stores', 495, -180], ['commerce', 270, 675]]) DISTRICT_SPECIALS[d][x + ',' + z] = (bx, bz, rec) => { gasStation(bx, bz, rec); building(bx - 33, bz - 33, bx + 33, bz + 4, rand(12, 26), pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6])); };
 // six downtown towers (interiors arrive in Phase 4)
 const TOWERS = [[495, 495, 'Grand Helix Hotel', 210], [675, 495, 'Meridian Tower', 260], [585, 585, 'Harbor Point Apartments', 180], [765, 675, 'Aster Residences', 230], [495, 765, 'One Kessler Plaza', 240], [855, 855, 'Skyline Lofts', 170]];
 // the named tower's entrance: glass doors in a granite surround on the real wall it faces the avenue with, a canopy and its name

@@ -1171,7 +1171,8 @@ function exitCar() { exitCarCockpit();
 let camMode = 1;
 function updatePlayerCar(dt) {
   const V = PCAR, k = KEYS;
-  const thr = k.KeyW || k.ArrowUp ? 1 : 0, brk = k.KeyS || k.ArrowDown ? 1 : 0, st = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), hb = k.ShiftLeft || k.ShiftRight;
+  let thr = k.KeyW || k.ArrowUp ? 1 : 0, brk = k.KeyS || k.ArrowDown ? 1 : 0, st = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), hb = k.ShiftLeft || k.ShiftRight;
+  if (typeof fuelTick === 'function' && !fuelTick(V, dt, thr)) thr = 0; /* empty tank: no power */
   const max = 46 * (1 - Math.min(.55, (V.dmg || 0) / 120));
   if (G.forceBrake > 0) { G.forceBrake -= dt; V.v = Math.max(0, V.v - 30 * dt); }
   else {
@@ -1892,7 +1893,7 @@ function drawHUD() {
   $('stb').style.width = sp + '%'; $('stb').className = sp < 25 ? 'low' : ''; $('stn').textContent = Math.floor(sp);
   $('armt').textContent = `${AMAP[G.armor].level !== '—' ? AMAP[G.armor].name : 'No armor'} · ${gearWeight().toFixed(1)} kg · IFAK ×${G.ifak}`;
   $('wname').textContent = P.inCar ? 'Patrol car' : w.name;
-  $('ammo').innerHTML = P.inCar ? `${Math.round(Math.abs(PCAR.v) * 3.6)}<small> km/h</small>` : unarmed ? '—' : `${A.mag}<small> / ${A.res}</small>`;
+  $('ammo').innerHTML = P.inCar ? `${Math.round(Math.abs(PCAR.v) * 3.6)}<small> km/h · fuel ${Math.round((PCAR.fuel != null ? PCAR.fuel : 1) * 100)}%</small>` : unarmed ? '—' : `${A.mag}<small> / ${A.res}</small>`;
   $('wsub').textContent = P.inCar ? 'E exit · V camera · Shift handbrake' : G.arrest ? 'Surrendered' : unarmed ? 'Holstered · 1/2 draw · G surrender' : (P.reloadT > 0 ? 'Reloading…' : `${w.cal} · ${w.auto ? 'full auto' : 'semi'} · 1/2/3 swap`);
   $('cross').style.opacity = P.inCar || G.arrest ? 0 : unarmed ? .35 : (P.ads > .5 ? .4 : 1);
   // timers

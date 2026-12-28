@@ -144,3 +144,7 @@ CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) unless marked CC-BY-NC-4
   sandbags: "Sandbags" by Evan (https://sketchfab.com/Evanz) — https://sketchfab.com/3d-models/sandbags-8cda4370170746d393aa311a7c080c50
   axe: "Fire Axe" by Bohnen (https://sketchfab.com/BOHNEN) — https://sketchfab.com/3d-models/fire-axe-4e41ee098eee47369e64aae760c8ec75
   vials: "IV Pump, Blood Vials, and Pill Packet" by Ethan Cragun (https://sketchfab.com/EDIIIC) — https://sketchfab.com/3d-models/iv-pump-blood-vials-and-pill-packet-5e0b59240cf54660a585ba38b53af5d2
+
+Gas station (assets/props/gas_station.glb, hotdog_roller.glb), from Sketchfab, CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Textures downscaled.
+  gas_station: "Gas station Props" by Elbolillo (https://sketchfab.com/Elbolilloduro) — https://sketchfab.com/3d-models/gas-station-props-8fcd52f1b12e4b4296589b4c6328b777
+  hotdog_roller: "Psx Hot Dog Roller Grill" by lourenco_mendes (https://sketchfab.com/lourenco_mendes) — https://sketchfab.com/3d-models/psx-hot-dog-roller-grill-35e33b4c8d514e0b8c59949c1ad23023
