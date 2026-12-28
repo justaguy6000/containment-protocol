@@ -10,7 +10,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   P.x=675; P.z=430; P.y=0; run(200);
   const named=TOWERS.map(([x,z,n,h])=>{ const r=AFTER.reg.find(r=>Math.hypot(r.x-x,r.z-z)<30); return n+' want '+h+' got '+(r?Math.round(r.h):'-'); }); log('named towers: '+named.join(' | '));
   const hotel=AFTER.reg.find(r=>Math.hypot(r.x-495,r.z-495)<30); if(!hotel||hotel.h<150) log('ERR hotel too small '+(hotel&&hotel.h));
-  enterTower(1); wait(()=>INTERIOR.on, ()=>{ run(30);
+  enterTower(1); wait(()=>INTERIOR.on, ()=>{ run(30); P.x=INTERIOR.ox; P.z=INTERIOR.oz; run(5);
     aftermathStart(); log('inside: trapped '+!!AFTER.trapped+' phase '+AFTER.phase);
     run(30*8); log('8 s later: ends '+ends.length+' falling '+AFTER.falling.length);
     goFloor(0); setTimeout(()=>{ leaveBuilding(); wait(()=>!INTERIOR.on, ()=>{ run(10);

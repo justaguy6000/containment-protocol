@@ -72,7 +72,7 @@ function aftermathStart() {
   if (!inside && !P.inCar && d < 2600) { const [px, pz] = playerXZ(); AFTER.look = { t: 0, yaw: Math.atan2(-(bx - px), -(bz - pz)), pitch: clamp(Math.atan2(200, d), .08, .5) }; } /* your head turns to the flash */
   if (typeof panicAround === 'function') panicAround(bx, bz, 3000);
   if (inside && districtAt(wp[0], wp[1]) === 'downtown') {
-    if (nearOuterWall(2.8)) { AFTER.phase = 'over'; later(.3, () => endGame('lose', { mode: 'after', reason: 'You were standing by the windows when the truck bomb went off downtown. The glass, the wall and everything near it were gone in a heartbeat.' }, 1.2)); return; }
+    if (INTERIOR.floor > 0 && nearOuterWall(2.2)) { /* up in the tower, right at the glass */ AFTER.phase = 'over'; later(.3, () => endGame('lose', { mode: 'after', reason: 'You were standing by the windows when the truck bomb went off downtown. The glass, the wall and everything near it were gone in a heartbeat.' }, 1.2)); return; }
     AFTER.trapped = { T, deadline: G.time + 180 }; P.kick = (P.kick || 0) + 1.2; shakeFor(5, 1.4);
     later(1.2, () => { say('You', 'What the hell was that?!', false, 2); toast('The building is coming down. The lifts are dead — find the stairs and get out. You have about 3 minutes.', 6); setObj('Get down the stairs and out of the building — then drive clear of downtown.'); });
     return;
