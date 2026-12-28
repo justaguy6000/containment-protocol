@@ -68,7 +68,8 @@ function aftermathStart() {
   const wp = inside ? (T.x != null ? [T.x, T.z] : T.door) : playerXZ(), d = Math.hypot(wp[0] - bx, wp[1] - bz);
   AFTER.ctx = { inside, T, d, wx: wp[0], wz: wp[1] };
   whiteOut(inside ? .7 : 1, d < 1500 ? 2.8 : 1.6); AU.tone(38, 4, 'sine', .5); AU.tone(55, 2.5, 'sawtooth', .25, .05);
-  blastFX(); markDamagedTowers();
+  blastFX(); markDamagedTowers(); dustWall();
+  if (!inside && !P.inCar && d < 2600) { const [px, pz] = playerXZ(); AFTER.look = { t: 0, yaw: Math.atan2(-(bx - px), -(bz - pz)), pitch: clamp(Math.atan2(200, d), .08, .5) }; } /* your head turns to the flash */
   if (typeof panicAround === 'function') panicAround(bx, bz, 3000);
   if (inside && districtAt(wp[0], wp[1]) === 'downtown') {
     if (nearOuterWall(2.8)) { AFTER.phase = 'over'; later(.3, () => endGame('lose', { mode: 'after', reason: 'You were standing by the windows when the truck bomb went off downtown. The glass, the wall and everything near it were gone in a heartbeat.' }, 1.2)); return; }
@@ -89,14 +90,47 @@ function shockwaveHitsPlayer(d) {
   AU.tone(30, 3, 'sawtooth', .6); AU.tone(70, 1.2, 'square', .3);
   if (d < BLAST_KILL && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) { // thrown ~15 m
     AFTER.phase = 'over'; if (P.inCar) { P.inCar = null; }
-    const [bx, bz] = AFTER.blast, dx = P.x - bx, dz = P.z - bz, L = Math.hypot(dx, dz) || 1; AFTER.throw = { t: 0, vx: dx / L * 13, vz: dz / L * 13, vy: 7 };
-    later(1.6, () => endGame('lose', { mode: 'after', reason: `The truck bomb went off ${Math.round(d)} m from you. The shockwave picked you up and threw you fifteen metres down the street.` }, .6));
+    const [bx, bz] = AFTER.blast, dx = P.x - bx, dz = P.z - bz, L = Math.hypot(dx, dz) || 1; AFTER.throw = { t: 0, vx: dx / L * 17, vz: dz / L * 17, vy: 9 };
+    launchDebris(dx / L, dz / L);
+    later(3.4, () => endGame('lose', { mode: 'after', reason: `The truck bomb went off ${Math.round(d)} m from you. The shockwave picked you up and threw you fifteen metres down the street.` }, .6));
     return;
   }
   // far enough: knocked flat, ears ringing, the world fades out
   shakeFor(3.5, 1.1); P.kick = (P.kick || 0) + .8; AFTER.fall = { t: 0 }; toast('The shockwave knocks you off your feet…', 3);
   if (P.inCar && PCAR) PCAR.v *= .2;
-  later(3.2, () => { $('fade').style.opacity = 1; }); later(5.4, () => aftermathWake());
+  later(8.5, () => { $('fade').style.opacity = 1; }); later(10.8, () => aftermathWake()); /* time to see the plume and the dust wall from the ground */
+}
+// the dust wall: a ring of huge dust clouds rolling out along the ground with the shockwave
+function dustWall() {
+  const [bx, bz] = AFTER.blast, mat = new THREE.SpriteMaterial({ map: smokeTex('smoke'), transparent: true, depthWrite: false, fog: true, color: 0xc9b89f }); const list = [];
+  for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(mat.clone()); s.userData = { a: i / 40 * TAU + rand(-.05, .05), y: rand(10, 40), k: rand(.85, 1.1) }; s.position.set(bx, 0, bz); s.scale.setScalar(1); scene.add(s); list.push(s); }
+  AFTER.dustWall = { list, t: 0 };
+}
+function dustWallTick(dt) {
+  const W = AFTER.dustWall; if (!W) return; W.t += dt; const [bx, bz] = AFTER.blast, R = Math.min(1500, 20 + W.t * 300);
+  for (const s of W.list) { const u = s.userData; s.position.set(bx + Math.cos(u.a) * R * u.k, u.y + W.t * 1.5, bz + Math.sin(u.a) * R * u.k); s.scale.setScalar(Math.min(180, 40 + W.t * 9)); s.material.opacity = clamp(.85 - W.t / 40, 0, .85); }
+  if (W.t > 34) { for (const s of W.list) scene.remove(s); AFTER.dustWall = null; }
+}
+// too close: you fly — and so do the cars, the trees and everything loose around you
+function launchDebris(ux, uz) {
+  const F = AFTER.flyers = AFTER.flyers || []; const [px, pz] = playerXZ();
+  for (const V of VEH) { if (V.gone || !V.g.visible || V === G.heli) continue; const d = Math.hypot(V.x - px, V.z - pz); if (d > 90) continue;
+    V.crashed = true; if (V.amb) V.amb.crashed = true; V.flying = true; if (V === PCAR && P.inCar) P.inCar = null;
+    const sp = rand(10, 20) * (1 - d / 160); F.push({ o: V.g, V, x: V.x, y: 0, z: V.z, vx: ux * sp + rand(-3, 3), vy: rand(5, 11), vz: uz * sp + rand(-3, 3), rx: 0, rz: 0, h: V.h, sx: rand(-3, 3), sz: rand(-3, 3), t: 0 }); }
+  const treeOf = () => { const g = typeof propClone === 'function' && ASSETS.props.treeM ? propClone('treeM') : null; if (g) { g.scale.setScalar(rand(1, 1.3)); return g; }
+    const t = new THREE.Group(); t.add(new THREE.Mesh(new THREE.CylinderGeometry(.1, .2, 3, 7), MAT.trunk)); t.children[0].position.y = 1.5; const l = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), MAT.leaf); l.position.y = 3.6; t.add(l); return t; };
+  for (let i = 0; i < 7; i++) { const g = treeOf(); const a = rand(-1.2, 1.2), r = rand(6, 30), x = px - ux * r + Math.cos(a) * rand(-14, 14), z = pz - uz * r + Math.sin(a) * rand(-14, 14); g.position.set(x, 0, z); scene.add(g);
+    F.push({ o: g, x, y: 0, z, vx: ux * rand(12, 20), vy: rand(4, 9), vz: uz * rand(12, 20), rx: 0, rz: 0, h: rand(0, TAU), sx: rand(-4, 4), sz: rand(-4, 4), t: 0, tmp: true }); }
+  const mats = [MAT.concrete || MAT.dark, MAT.dark, MAT.glass || MAT.dark, MAT.steel || MAT.dark];
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(rand(.2, 1.2), rand(.1, .6), rand(.2, 1.4)), pick(mats)); const x = px - ux * rand(2, 25) + rand(-10, 10), z = pz - uz * rand(2, 25) + rand(-10, 10); m.position.set(x, rand(0, 3), z); scene.add(m);
+    F.push({ o: m, x, y: m.position.y, z, vx: ux * rand(14, 26), vy: rand(2, 10), vz: uz * rand(14, 26), rx: 0, rz: 0, h: rand(0, TAU), sx: rand(-8, 8), sz: rand(-8, 8), t: 0, tmp: true }); }
+}
+function flyTick(dt) {
+  const F = AFTER.flyers; if (!F || !F.length) return;
+  for (const f of F) { f.t += dt; if (f.rest) { f.o.position.set(f.x, f.y, f.z); f.o.rotation.set(f.rx, f.h, f.rz); continue; }
+    f.vy -= 14 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.rx += f.sx * dt; f.rz += f.sz * dt; f.vx *= .99; f.vz *= .99;
+    if (f.y <= 0 && f.vy < 0) { f.y = 0; f.vy *= -.25; f.vx *= .55; f.vz *= .55; f.sx *= .5; f.sz *= .5; if (Math.hypot(f.vx, f.vz) < 1 && Math.abs(f.vy) < 1) f.rest = true; }
+    if (f.V) { f.V.x = f.x; f.V.z = f.z; f.V.v = 0; f.V.cur = 0; } f.o.position.set(f.x, f.y, f.z); f.o.rotation.set(f.rx, f.h, f.rz); }
 }
 function nearOuterWall(m) {
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const b of BOXES) if (b.dist === 'interior' && b.y1 > 2) { x0 = Math.min(x0, b.x0); z0 = Math.min(z0, b.z0); x1 = Math.max(x1, b.x1); z1 = Math.max(z1, b.z1); }
@@ -124,10 +158,12 @@ function blastTick(dt) {
     const r = Math.min(140, 30 + t * 60); F.fire.scale.setScalar(r); F.fire.position.y = Math.min(260, t * 35); F.fire.material.opacity = clamp(1.6 - t / 4, 0, 1); F.fire.visible = F.fire.material.opacity > .01;
     const R = 20 + t * 343; F.ring.scale.setScalar(R); F.ring.material.opacity = clamp(.6 - t / 9, 0, .6); F.wall.scale.set(R, 16 + Math.min(40, t * 6), R); F.wall.material.opacity = clamp(.35 - t / 10, 0, .35);
     if (typeof SKY !== 'undefined' && t < 4) SKY.flash = Math.max(SKY.flash || 0, .45 * (1 - t / 4)); if (t > 12) { AFTER.fxGroup.remove(F.fire, F.ring, F.wall); AFTER.fx = null; } }
-  if (AFTER.plume) { const k = Math.min(1, (AFTER.t || 0) / 40 + .15); AFTER.plume.children.forEach((s, i) => { const u = s.userData; u.a += dt * .03; const y = u.y * (u.cap ? k : Math.min(1, k * 1.4)); s.position.set(Math.cos(u.a) * u.r * (u.cap ? k : 1), y, Math.sin(u.a) * u.r * (u.cap ? k : 1)); s.scale.setScalar(u.sz * (.4 + .6 * k)); s.material.opacity = u.cap ? .85 : .75; }); }
+  if (AFTER.plume) { const k = Math.min(1, (AFTER.t || 0) / 22 + .2); AFTER.plume.children.forEach((s, i) => { const u = s.userData; u.a += dt * .03; const y = u.y * (u.cap ? k : Math.min(1, k * 1.4)); s.position.set(Math.cos(u.a) * u.r * (u.cap ? k : 1), y, Math.sin(u.a) * u.r * (u.cap ? k : 1)); s.scale.setScalar(u.sz * (.4 + .6 * k)); s.material.opacity = u.cap ? .85 : .75; }); }
   if (AFTER.shake) { const S = AFTER.shake; S.t -= dt; if (S.t <= 0) AFTER.shake = null; else { const a = S.amp * Math.min(1, S.t); camera.position.x += rand(-.12, .12) * a; camera.position.y += rand(-.1, .1) * a; camera.rotation.z += rand(-.04, .04) * a; } }
-  if (AFTER.throw) { const T_ = AFTER.throw; T_.t += dt; P.x += T_.vx * dt; P.z += T_.vz * dt; T_.vy -= 14 * dt; P.y = Math.max(0, (P.y || 0) + T_.vy * dt); T_.vx *= .985; T_.vz *= .985; camera.position.set(P.x, P.y + 1.2 - Math.min(1, T_.t) * .9, P.z); camera.rotation.z += dt * 4; camera.rotation.x += dt * 2.5; }
-  if (AFTER.fall) { const f = AFTER.fall; f.t += dt; const k = Math.min(1, f.t / .8); camera.position.y = lerp(camera.position.y, (P.y || 0) + .35, k); camera.rotation.z = lerp(camera.rotation.z, .9, k * .5); }
+  if (AFTER.throw) { const T_ = AFTER.throw; T_.t += dt; P.x += T_.vx * dt; P.z += T_.vz * dt; T_.vy -= 14 * dt; P.y = Math.max(0, (P.y || 0) + T_.vy * dt); T_.vx *= .985; T_.vz *= .985; camera.position.set(P.x, P.y + 1.2 - Math.min(1, T_.t) * .9, P.z); camera.rotation.z += dt * 1.8 * Math.max(0, 1 - T_.t / 2.5); camera.rotation.x += dt * 1.1 * Math.max(0, 1 - T_.t / 2.5); }
+  flyTick(dt); dustWallTick(dt);
+  if (AFTER.look) { const Lk = AFTER.look; Lk.t += dt; if (Lk.t > 1.6 || P.inCar) AFTER.look = null; else { const k = Math.min(1, dt * 3); P.yaw += angWrap(Lk.yaw - P.yaw) * k; P.pitch = lerp(P.pitch, Lk.pitch, k); } }
+  if (AFTER.fall) { const f = AFTER.fall; f.t += dt; const k = Math.min(1, f.t / .8); camera.position.y = lerp(camera.position.y, (P.y || 0) + .35, k); camera.rotation.z = lerp(camera.rotation.z, .32, k * .5); }
 }
 
 // ---------------------------------------------------------------- towers coming down
@@ -227,7 +263,7 @@ function aftTrappedDie(outside) { if (AFTER.phase === 'over') return; AFTER.phas
 function aftermathWake() {
   if (AFTER.phase === 'over' || AFTER.phase === 'hospital' || AFTER.phase === 'mission') return;
   AFTER.phase = 'hospital'; AFTER.trapped = null; AFTER.throw = null; AFTER.fall = null; AFTER.shake = null;
-  toast('Loading…', 3);
+  if (AFTER.flyers) { for (const f of AFTER.flyers) if (f.tmp) scene.remove(f.o); AFTER.flyers = null; } AFTER.look = null;
   /* never wait on the downloads forever: after 25 s carry on with whatever arrived */
   Promise.race([loadAftermath(), new Promise(r => setTimeout(r, 25000))]).then(() => {
     if (!G || G.ended) { $('fade').style.opacity = 0; return; }

@@ -61,6 +61,9 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   { const ce=console.error; console.error=(...a)=>{ const t=a.map(String).join(' '); const nm=(t.match(/SHADER_NAME \S+/)||[''])[0], er=(t.match(/ERROR:[^\n]*/g)||[]).slice(0,3).join(' ¦ '); console.log('ERR ce '+nm+' '+er+' '+t.replace(/\n/g,' ¦ ').slice(0,300)); ce.apply(console,a); }; }
   if(v==='hotelExt'){ goD(495,420); at(495,420,0,495,495,.42); run(10); }
   if(v==='towers2'){ goD(560,330); at(560,330,0,640,560,.3); run(10); }
+  if(v==='afterClose'||v==='afterFar'){ const [bx,bz]=AFTER.blast, dd=v==='afterClose'?260:700, px=bx-dd*.72, pz=bz-dd*.69; goD(px,pz); at(px,pz,0,bx,bz,.1); run(5);
+    endGame=()=>{}; setInterval(()=>{ try{ G.paused=false; $('pause').hidden=true; for(let i=0;i<2;i++) step(1/30); }catch(e){ console.log('ERR drive '+e.stack.slice(0,300)); } },50);
+    setTimeout(()=>aftermathStart(),800); setTimeout(()=>{ console.log('OK view '+v+' frozen t='+AFTER.t.toFixed(1)+' throw '+!!AFTER.throw+' flyers '+(AFTER.flyers||[]).length+' wall '+!!AFTER.dustWall); window.step=()=>{}; }, v==='afterClose'?800+2200:800+7000); }
   if(v==='afterReal'||v==='afterSeq'){
     goD(150,330); at(150,330,0,630,630,.15); run(5);
     const rep=()=>console.log('OK view '+v+' t='+(G.time|0)+' phase='+AFTER.phase+' cut='+CUT.on+' cutT='+(CUT.t|0)+' inside='+INTERIOR.on+' fade='+$('fade').style.opacity+' flash='+($('aftflash')||{style:{}}).style.opacity+' hud='+!$('hud').hidden+' ended='+G.ended+' P='+P.x.toFixed(0)+','+P.z.toFixed(0));
