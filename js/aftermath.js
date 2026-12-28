@@ -72,7 +72,7 @@ function aftermathStart() {
   if (!inside && !P.inCar && d < 2600) { const [px, pz] = playerXZ(); AFTER.look = { t: 0, yaw: Math.atan2(-(bx - px), -(bz - pz)), pitch: clamp(Math.atan2(200, d), .08, .5) }; } /* your head turns to the flash */
   if (typeof panicAround === 'function') panicAround(bx, bz, 3000);
   if (inside && districtAt(wp[0], wp[1]) === 'downtown') {
-    if (INTERIOR.floor > 0 && nearOuterWall(2.2)) { /* up in the tower, right at the glass */ AFTER.phase = 'over'; later(.3, () => endGame('lose', { mode: 'after', reason: 'You were standing by the windows when the truck bomb went off downtown. The glass, the wall and everything near it were gone in a heartbeat.' }, 1.2)); return; }
+    if (INTERIOR.floor > 0 && nearOuterWall(2.2)) { /* up in the tower, right at the glass */ AFTER.phase = 'over'; vaporize(); later(1.15, () => endGame('lose', { mode: 'after', reason: 'You were standing by the windows when the truck bomb went off downtown. The glass, the wall and everything near it were gone in a heartbeat.' }, .25)); return; }
     AFTER.trapped = { T, deadline: G.time + 180 }; P.kick = (P.kick || 0) + 1.2; shakeFor(5, 1.4);
     later(1.2, () => { say('You', 'What the hell was that?!', false, 2); toast('The building is coming down. The lifts are dead — find the stairs and get out. You have about 3 minutes.', 6); setObj('Get down the stairs and out of the building — then drive clear of downtown.'); });
     return;
@@ -131,6 +131,18 @@ function flyTick(dt) {
     f.vy -= 14 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.rx += f.sx * dt; f.rz += f.sz * dt; f.vx *= .99; f.vz *= .99;
     if (f.y <= 0 && f.vy < 0) { f.y = 0; f.vy *= -.25; f.vx *= .55; f.vz *= .55; f.sx *= .5; f.sz *= .5; if (Math.hypot(f.vx, f.vz) < 1 && Math.abs(f.vy) < 1) f.rest = true; }
     if (f.V) { f.V.x = f.x; f.V.z = f.z; f.V.v = 0; f.V.cur = 0; } f.o.position.set(f.x, f.y, f.z); f.o.rotation.set(f.rx, f.h, f.rz); }
+}
+// one second at the glass: the windows blow in, the room fills with fire, and everything burns out to white
+function vaporize() {
+  const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); const c = camera.position, mat = new THREE.MeshBasicMaterial({ color: 0xcfe6f2, transparent: true, opacity: .75, side: THREE.DoubleSide, depthWrite: false }), F = AFTER.flyers = AFTER.flyers || [];
+  for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(rand(.05, .35), rand(.05, .35)), mat); const x = c.x + fwd.x * rand(3, 7) + rand(-2.5, 2.5), y = c.y + rand(-1.2, 1.4), z = c.z + fwd.z * rand(3, 7) + rand(-2.5, 2.5); m.position.set(x, y, z); scene.add(m);
+    const sp = rand(14, 30); F.push({ o: m, x, y, z, vx: -fwd.x * sp + rand(-2, 2), vy: rand(-1, 2), vz: -fwd.z * sp + rand(-2, 2), rx: rand(0, 3), rz: rand(0, 3), h: rand(0, TAU), sx: rand(-12, 12), sz: rand(-12, 12), t: 0, tmp: true }); }
+  let el = $('aftvap'); if (!el) { el = document.createElement('div'); el.id = 'aftvap'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:41;opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0%,#ffe9b0 18%,#ff9a3a 45%,rgba(160,40,10,.85) 75%,rgba(40,10,0,.6) 100%);transform:scale(.25);transition:opacity .25s ease-in,transform 1s cubic-bezier(.3,0,.2,1)';
+  requestAnimationFrame(() => { el.style.opacity = 1; el.style.transform = 'scale(2.6)'; });
+  setTimeout(() => { el.style.transition = 'opacity .35s'; el.style.background = '#fff'; }, 750);
+  setTimeout(() => { el.style.transition = 'opacity 1.2s'; el.style.opacity = 0; }, 1500);
+  shakeFor(1.2, 2.4); P.kick = (P.kick || 0) + 1.6; AU.tone(26, 2.5, 'sawtooth', .7); AU.tone(90, .8, 'square', .35); AU.tone(2400, .35, 'triangle', .12, .02); /* the boom, and the glass */
 }
 function nearOuterWall(m) {
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const b of BOXES) if (b.dist === 'interior' && b.y1 > 2) { x0 = Math.min(x0, b.x0); z0 = Math.min(z0, b.z0); x1 = Math.max(x1, b.x1); z1 = Math.max(z1, b.z1); }
