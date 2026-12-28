@@ -28,12 +28,6 @@ function setQuality(q, why) {
   if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; recompile(); }
   LPOOL.forEach((l, i) => l.visible = q === 'high' || q === 'mid' ? true : q === 'low' ? i < 2 : false);
   if (post && !COMPOSER && vmScene) initPost(q);
-  camera.far = q === 'potato' ? 380 : 1000; camera.updateProjectionMatrix();
-  if (scene.fog && scene.fog.density != null) scene.fog.density = q === 'potato' ? .0075 : .0042;
-  // thin out the crowd on the slowest setting
-  const thin = q === 'potato';
-  if (typeof TRAFFIC !== 'undefined') TRAFFIC.forEach((V, i) => { V.g.visible = !thin || i < 14; });
-  if (typeof PEDS !== 'undefined') PEDS.forEach((a, i) => { if (!a.gone) a.m.g.visible = !thin || i < 4; });
   document.querySelectorAll('.q').forEach(b => b.classList.toggle('on', b.dataset.q === q));
   if (why && typeof toast === 'function' && typeof G !== 'undefined' && G) toast(why, 4);
   if (typeof resize === 'function') resize();

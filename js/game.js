@@ -1035,7 +1035,7 @@ function updateVehicles(dt) {
     const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) block = true; };
     chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11)) chk(U.x, U.z, 9);
     for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
-    V.cur = lerp(V.cur, block ? 0 : V.spd * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : 1.2)));
+    V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : 1.2)));
     V.s += V.cur * dt; const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.v = V.cur; placeVehicle(V); spinWheels(V, dt);
   }
   for (const V of SUVS) updateSUV(V, dt);
@@ -1180,7 +1180,7 @@ function updatePlayerCar(dt) {
     if (r.hit) { V.x += p.x - (V.x + fx * kk); V.z += p.z - (V.z + fz * kk); const im = Math.abs(V.v * (fx * r.nx + fz * r.nz)); if (im > impact) { impact = im; idx = -r.nx; idz = -r.nz; } }
   }
   for (const U of VEH) {
-    if (U === V || !U.g.visible) continue; const d = dist2(V.x, V.z, U.x, U.z); if (d > 3.4 || d < 1e-3) continue;
+    if (U === V || !U.g.visible) continue; const d = dist2(V.x, V.z, U.x, U.z); if (!(d <= 3.4) || d < 1e-3) continue; /* !(<=) also skips a NaN distance */
     const nx = (V.x - U.x) / d, nz = (V.z - U.z) / d; V.x += nx * (3.4 - d); V.z += nz * (3.4 - d);
     const rel = Math.abs((fx * V.v - Math.sin(U.h) * (U.v || 0)) * nx + (fz * V.v - Math.cos(U.h) * (U.v || 0)) * nz); const im = rel * (U.pursuer ? .45 : .9); if (im > impact) { impact = im; idx = -nx; idz = -nz; } if (rel > 3) deformCar(U, nx, nz, rel * .8); if (U.pursuer && rel > 4) { U.v *= .5; P.kick += .03; }
   }
@@ -1209,7 +1209,7 @@ function updatePlayerCar(dt) {
     const ex = E.x != null ? E.x : .4; camera.position.set(V.x + fx * E.z + Math.cos(V.h) * ex, E.y + bump, V.z + fz * E.z - Math.sin(V.h) * ex);
     camera.rotation.set(-.06 + P.pitch * .5, V.h + Math.PI + P.lookOff, -V.steer * Math.min(1, Math.abs(V.v) / 25) * .06);
   }
-  updateCockpit(V, dt);
+  updateCockpit(V, dt); P.kick = (P.kick || 0) * Math.pow(.001, dt); /* recoil/bumps fade in the car too (it used to pile up and lift the camera) */
   camera.fov = VIDEO.fov - (camMode ? 5 : 0) + Math.min(12, Math.abs(V.v) * .25); camera.updateProjectionMatrix();
   VM.visible = false;
   if (G.phase === 'safehouse' || G.sBackup) { const l = CRUMBS[CRUMBS.length - 1]; if (!l || dist2(l[0], l[1], V.x, V.z) > 6) CRUMBS.push([V.x, V.z]); }
@@ -1960,6 +1960,7 @@ function drawBigMap() {
 
 // ---------------------------------------------------------------- main step
 function step(dt) {
+  nanGuard();
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive) updatePlayer(dt);
@@ -1971,6 +1972,16 @@ function step(dt) {
     case 'track': break; case 'rogue': updateRogue(dt); break; case 'manhunt': updateManhunt(dt); break;
   }
   if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) { const e = G.pendingEnd; showEnding(e.kind, e.o); } }
+}
+// last line of defence against the "void": a NaN position anywhere would make the camera (or whatever touches it) NaN and nothing renders
+const LASTGOOD = { x: 0, z: 0, y: 0 };
+function nanGuard() {
+  const bad = v => !Number.isFinite(v);
+  if (P.inCar && PCAR && (bad(PCAR.x) || bad(PCAR.z) || bad(PCAR.h) || bad(PCAR.v))) { console.warn('nanGuard: player car'); PCAR.x = LASTGOOD.x; PCAR.z = LASTGOOD.z; PCAR.v = 0; PCAR.steer = 0; if (bad(PCAR.h)) PCAR.h = 0; placeVehicle(PCAR); }
+  if (bad(P.x) || bad(P.z) || bad(P.y)) { console.warn('nanGuard: player'); P.x = LASTGOOD.x; P.z = LASTGOOD.z; P.y = LASTGOOD.y; P.vy = 0; }
+  else { LASTGOOD.x = P.x; LASTGOOD.z = P.z; LASTGOOD.y = P.y; }
+  nanGuard.t = (nanGuard.t || 0) + 1; if (nanGuard.t % 30) return;
+  for (const V of VEH) if (V !== PCAR && (bad(V.x) || bad(V.z))) { if (V.path) { V.s = 0; V.cur = V.spd || 8; const p = V.path.at(0); V.x = p.x; V.z = p.z; V.h = p.h; } else { V.x = V.x0 != null ? V.x0 : 0; V.z = V.z0 != null ? V.z0 : 0; V.g.visible = false; } V.v = 0; placeVehicle(V); }
 }
 function menuCam(dt) { menuCam.t = (menuCam.t || 0) + dt * .04; const t = menuCam.t + .6; camera.position.set(Math.sin(t) * 62, 30, 4 + Math.cos(t) * 62); camera.lookAt(0, 2, 0); }
 function loop() {
