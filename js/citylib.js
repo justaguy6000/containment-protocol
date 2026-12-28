@@ -13,7 +13,11 @@ const SKY_FILES = { sky_mp: 320, sky_atl: 215, sky_sg: 130, sky_res: 62 };
 // glass that's merely "transparent" (no alpha texture) would be discarded whole by alphaTest: make it opaque, dark and shiny instead
 function libMat(m) {
   m.vertexColors = false; m.side = THREE.DoubleSide; m.envMapIntensity = .7; /* double-sided: some roofs and parapets are single faces facing in */
-  if (m.transparent || m.opacity < 1) { m.transparent = false; if (m.map && m.opacity >= .99) m.alphaTest = .45; else { m.opacity = 1; m.alphaTest = 0; if (/glass|window|wins/i.test(m.name || '') || !m.map) { m.color.multiplyScalar(.55); m.metalness = Math.max(m.metalness || 0, .55); m.roughness = Math.min(m.roughness == null ? .2 : m.roughness, .2); } } }
+  const glass = /glass|window|wins/i.test(m.name || '');
+  if (m.metalness > .5 && !glass) { m.metalness = .22; m.roughness = Math.max(m.roughness, .45); } // glTF's default metalness is 1: without reflections that renders black
+  if (m.transparent || m.opacity < 1) { m.transparent = false;
+    if (m.map && m.opacity >= .99) m.alphaTest = .45; // cut-out textures stay crisp
+    else { m.opacity = 1; m.alphaTest = 0; if (glass) { if (m.color.r + m.color.g + m.color.b < .25) m.color.setHex(0x3c4c5c); else m.color.multiplyScalar(.6); m.metalness = .55; m.roughness = .16; } } } // see-through "glass" becomes opaque tinted glass
   m.needsUpdate = true; return m;
 }
 function prepSkyscraper(name, root, H) {

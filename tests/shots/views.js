@@ -52,12 +52,12 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='libCivic'){ goD(-100,600); at(-120,553,0,-40,560,.1); run(20); }
   if(v==='people'||v==='peopleWalk'){ at(0,48,0,0,56,.02); const walk=v==='peopleWalk'; Object.keys(PEOPLE_FILES).forEach((n,i)=>{ const a=spawnActor({look:/police/.test(n)?'police':'civilian',name:'Test',team:'civ',role:'civ',x:-6.3+i*1.4,z:54,h:Math.PI,hp:60,app:{avatar:n,fem:PEOPLE_FEM.has(n)}}); a.home=null; if(walk){ a.moveSpd=1.3; } }); for(let i=0;i<20;i++){ for(const a of ACTORS) if(a.name==='Test'){ a.moveSpd=walk?1.3:0; animateActor(a,1/30);} } }
   if(v==='storesSt'){ goD(600,0); at(628,-60,0,700,-40,.04); run(30); }
-  if(v==='site'){ goD(905,700); const c=[...(WORLD.propReg.crane||new Map()).values()].flat()[0]; if(c){ at(c[0]-75,c[2]-25,32,c[0],c[2],-.22); } run(20); }
+  if(v==='site'){ goD(905,700); const c=[...(WORLD.propReg.crane||new Map()).values()].flat()[0]; if(c){ at(c[0]-48,c[2]-48,70,c[0],c[2],-.62); } run(20); }
   if(v==='siteSt'){ goD(905,700); const c=[...(WORLD.propReg.crane||new Map()).values()].flat()[0]; if(c){ at(c[0]-38,c[2]-4,0,c[0],c[2]-4,.12); } run(20); }
-  if(v==='fridge'){ goD(600,0); const fr=(KITS.fridges||[])[0]; if(fr){ const p=fr.piv.position; const it=INTERACTS.find(i=>i.dyn&&/fridge/.test(i.dyn())&&Math.hypot(i.x-p.x,i.z-p.z)<2); if(it) it.act(); closeUI(); for(let i=0;i<40;i++) step(1/30); at(p.x+.45,p.z-2.7,0,p.x+.45,p.z,-.05); } run(5); }
+  if(v==='fridge'){ goD(600,0); const fr=(KITS.fridges||[])[0]; if(fr){ const p=fr.piv.position; const it=INTERACTS.find(i=>i.dyn&&/fridge/.test(i.dyn())&&Math.hypot(i.x-p.x,i.z-p.z)<2); if(it) it.act(); for(let i=0;i<40;i++) step(1/30); closeUI(); fr.hold=99; at(p.x+.45,p.z-2.7,0,p.x+.45,p.z,-.05); } run(5); closeUI(); }
   if(v==='aisle'){ goD(600,0); const it=INTERACTS.find(i=>i.dyn&&/Browse snacks/.test(i.dyn())); if(it){ at(it.x,it.z-3,0,it.x,it.z+2,.05); } run(10); }
   if(v==='towerEnt'){ goD(495,440); const fz=TOWER_DEF_FRONT[0]||469; at(492,fz-16,0,495,fz,.18); run(20); }
-  if(v==='skyline'){ goD(640,380); at(600,370,0,700,700,.32); run(30); }
+  if(v==='skyline'){ goD(630,396); at(630,396,0,640,760,.34); run(30); }
   if(v==='afterBlast'){ goD(150,330); at(150,330,0,630,630,.2); run(5); aftermathStart(); run(80); G.paused=true; }
   if(v==='afterCollapse'){ goD(420,420); at(420,420,0,630,630,.35); run(5); shockwaveHitsPlayer=()=>{}; aftermathStart(); for(let i=0;i<26;i++) run(30); AFTER.shake=null; G.paused=true; }
   const afterReady=(cb,n=0)=>{ for(let i=0;i<3;i++) step(1/30); if(INTERIOR.on&&AFTER.phase==='hospital'&&ASSETS.inf&&Object.keys(ASSETS.inf).length>=6) cb(); else if(n<300) setTimeout(()=>afterReady(cb,n+1),60); };

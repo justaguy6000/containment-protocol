@@ -16,7 +16,7 @@
 // ======================================================================
 // the 5th kit's sidearm option: a .357 revolver (model loaded with the aftermath assets)
 if (typeof WEAPONS !== 'undefined' && !WMAP.r357) { const R = { id: 'r357', name: '.357 Magnum revolver', type: 'Pistol', cal: '.357 Magnum', price: 900, dmg: 52, rpm: 150, auto: false, acc: .87, mag: 6, reload: 2.9, wt: 1.1, rw: .016, slot: 'side', col: 0x2b2b2b }; WEAPONS.push(R); WMAP.r357 = R; }
-const AFTER = { phase: null, blast: [630, 630], t: 0, dead: false, vial: false, bites: 0, infected: false, infT: 0, rubble: new Set(), reg: [], falling: [], fx: [], plume: null, cp: null, shield: null, inf: [], spawnT: 0, kit: null };
+const AFTER = { phase: null, blast: [630, 630], t: 0, dead: false, vial: false, bites: 0, infected: false, infT: 0, rubble: new Set(), reg: [], falling: [], fx: null, plume: null, cp: null, shield: null, inf: [], spawnT: 0, kit: null };
 const AFTER_CP = { x: 384, z: 450 }; // the checkpoint: Civic/Downtown border, on the avenue at z 450
 const AFTER_SAFE = (x, z) => x < 380 && z > 400 && x > -60; // the hospital side of the checkpoint (no infected)
 const BLAST_KILL = 450, TOWER_R = 380;

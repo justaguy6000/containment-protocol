@@ -1992,6 +1992,7 @@ function nanGuard() {
   if (bad(P.x) || bad(P.z) || bad(P.y)) { console.warn('nanGuard: player'); P.x = LASTGOOD.x; P.z = LASTGOOD.z; P.y = LASTGOOD.y; P.vy = 0; }
   else { LASTGOOD.x = P.x; LASTGOOD.z = P.z; LASTGOOD.y = P.y; }
   nanGuard.t = (nanGuard.t || 0) + 1; if (nanGuard.t % 30) return;
+  for (const a of ACTORS) if (!a.gone && (bad(a.x) || bad(a.z))) { if (a.path2) { a.ps = 0; const p = a.path2.at(0); a.x = p.x; a.z = p.z; } else removeActor(a); }
   for (const V of VEH) if (V !== PCAR && (bad(V.x) || bad(V.z))) { if (V.path) { V.s = 0; V.cur = V.spd || 8; const p = V.path.at(0); V.x = p.x; V.z = p.z; V.h = p.h; } else { V.x = V.x0 != null ? V.x0 : 0; V.z = V.z0 != null ? V.z0 : 0; V.g.visible = false; } V.v = 0; placeVehicle(V); }
 }
 function menuCam(dt) { menuCam.t = (menuCam.t || 0) + dt * .04; const t = menuCam.t + .6; camera.position.set(Math.sin(t) * 62, 30, 4 + Math.cos(t) * 62); camera.lookAt(0, 2, 0); }

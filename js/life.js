@@ -187,7 +187,7 @@ function corridorTraffic(dt) {
 
 // ---------------------------------------------------------------- panic: screams, people running for the exits
 function screamAt(x, z, loud) {
-  if (!AU.ctx) return; const d = Math.hypot(x - P.x, z - P.z); if (d > 45) return;
+  if (!AU.ctx) return; const d = Math.hypot(x - P.x, z - P.z); if (!(d <= 45)) return; /* also skips NaN */
   const c = AU.ctx, t = c.currentTime, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), f0 = rand(620, 980);
   o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * .8, t); o.frequency.linearRampToValueAtTime(f0 * 1.25, t + .18); o.frequency.linearRampToValueAtTime(f0 * .7, t + .8);
   f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 1.2; const v = (loud ? .07 : .04) / (1 + d / 8);

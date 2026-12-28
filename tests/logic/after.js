@@ -9,6 +9,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   const wait=(cond,cb,n=0)=>{ run(3); if(cond()||n>500) cb(n); else setTimeout(()=>wait(cond,cb,n+1),40); };
   // A) outside close to the blast: thrown, dies
   P.x=700; P.z=640; P.y=0; run(150);
+  log('NaN actors '+JSON.stringify(ACTORS.filter(a=>!a.gone&&!Number.isFinite(a.x+a.z)).slice(0,4).map(a=>[a.name,a.role,a.team,a.x,a.z,!!a.ambP,a.alive])));
   aftermathStart(); log('case A ctx d '+AFTER.ctx.d.toFixed(0)+' inside '+AFTER.ctx.inside+' damaged towers queued '+AFTER.pending+' registry '+AFTER.reg.length);
   run(120); log('after 4 s: thrown '+!!AFTER.throw+' ends '+ends.length+' plume '+!!AFTER.plume+' fx '+!!AFTER.fx); if(!ends.some(e=>e[1]==='after')) log('ERR case A did not die');
   // let the towers come down (3 min)
@@ -43,6 +44,6 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
       log('DONE');
     });
   }); });
- }catch(e){console.log('ERR '+e.stack)} };
+ }catch(e){console.log('ERR '+String(e.stack).split('\n').slice(0,6).join(' | '))} };
 setTimeout(__go,500);
 </script>

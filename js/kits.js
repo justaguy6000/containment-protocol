@@ -23,7 +23,7 @@ function bakeNamed(root) {
 }
 const kitBox = list => { const b = new THREE.Box3(); for (const p of list) { p.g.computeBoundingBox(); b.union(p.g.boundingBox); } return b; };
 function kitMat(m) {
-  m.side = THREE.DoubleSide; m.envMapIntensity = .6;
+  m.side = THREE.DoubleSide; m.envMapIntensity = .6; m.vertexColors = false; /* merged geometry carries no vertex colours: the shader would read black */
   if (m.metalness != null && (m.metalnessMap || m.metalness > .5)) { m.metalness = Math.min(m.metalness, .35); m.roughness = Math.max(m.roughness, .35); } // fully metallic surfaces read black without reflections
   if (m.transparent && !(m.opacity < .6 || /glass/i.test(m.name || ''))) { m.transparent = false; m.alphaTest = .4; } // cut-outs stay crisp; real glass (low opacity) stays see-through
   if (m.transparent) { m.depthWrite = false; m.opacity = Math.max(m.opacity, .18); }
