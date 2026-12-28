@@ -86,7 +86,7 @@ function ambBuild() {
     }
   }
   // ---- instanced meshes per model and detail level (paint is tinted per car)
-  const paintMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3, metalness: .5, envMapIntensity: .9 });
+  const paintMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .42, metalness: .3, envMapIntensity: .8 });
   const restMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .25, envMapIntensity: .8 });
   AMB.group = new THREE.Group(); AMB.group.name = 'ambient'; scene.add(AMB.group); AMB.meshes = {};
   for (const n in per) for (const l of ['l1', 'l2']) {
