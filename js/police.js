@@ -59,7 +59,14 @@ function dispatchCar(tx, tz, { swat = false, crew = 2, hunt = false, prefer = nu
 function depotHUD() { const L = DEPOTS.lab, S = DEPOTS.station; return `Helix: ${L.officers} officers · ${L.cars} cars · ${L.swat} SWAT   Precinct 1: ${S.officers} officers · ${S.cars} cars · ${S.swat} SWAT · ${S.swatCars} trucks`; }
 
 // ---------- non-lethal policing at ≤3 stars ----------
-const nonLethal = () => WANTED.stars > 0 && WANTED.stars <= 3 && !G.copKilled;
+// at ≤3 stars officers only tase, baton and chase; they draw guns only once you shoot (at or near them) — for 60 s after
+const nonLethal = () => WANTED.stars > 0 && WANTED.stars <= 3 && !G.copKilled && !(G.firedOnCops != null && G.time - G.firedOnCops < 60);
+function firedNearCops() {
+  for (const a of ACTORS) if (a.alive && !a.gone && !a.downed && (a.team === 'police' || a.team === 'guard') && a.role !== 'staff' && Math.hypot(a.x - P.x, a.z - P.z) < 45) {
+    if (G.firedOnCops == null || G.time - G.firedOnCops > 60) { say('Dispatch', 'Shots fired at officers! Weapons free!', true, 3); }
+    G.firedOnCops = G.time; return;
+  }
+}
 function copNonLethal(a, t) {
   if (t !== P || !(a.team === 'police' || a.team === 'guard') || !nonLethal()) return false;
   const d = Math.hypot(a.x - P.x, a.z - P.z); a.nlT = (a.nlT || 0);
@@ -75,9 +82,9 @@ function copNonLethal(a, t) {
     if (hit) { P.stunT = 3.2; P.hp = Math.max(15, P.hp - 4); toast('TASED! You can\'t move!', 2); say(shortName(a), 'Taser, taser, taser!', false, 1.5); }
     return true;
   }
-  // further out: shots only at arms and legs
-  if (G.time < a.nlT) return true; a.nlT = G.time + rand(.8, 1.6);
-  return false;
+  // further out: no shooting at all — they close the distance (see copChase) and shout
+  if (G.time >= (a.shoutT || 0)) { a.shoutT = G.time + rand(4, 7); if (d < 30) say(shortName(a), pick(['Police! Stop right there!', 'Get on the ground!', 'Stop! You\'re under arrest!', 'Don\'t make me tase you!']), false, 1.8); }
+  return true;
 }
 // a limb hit from a non-lethal officer can't take you below 15 HP
 function limbHit(dmg) { if (CHEAT.god) return; const reg = pick(['armL', 'armR', 'legL', 'legR', 'legL', 'legR']); addWound(reg); P.hp = Math.max(15, P.hp - dmg); P.lastHurt = G.time; AU.hurt(); }

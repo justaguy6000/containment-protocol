@@ -10,9 +10,9 @@
 //    behaviour: carjacking, crashes, bullets, talking, panic, looting), and goes back into the crowd as you leave.
 // ======================================================================
 const AMB = { state: 0, t: 0, loops: [], cars: [], plook: [], peds: [], meshes: {}, chars: [], pool: {}, carProm: new Set(), pedProm: new Set(), released: [], lastShot: null, scale: 1 };
-const AMB_MODELS = ['fairheaven', 'negotiator', 'riverside', 'kiri', 'taxi', 'shvan', 'lct95'];
-const AMB_TYPE = { fairheaven: 'sedan', negotiator: 'sedan', riverside: 'sedan', kiri: 'sedan', taxi: 'sedan', shvan: 'suv', lct95: 'van' };
-const AMB_WEIGHT = { fairheaven: 4, negotiator: 3, riverside: 3, kiri: 3, taxi: 2.5, shvan: 2.5, lct95: 1.2 };
+const AMB_MODELS = ['fairheaven', 'negotiator', 'riverside', 'kiri', 'taxi', 'shvan', 'lct95', 'cop'];
+const AMB_TYPE = { fairheaven: 'sedan', negotiator: 'sedan', riverside: 'sedan', kiri: 'sedan', taxi: 'sedan', shvan: 'suv', lct95: 'van', cop: 'police' };
+const AMB_WEIGHT = { fairheaven: 4, negotiator: 3, riverside: 3, kiri: 3, taxi: 2.5, shvan: 2.5, lct95: 1.2, cop: .3 };
 const AMB_PAINT = [0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0x2e5d3b, 0x8a8d91, 0xe8e8e6, 0x111111, 0x5a2f6a, 0x3b4a5a, 0x7a1f1f, 0xc8c2b4, 0x264653];
 const AMB_CYCLE = 39, AMB_CELL = { cols: 32, rows: 16, w: 64, h: 128, frames: 6, dirs: 8 };
 const AMB_D = 'downtown';
@@ -80,9 +80,9 @@ function ambBuild() {
   if (wsum > 0) for (const L of loops) {
     const n = Math.min(Math.floor(L.len / 7.2), Math.round(total * L.len / lenSum)), step = L.len / Math.max(1, n);
     for (let i = 0; i < n; i++) {
-      const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' ? null : pick(AMB_PAINT);
+      const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' || model === 'cop' ? null : pick(AMB_PAINT);
       const car = { L, s: i * step, v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };
-      car.col = hex != null ? lin(hex).multiplyScalar(1.15) : ambTaxiColor(); per[model] = (per[model] || 0) + 1;
+      car.col = hex != null ? lin(hex).multiplyScalar(1.15) : model === 'cop' ? new THREE.Color(1, 1, 1) : ambTaxiColor(); per[model] = (per[model] || 0) + 1;
       L.cars.push(car); AMB.cars.push(car);
     }
   }
@@ -144,7 +144,7 @@ function ambBuildSignals(D) {
 }
 // 0 green, 1 amber, 2 red for traffic moving along `axis` at an intersection with green-wave offset `off`
 function ambLight(axis, off) {
-  const t = (AMB.t + off) % AMB_CYCLE;
+  const t = ((typeof sigClock === 'function' ? sigClock() : AMB.t) + off) % AMB_CYCLE; /* one clock for every light in the city */
   if (axis === 'x') return t < 16 ? 0 : t < 18.5 ? 1 : 2;
   return t >= 19.5 && t < 35.5 ? 0 : t >= 35.5 && t < 38 ? 1 : 2;
 }
@@ -251,7 +251,7 @@ function ambLoopTick(L, dt) {
     // traffic lights (and don't enter the junction unless there's room on the far side)
     for (const st of L.stops) {
       const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > 55 || d < -.5) continue;
-      const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 10 + .5, cross = AMB.occ[st.id] & (st.axis === 'x' ? 2 : 1);
+      const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 16 + .3 || (c.v < 4 && d > .1), /* a car creeping in a queue can always stop */ cross = AMB.occ[st.id] & (st.axis === 'x' ? 2 : 1);
       // stop for red (or amber if there's room), for cross traffic still in the junction, and if the queue beyond won't let us clear it
       if (lt === 2 && d > -.2 || lt === 1 && canStop || (cross && d > -.2) || (d < 14 && ld.v < 2.5 && gap < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
       break;
@@ -310,6 +310,7 @@ function ambPromote(px, pz) {
 function ambPromoteCar(c) {
   if (typeof pickVehicleModel === 'function') pickVehicleModel.force = c.model;
   const V = makeVehicle(AMB_TYPE[c.model] || 'sedan', c.hex != null ? c.hex : undefined); pickVehicleModel.force = null;
+  if (c.model === 'cop') { V.patrol = true; V.lightsOn = false; }
   V.amb = c; V.traffic = true; V.cur = c.v; V.v = c.v; V.x = c.x; V.z = c.z; V.h = c.h; placeVehicle(V); VEH.push(V); c.V = V; AMB.carProm.add(c);
 }
 function ambDisposeV(V) { scene.remove(V.g); V.gone = true; const i = VEH.indexOf(V); if (i >= 0) VEH.splice(i, 1); V.g.traverse(o => { if (o.material && o.material.userData && o.material.userData.cloned) o.material.dispose(); }); }

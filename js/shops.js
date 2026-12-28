@@ -244,6 +244,7 @@ function takeCar(V, rented, quiet) {
 // a crime only registers if someone sees it
 function witnessCrime(level, desc, radius) {
   const R = radius || 30;
+  if (typeof copWitness === 'function') { const cw = copWitness(P.x, P.z, R * 2); if (cw) { crime(level, desc); if (cw.patrol) patrolEngage(cw, `Patrol unit witnessed ${desc}. Pursuing!`); return true; } }
   for (const a of ACTORS) { if (!a.alive || a.gone || a.team === 'robber' || a.downed) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < R && los(a.x, (a.y || 0) + 1.6, a.z, P.x, (P.y || 0) + 1.4, P.z)) { crime(level, desc); return true; } }
   return false;
 }

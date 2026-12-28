@@ -342,6 +342,7 @@ function spawnDistrictLife(id, rec) {
     const V = makeVehicle(type, pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0x2e5d3b, 0xc9a227, 0x8a8d91, 0xe8e8e6, 0x111111])); V.path = new Path(pts, 10, true); V.s = rand(0, V.path.len); V.spd = rand(8, 12); V.cur = V.spd; V.traffic = true; V.occupied = true;
     const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; placeVehicle(V); VEH.push(V); TRAFFIC.push(V); rec.vehicles.push(V);
   }
+  if (typeof spawnPatrols === 'function' && !packed) spawnPatrols(id, rec, id === 'downtown' ? 3 : 2); /* downtown's packed traffic has its own police cars */
   const nPeds = packed ? 0 : Math.round(18 * busy);
   for (let i = 0; i < nPeds; i++) {
     const [bx, bz] = pick(blocks), e = 35.3 + (i % 2) * .9, c = [[bx - e, bz - e], [bx + e, bz - e], [bx + e, bz + e], [bx - e, bz + e]];

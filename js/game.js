@@ -241,7 +241,7 @@ function playerFire() {
   VM.userData.light.position.set(VM.position.x, VM.position.y + .05, VM.position.z - .3); VM.userData.light.intensity = 3;
   FX.flashLight.position.copy(mz); FX.flashLight.intensity = 2.5; FX.flashT = .05;
   if (A.mag === 0 && A.res > 0) later(0.25, () => { if (P.reloadT <= 0 && G && !G.ended) startReload(); });
-  G.lastShot = [P.x, P.z, G.time];
+  G.lastShot = [P.x, P.z, G.time]; if (typeof firedNearCops === 'function') firedNearCops();
   if (G.phase === 'suv') beginAssault('shots');
   if (G.phase === 'shift' && !G.rogue) onDischarge();
 }
@@ -947,6 +947,13 @@ function combatBehaviour(a, dt) {
     else if (G.intel && G.time - G.intel[2] < 20) goal = [G.intel[0], G.intel[1]];
     else { let r = null, rd = 1e9; for (const b of ACTORS) if (b.team === 'robber' && b.alive && !b.gone && !b.downed) { const dd = dist2(a.x, a.z, b.x, b.z); if (dd < rd) { rd = dd; r = b; } } goal = r ? [r.x, r.z] : NAV.cont; a.goalY = r ? r.y || 0 : 0; }
   }
+  if (t && t === P && (a.team === 'police' || a.team === 'guard') && nonLethal() && !P.inCar) { // ≤3 stars: run you down and tase you, no cover, no guns
+    const d = dist2(a.x, a.z, P.x, P.z); a.crouch = 0; a.coverPt = null; a.aiming = d < 10;
+    if (d > 6) { if (!a.path.length || a.repathT <= 0) { setGoal(a, P.x, P.z); a.repathT = .6; } followPath(a, run * 1.15, dt); } else { a.moveSpd = d > 1.6 ? run * .6 : 0; if (d > 1.6) aiMove(a, P.x, P.z, run * .6, dt); }
+    a.h += angWrap(Math.atan2(P.x - a.x, P.z - a.z) - a.h) * Math.min(1, dt * 8);
+    a.fireCd -= dt; if (a.fireCd <= 0) { a.fireCd = .5; aiShoot(a, P); }
+    return;
+  }
   if (t) {
     a.aiming = true; a.h += angWrap(Math.atan2(t.x - a.x, t.z - a.z) - a.h) * Math.min(1, dt * 10);
     a.modeT -= dt;
@@ -1035,6 +1042,7 @@ function updateVehicles(dt) {
     const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) block = true; };
     chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11)) chk(U.x, U.z, 9);
     for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
+    if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */
     V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : 1.2)));
     V.s += V.cur * dt; const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.v = V.cur; placeVehicle(V); spinWheels(V, dt);
   }
@@ -1182,7 +1190,7 @@ function updatePlayerCar(dt) {
   for (const U of VEH) {
     if (U === V || !U.g.visible) continue; const d = dist2(V.x, V.z, U.x, U.z); if (!(d <= 3.4) || d < 1e-3) continue; /* !(<=) also skips a NaN distance */
     const nx = (V.x - U.x) / d, nz = (V.z - U.z) / d; V.x += nx * (3.4 - d); V.z += nz * (3.4 - d);
-    const rel = Math.abs((fx * V.v - Math.sin(U.h) * (U.v || 0)) * nx + (fz * V.v - Math.cos(U.h) * (U.v || 0)) * nz); const im = rel * (U.pursuer ? .45 : .9); if (im > impact) { impact = im; idx = -nx; idz = -nz; } if (rel > 3) deformCar(U, nx, nz, rel * .8); if (U.pursuer && rel > 4) { U.v *= .5; P.kick += .03; }
+    const rel = Math.abs((fx * V.v - Math.sin(U.h) * (U.v || 0)) * nx + (fz * V.v - Math.cos(U.h) * (U.v || 0)) * nz); const im = rel * (U.pursuer ? .45 : .9); if (im > impact) { impact = im; idx = -nx; idz = -nz; } if (rel > 3) deformCar(U, nx, nz, rel * .8); if (rel > 5 && !U.pursuer && typeof recklessEvent === 'function') recklessEvent('crash'); if (U.pursuer && rel > 4) { U.v *= .5; P.kick += .03; }
   }
   if (impact > 2) {
     V.v *= impact > 6 ? .3 : .8; AU.tone(70, .25, 'sawtooth', clamp(impact / 25, .05, .4)); AU.tone(1800, .12, 'square', clamp(impact / 60, .02, .2)); P.kick += .02 + impact * .004;
@@ -1964,7 +1972,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;
