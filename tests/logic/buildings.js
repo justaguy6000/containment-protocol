@@ -18,7 +18,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     const d=ds[0]; window.__d=d; P.x=d.x+(d.axis==='x'?0:0); P.z=d.z-Math.sign(d.z-INTERIOR.oz)*1.0; startLockpick(d); });
   at(13,()=>{ const R=G.doorPick; log('picking t='+(R&&R.t.toFixed(1))+' pins '+(R&&R.set)+' crouch '+P.crouch.toFixed(2)+' LPICK vis '+(LPICK&&LPICK.visible)); });
   at(19,()=>{ log('after pick: doorPick '+!!G.doorPick+' locked '+__d.locked+' open '+__d.open.toFixed(2)+' broken '+__d.room.st.broken+' stars '+WANTED.stars);
-    const ds=DOORS.filter(d=>d.room&&d.locked); const d=ds[3]; window.__d2=d; P.x=d.x; P.z=d.z-Math.sign(d.z-INTERIOR.oz)*1.0; startKick(d); });
+    const ds=DOORS.filter(d=>d.room&&d.locked&&d!==__d); const d=ds[ds.length-1]; window.__d2=d; if(!d){ log('no second locked door — skipping kick'); leaveBuilding(); return; } P.x=d.x; P.z=d.z-Math.sign(d.z-INTERIOR.oz)*1.0; startKick(d); });
   at(23,()=>{ log('after kick: kick '+!!G.kickDoor+' locked '+__d2.locked+' open '+__d2.open.toFixed(2)+' stars '+WANTED.stars); leaveBuilding(); });
   at(26,()=>{ log('outside '+!INTERIOR.on+' pos '+P.x.toFixed(1)+','+P.z.toFixed(1)+' cityvis '+Object.values(DIST.built).filter(r=>r.group.visible).length); const o=window.__off; if(o){P.x=o.x;P.z=o.z;enter(o);} });
   at(30,()=>{ log('office inside '+INTERIOR.on+' kind '+(INTERIOR.tower&&INTERIOR.tower.kind)); goFloor(2); });
