@@ -55,7 +55,8 @@ function retargetPeopleClips(name) {
   const restLocal = new Map(order.map(b => [b, b.quaternion.clone()]));
   const mixer = new THREE.AnimationMixer(src), clips = {}, fps = 24;
   for (const cn of PEOPLE_CLIPS) {
-    const clip = ASSETS.clips[cn]; if (!clip || (fem ? /^m_(idle|walk|run)_neutral/.test(cn) && ASSETS.clips['f' + cn.slice(1)] : /^f_/.test(cn))) continue; // only the clips makePerson plays mixer.stopAllAction(); const act = mixer.clipAction(clip); act.reset().play();
+    const clip = ASSETS.clips[cn]; if (!clip || (fem ? /^m_(idle|walk|run)_neutral/.test(cn) && ASSETS.clips['f' + cn.slice(1)] : /^f_/.test(cn))) continue; /* only the clips makePerson plays */
+    mixer.stopAllAction(); const act = mixer.clipAction(clip); act.reset().play();
     const n = Math.max(2, Math.round(clip.duration * fps) + 1), times = new Float32Array(n), qv = new Map(pairs.map(p => [p[2], new Float32Array(n * 4)])), hv = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       const t = Math.min(clip.duration, i / fps); times[i] = t; mixer.setTime(t); src.updateMatrixWorld(true);

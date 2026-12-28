@@ -21,7 +21,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     for(const m of [src,tgt]){ m.acts.walk.play(); m.mixer.update(.37); m.g.updateMatrixWorld(true); }
     const sb={}; src.model.traverse(o=>{ if(o.isBone) sb[o.name]=o; }); const SB=k=>rbBone(sb,k), TB=k=>tgt.bones[map[k]];
     const out=[]; for(const [p,c] of [['L_UpperArm','L_Forearm'],['L_Forearm','L_Hand'],['L_Thigh','L_Calf'],['Spine','Neck'],['L_Clavicle','L_UpperArm']]){ const ds=dir(sb,SB(p),SB(c)), dt=dir(null,TB(p),TB(c)); out.push(p+' '+(ds&&dt?(Math.acos(clamp(ds.dot(dt),-1,1))*57.3).toFixed(0)+'°':'?')+(ds?' src('+ds.x.toFixed(2)+','+ds.y.toFixed(2)+','+ds.z.toFixed(2)+')':'')+(dt?' tgt('+dt.x.toFixed(2)+','+dt.y.toFixed(2)+','+dt.z.toFixed(2)+')':'')); }
-    log(n+' :: '+out.join(' | '));
+    log(n+' :: '+out.join(' | ')); const worst=Math.max(...out.map(t=>+(t.match(/ (\d+)°/)||[0,0])[1])); if(worst>25) console.log('ERR retarget '+n+' limb off by '+worst+'°');
   }
   log('DONE');
  }catch(e){console.log('ERR '+e.stack)} };
