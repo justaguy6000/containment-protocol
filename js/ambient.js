@@ -80,7 +80,7 @@ function ambBuild() {
     const n = Math.min(Math.floor(L.len / 7.2), Math.round(total * L.len / lenSum)), step = L.len / Math.max(1, n);
     for (let i = 0; i < n; i++) {
       const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' ? null : pick(AMB_PAINT);
-      const car = { L, s: i * step + rand(0, step * .3), v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };
+      const car = { L, s: i * step, v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };
       car.col = hex != null ? lin(hex).multiplyScalar(1.15) : ambTaxiColor(); per[model] = (per[model] || 0) + 1;
       L.cars.push(car); AMB.cars.push(car);
     }
@@ -251,7 +251,7 @@ function ambLoopTick(L, dt) {
     for (const st of L.stops) {
       const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > 55 || d < -.5) continue;
       const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 10 + .5;
-      if (lt === 2 && d > -.2 || lt === 1 && canStop || (d < 14 && gap < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
+      if (lt === 2 && d > -.2 || lt === 1 && canStop || (d < 14 && ld.v < 2.5 && gap < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
       break;
     }
     for (const ob of L.obs) { const d = ((ob.s - c.s) % L.len + L.len) % L.len - c.len / 2 - ob.r; if (d < 45) vt = Math.min(vt, Math.max(0, (d - 1.6) / 1.0)); }
@@ -323,12 +323,12 @@ function ambPromotePed(p) {
   if (!a) { a = spawnActor({ look: 'civilian', name: 'Pedestrian', team: 'civ', role: 'ped', x: p.x, z: p.z, h: p.h, hp: 60, speed: 1.3, app: { avatar: name, fem: !!(AMB.fem && AMB.fem[p.ch]) } }); }
   else { a.gone = false; a.alive = true; scene.add(a.m.g); ACTORS.push(a); }
   a.ambP = p; a.path2 = p.path; a.ps = p.s; a.pspd = p.spd; a.panic = Math.max(0, p.panic); a.x = p.x; a.z = p.z; a.h = p.h; a.m.g.position.set(a.x, 0, a.z); a.m.g.visible = true; a.culled = false;
-  p.a = a; AMB.pedProm.add(p); return true;
+  a.ambHp = a.hp; p.a = a; AMB.pedProm.add(p); return true;
 }
 // back into the crowd — unless something happened to them, in which case they stay a real person
 function ambDemotePed(p) {
   const a = p.a; AMB.pedProm.delete(p); p.a = null; if (!a) return;
-  const involved = !a.alive || a.gone || a.downed || a.fleeing || a.hostage || a.hp < (a.maxHp || 60) || a.role !== 'ped' || a.searched || a.looted;
+  const involved = !a.alive || a.gone || a.downed || a.fleeing || a.hostage || a.hp < (a.ambHp || a.hp) || a.role !== 'ped' || a.searched || a.looted;
   if (involved) { p.dead = true; a.ambP = null; AMB.released.push(a); return; }
   p.s = a.ps; p.panic = a.panic || 0; a.ambP = null; a.gone = true; scene.remove(a.m.g); const i = ACTORS.indexOf(a); if (i >= 0) ACTORS.splice(i, 1);
   (AMB.pool[AMB.chars[p.ch]] = AMB.pool[AMB.chars[p.ch]] || []).push(a);
