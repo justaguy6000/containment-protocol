@@ -14,6 +14,15 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     const head=m.bones[map.Head]; head&&head.getWorldPosition(v);
     log(`${n} rig ${P_.rig} scale ${(P_.scale||1).toFixed(4)} clips ${ck.length} tracks ${tr} acts ${Object.keys(m.acts||{}).join('/')} missing [${miss.join(',')}] handL-shoulder ${dy('L_UpperArm','L_Hand')} handR ${dy('R_UpperArm','R_Hand')} headY ${head?v.y.toFixed(2):'?'} ${ms.toFixed(0)}ms`);
   }
+  // source vs target: world direction of each limb at the same moment of the same clip
+  const dir=(bones,a,b)=>{ if(!a||!b) return null; a.getWorldPosition(v); b.getWorldPosition(w); return w.clone().sub(v).normalize(); };
+  for (const n of Object.keys(PEOPLE_FILES)) {
+    const P_=ASSETS.people[n]; if(!P_) continue; const fem=PEOPLE_FEM.has(n), src=makeAvatar(fem?'Female_Adult_01':'Male_Adult_05', LOOKS.civilian), tgt=makeAvatar(n, LOOKS.civilian), map=RIG_MAP[P_.rig];
+    for(const m of [src,tgt]){ m.acts.walk.play(); m.mixer.update(.37); m.g.updateMatrixWorld(true); }
+    const sb={}; src.model.traverse(o=>{ if(o.isBone) sb[o.name]=o; }); const SB=k=>rbBone(sb,k), TB=k=>tgt.bones[map[k]];
+    const out=[]; for(const [p,c] of [['L_UpperArm','L_Forearm'],['L_Forearm','L_Hand'],['L_Thigh','L_Calf'],['Spine','Neck'],['L_Clavicle','L_UpperArm']]){ const ds=dir(sb,SB(p),SB(c)), dt=dir(null,TB(p),TB(c)); out.push(p+' '+(ds&&dt?(Math.acos(clamp(ds.dot(dt),-1,1))*57.3).toFixed(0)+'°':'?')+(ds?' src('+ds.x.toFixed(2)+','+ds.y.toFixed(2)+','+ds.z.toFixed(2)+')':'')+(dt?' tgt('+dt.x.toFixed(2)+','+dt.y.toFixed(2)+','+dt.z.toFixed(2)+')':'')); }
+    log(n+' :: '+out.join(' | '));
+  }
   log('DONE');
  }catch(e){console.log('ERR '+e.stack)} };
 setTimeout(__go,500);
