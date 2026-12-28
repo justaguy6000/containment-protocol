@@ -14,7 +14,7 @@ const AMB_MODELS = ['fairheaven', 'negotiator', 'riverside', 'kiri', 'taxi', 'sh
 const AMB_TYPE = { fairheaven: 'sedan', negotiator: 'sedan', riverside: 'sedan', kiri: 'sedan', taxi: 'sedan', shvan: 'suv', lct95: 'van' };
 const AMB_WEIGHT = { fairheaven: 4, negotiator: 3, riverside: 3, kiri: 3, taxi: 2.5, shvan: 2.5, lct95: 1.2 };
 const AMB_PAINT = [0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0x2e5d3b, 0x8a8d91, 0xe8e8e6, 0x111111, 0x5a2f6a, 0x3b4a5a, 0x7a1f1f, 0xc8c2b4, 0x264653];
-const AMB_CYCLE = 27, AMB_CELL = { cols: 32, rows: 16, w: 64, h: 128, frames: 6, dirs: 8 };
+const AMB_CYCLE = 39, AMB_CELL = { cols: 32, rows: 16, w: 64, h: 128, frames: 6, dirs: 8 };
 const AMB_D = 'downtown';
 const _am4 = new THREE.Matrix4(), _afr = new THREE.Frustum(), _apm = new THREE.Matrix4(), _asp = new THREE.Sphere(), _ac = new THREE.Color();
 
@@ -64,7 +64,7 @@ function ambBuild() {
     const L = { kind, c, j, o, a, b, Ls, sg, arc, len: 2 * Ls + 2 * arc, cars: [], stops: [], obs: [] };
     const cross = kind === 'x' ? D.xr : D.zr;
     cross.forEach((q, i) => {
-      const I = kind === 'x' ? [i, j] : [j, i], off = ((I[0] + I[1]) * 3.4) % AMB_CYCLE;
+      const I = kind === 'x' ? [i, j] : [j, i], off = ((I[0] + I[1]) * 4.1) % AMB_CYCLE;
       const id = I[0] * 16 + I[1];
       if (q - 11.5 > a + 2) L.stops.push({ s: q - 11.5 - a, off, axis: kind, id });
       if (q + 11.5 < b - 2) L.stops.push({ s: Ls + arc + (b - (q + 11.5)), off, axis: kind, id });
@@ -120,7 +120,7 @@ function ambTaxiColor() { const T = ASSETS.veh && ASSETS.veh.taxi, p = T && T.pa
 function ambLightsMesh(cap) {
   // four small glowing quads: two headlights at the front, two tail lights at the back (unit car: 1 m wide, 1 m long)
   const pos = [], col = [], quad = (x, y, z, w, h, nz, c) => { const s = nz > 0 ? 1 : -1; const v = [[-w, -h], [w, -h], [w, h], [-w, -h], [w, h], [-w, h]]; for (const [a, b] of v) { pos.push(x + a * s, y + b, z); col.push(...c); } };
-  for (const sx of [-.36, .36]) { quad(sx, .72, .505, .09, .05, 1, [6, 5.6, 4.6]); quad(sx, .82, -.505, .1, .05, -1, [3, .12, .08]); }
+  for (const sx of [-.34, .34]) { quad(sx, .7, .52, .13, .07, 1, [7, 6.5, 5.2]); quad(sx, .82, -.52, .12, .06, -1, [3.5, .15, .1]); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: true }), cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m;
 }
@@ -134,7 +134,7 @@ function ambBlobMesh(cap) {
 function ambBuildSignals(D) {
   const g = new THREE.BoxGeometry(.2, .2, .06), list = [];
   for (let i = 0; i < D.xr.length; i++) for (let j = 0; j < D.zr.length; j++) {
-    const x = D.xr[i], z = D.zr[j], off = ((i + j) * 3.4) % AMB_CYCLE;
+    const x = D.xr[i], z = D.zr[j], off = ((i + j) * 4.1) % AMB_CYCLE;
     for (const [sx, sz] of [[1, 1], [-1, -1]]) { const px = x + sx * 9.2, pz = z + sz * 9.2;
       list.push({ x: px, y: 4.45, z: pz - sz * .2, ry: 0, axis: 'z', off }); // faces traffic on the north–south road
       list.push({ x: px - sx * .2, y: 4.45, z: pz, ry: Math.PI / 2, axis: 'x', off }); }
@@ -145,8 +145,8 @@ function ambBuildSignals(D) {
 // 0 green, 1 amber, 2 red for traffic moving along `axis` at an intersection with green-wave offset `off`
 function ambLight(axis, off) {
   const t = (AMB.t + off) % AMB_CYCLE;
-  if (axis === 'x') return t < 10 ? 0 : t < 12.5 ? 1 : 2;
-  return t >= 13.5 && t < 23.5 ? 0 : t >= 23.5 && t < 26 ? 1 : 2;
+  if (axis === 'x') return t < 16 ? 0 : t < 18.5 ? 1 : 2;
+  return t >= 19.5 && t < 35.5 ? 0 : t >= 35.5 && t < 38 ? 1 : 2;
 }
 
 // ---------------------------------------------------------------- crowd sprites
