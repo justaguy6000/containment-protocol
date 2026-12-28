@@ -58,6 +58,14 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='aisle'){ goD(600,0); const it=INTERACTS.find(i=>i.dyn&&/Browse snacks/.test(i.dyn())); if(it){ at(it.x,it.z-3,0,it.x,it.z+2,.05); } run(10); }
   if(v==='towerEnt'){ goD(495,440); const fz=TOWER_DEF_FRONT[0]||469; at(492,fz-16,0,495,fz,.18); run(20); }
   if(v==='skyline'){ goD(640,380); at(600,370,0,700,700,.32); run(30); }
+  if(v==='afterBlast'){ goD(150,330); at(150,330,0,630,630,.2); run(5); aftermathStart(); run(80); G.paused=true; }
+  if(v==='afterCollapse'){ goD(420,420); at(420,420,0,630,630,.35); run(5); shockwaveHitsPlayer=()=>{}; aftermathStart(); for(let i=0;i<26;i++) run(30); AFTER.shake=null; G.paused=true; }
+  const afterReady=(cb,n=0)=>{ for(let i=0;i<3;i++) step(1/30); if(INTERIOR.on&&AFTER.phase==='hospital'&&ASSETS.inf&&Object.keys(ASSETS.inf).length>=6) cb(); else if(n<300) setTimeout(()=>afterReady(cb,n+1),60); };
+  if(v==='ward'||v==='checkpoint'||v==='deadSt'){ AFTER.phase='blast'; aftermathWake(); afterReady(()=>{
+    if(v==='ward'){ for(let i=0;i<150;i++) step(1/30); closeUI(); const d=AFTER.doc; at(P.x,P.z,0,d.x,d.z,.12); AFTER.lying=0; for(let i=0;i<5;i++) step(1/30); G.paused=true; return; }
+    closeUI(); AFTER.briefed=true; exitInteriorNow(); giveKit('akm','g17',6,{});
+    if(v==='checkpoint'){ goD(AFTER_CP.x-26,AFTER_CP.z-3); at(AFTER_CP.x-26,AFTER_CP.z-3,0,AFTER_CP.x,AFTER_CP.z,.1); run(20); G.paused=true; return; }
+    goD(560,-92); at(560,-92,0,560,-60,.05); run(20); AFTER.spawnT=99; for(let k=0;k<6;k++) spawnInfected(['normal','runner','axe','weak','shield','pistol'][k],553+k*2.6,-72+(k%2)*5,0); for(const z of AFTER.inf){ z.state='chase'; z.alerted=9; } run(30); G.paused=true; }); }
   if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
   if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }
   if(v==='downtownSt'){ goD(600,600); at(452,452,0,585,560,.22); run(30); }

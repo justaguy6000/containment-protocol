@@ -10,6 +10,7 @@ const VOPTS = [
   ['entity', 'Entity Distance', 'slider', [50, 500, 25], 'How far away pedestrians and traffic are still drawn (100% = 140 m).'],
   ['libBuildings', 'Real Building Models', 'toggle', null, 'Fill the city with real building models (Sketchfab). Off = the lighter textured blocks. Applies to blocks built after you change it.'],
   ['scanPeople', 'Scanned People', 'toggle', null, 'Mix photo-scanned, re-rigged people (Sketchfab) into the crowds. Off = only the original avatars.'],
+  ['infected', 'Infected (Aftermath)', 'slider', [4, 40, 2], 'How many infected can be near you at once in the Aftermath mission. Lower it on old graphics chips.'],
   ['crowd', 'Downtown Crowds', 'slider', [0, 1, .25], 'How packed downtown is. 100% ≈ 2,000 cars and 2,500 people (instanced; only those right next to you are full actors). 0% = the old light traffic.'],
   ['carDetail', 'Car Detail Distance', 'slider', [30, 240, 10], 'On-screen cars closer than this are drawn with the full real model; farther ones (and any out of view) use a light stand-in.'],
   ['builder', 'Chunk Builder', 'cycle', [['threaded', 'Threaded'], ['semi', 'Semi Blocking'], ['blocking', 'Fully Blocking']], 'Threaded: new city blocks are built a little each frame (smooth, things pop in). Semi Blocking: builds more per frame. Fully Blocking: shows a loading screen and builds everything in range at once.'],
@@ -50,6 +51,7 @@ function optLabel(o) {
   if (k === 'render' || k === 'sim') return `${name}: ${v} chunks`;
   if (k === 'entity') return `${name}: ${v}%`;
   if (k === 'carDetail') return `${name}: ${v} m`;
+  if (k === 'infected') return `${name}: ${v}`;
   if (k === 'crowd') return `${name}: ${v <= 0 ? 'OFF' : Math.round(v * 100) + '%'}`;
   if (k === 'fov') return `${name}: ${v >= 70 && v <= 75 ? 'Normal (' + v + ')' : v >= 110 ? 'Quake Pro' : v}`;
   if (k === 'bright') return `${name}: ${v <= 0 ? 'Moody' : v >= 100 ? 'Bright' : v + '%'}`;

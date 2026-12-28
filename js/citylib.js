@@ -67,13 +67,18 @@ let LIB_LAST = null; // footprint [x0, z0, x1, z1, h] of the last building place
 const LIB_LOD = { tower: 'f3', midrise: 'f4', row: 'f2', shop: 'f1', industrial: 'f6' };
 // place one library building: (x, z) centre of its footprint, rotation r (multiple of 90°), uniform scale s
 function placeLibBuilding(e, x, z, r, s) {
-  for (const p of e.parts) sgeo(p.geo, p.mat, x, 0, z, 0, r, 0, s, s, s);
   const sw = Math.abs(Math.sin(r)) > .5, hw = (sw ? e.d : e.w) * s / 2, hd = (sw ? e.w : e.d) * s / 2;
   // collider and entrance on the street-level walls (rotated into place like the model: x' = x cos r + z sin r, z' = -x sin r + z cos r)
   const fp = e.fp || [-e.w / 2, e.w / 2, -e.d / 2, e.d / 2], c = Math.cos(r), sn = Math.sin(r); let fx0 = 1e9, fx1 = -1e9, fz0 = 1e9, fz1 = -1e9;
   for (const [lx, lz] of [[fp[0], fp[2]], [fp[1], fp[2]], [fp[0], fp[3]], [fp[1], fp[3]]]) { const wx = x + (lx * c + lz * sn) * s, wz = z + (-lx * sn + lz * c) * s; fx0 = Math.min(fx0, wx); fx1 = Math.max(fx1, wx); fz0 = Math.min(fz0, wz); fz1 = Math.max(fz1, wz); }
-  solid(fx0, 0, fz0, fx1, e.h * s, fz1);
   LIB_LAST = [fx0, fz0, fx1, fz1, e.h * s];
+  // after the bomb: buildings that came down (or stood inside the blast zone) are rubble when their unit loads again
+  if (typeof AFTER !== 'undefined' && AFTER.phase && (AFTER.rubble.has(rubbleKey(x, z)) || (e.h * s > 25 && Math.hypot(x - AFTER.blast[0], z - AFTER.blast[1]) < TOWER_R && AFTER.t > 200))) {
+    rubbleGeometry(fx0, fz0, fx1, fz1, e.h * s); solid(fx0 + 1, 0, fz0 + 1, fx1 - 1, Math.min(9, 3 + e.h * s * .04), fz1 - 1, { cover: true }); MAPR.push([fx0, fz0, fx1, fz1, '#6e665a']); return [hw * 2, hd * 2]; }
+  const tag = { ranges: [] }, prevTag = BATCH_TAG; BATCH_TAG = tag; /* its geometry is tagged so it can be hidden when it collapses */
+  try { for (const p of e.parts) sgeo(p.geo, p.mat, x, 0, z, 0, r, 0, s, s, s); } finally { BATCH_TAG = prevTag; }
+  if (typeof aftRegister === 'function') aftRegister({ e, x, z, r, s, h: e.h * s, fp: [fx0, fz0, fx1, fz1], uid: BUILD_DIST, tag });
+  solid(fx0, 0, fz0, fx1, e.h * s, fz1);
   if (LOD_REC) LOD_REC.push([+x.toFixed(1), 0, +z.toFixed(1), +(hw * 2).toFixed(1), +(e.h * s).toFixed(1), +(hd * 2).toFixed(1), LIB_LOD[e.kind] || 'f2', 8, 0]);
   MAPR.push([fx0, fz0, fx1, fz1, '#2c3036']);
   if (typeof registerBuilding === 'function') registerBuilding(fx0, fz0, fx1, fz1, e.h * s, LIB_LOD[e.kind] === 'f3' ? MAT.f3 : MAT.f2, e.kind === 'tower');

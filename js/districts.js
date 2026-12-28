@@ -99,10 +99,12 @@ function buildUnit(u) {
     else if (u.kind === 'gap') buildGapSegment(u);
     else if (u.kind === 'edge') buildEdgeSegment(u);
     if (typeof placeEntrances === 'function') placeEntrances(u.id);
+    if (typeof deadUnitDressing === 'function') deadUnitDressing(u, rec);
   } catch (e) { console.error('unit build failed', u.id, e); }
   finally { endBuild(u.id, rec); }
   if (WORLD.mapped.has(u.id)) MAPR.length = m0; else WORLD.mapped.add(u.id); // the minimap remembers what you've seen
   if (u.kind === 'base') { if (u.d === 'lab') { const t1 = TRAFFIC.length, a1 = ACTORS.length; spawnTraffic(); spawnPeds(); rec.vehicles = TRAFFIC.slice(t1); rec.peds = ACTORS.slice(a1); } else spawnDistrictLife(u.d, rec); }
+  if (typeof AFTER !== 'undefined' && AFTER.dead && u.kind === 'base' && u.d === 'lab') { for (const V of rec.vehicles) { scene.remove(V.g); V.gone = true; } for (const a of rec.peds) removeActor(a); TRAFFIC.length = 0; }
   if (typeof INTERIOR !== 'undefined' && INTERIOR.on) rec.group.visible = false;
   if (G && !P.inCar && P.alive && !(typeof INTERIOR !== 'undefined' && INTERIOR.on) && typeof freeSpot === 'function') freeSpot(P); // never trap the player inside something that just appeared
   WORLD.lastMs = performance.now() - t0; WORLD.built++;
@@ -347,6 +349,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 
 // ---------- life: traffic, pedestrians, crosswalks ----------
 function spawnDistrictLife(id, rec) {
+  if (typeof AFTER !== 'undefined' && AFTER.dead) return; // the dead city: nobody left
   const D = DISTRICTS[id], blocks = blockCenters(D), busy = id === 'downtown' ? 1.6 : id === 'stores' ? 1.25 : 1, packed = id === 'downtown' && typeof ambWanted === 'function' && ambWanted(); // downtown's crowds come from ambient.js
   const nCars = packed ? 0 : Math.round(34 * busy);
   for (let i = 0; i < nCars; i++) {

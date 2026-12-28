@@ -103,8 +103,8 @@ function refill(id) { const w = WMAP[id]; if (!w) return; if (G.mags[id] == null
 const curId = () => G.cur === 'none' ? null : G.cur === 'prim' && G.prim ? G.prim : G.side;
 const curW = () => WMAP[curId()] || null;
 function gearWeight() { let w = AMAP[G.armor].wt + HMAP[G.helmet].wt + G.ifak * .45 + (typeof INV !== 'undefined' ? INV.weight() : 0); for (const id of [G.prim, G.side]) if (id) { const W = WMAP[id]; w += W.wt + (G.mags[id] + 1) * W.mag * W.rw; } return w; }
-function mobility() { return AMAP[G.armor].mob * HMAP[G.helmet].mob * clamp(1 - Math.max(0, gearWeight() - 5) * .012, .62, 1); }
-const stamMax = () => 100 * D.stamina;
+function mobility() { return (P.spdMul || 1) * AMAP[G.armor].mob * HMAP[G.helmet].mob * clamp(1 - Math.max(0, gearWeight() - 5) * .012, .62, 1); }
+const stamMax = () => 100 * D.stamina * (P.stamMul || 1);
 const stamDrain = () => 11 + gearWeight() * 1.7;
 
 // ---------------------------------------------------------------- messages
@@ -163,7 +163,7 @@ function updatePlayer(dt) {
   const sm = stamMax(); P.sprinting = false;
   let spd = 4.3 * mobility() * (P.legInjured ? .58 : 1) * (G.hostage ? .45 : 1);
   if (k.ShiftLeft && P.legInjured && P.moving && !P.limpWarn) { P.limpWarn = true; toast('You can\'t sprint on that leg.', 2); }
-  if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1.62; P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
+  if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1 + .62 * (P.sprintMul || 1); P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
   else { P.stamCd -= dt; if (P.stamCd <= 0) P.stam += 16 * dt; }
   P.stam = clamp(P.stam, 0, sm);
   if (P.crouch > .5) spd *= .5; if (P.ads > .5) spd *= .7;
@@ -255,13 +255,15 @@ function doShot(o, d, w, mz) {
     const dd = dist2(o.x, o.z, a.x, a.z); if (dd > best + 1) continue;
     for (const [sx, sy, sz, r, prt] of hitSpheres(a)) { const t = raySphere(o.x, o.y, o.z, d.x, d.y, d.z, sx, sy, sz, r); if (t > 0 && t < best) { best = t; hitA = a; hitPart = prt; } }
   }
+  let hitInf = null; if (typeof infectedRayHit === 'function' && AFTER.inf.length) { const ih = infectedRayHit(o, d, best); if (ih) { best = ih.t; hitInf = ih; hitA = null; } }
   for (const V of SUVS) if (V.g.visible) for (const t of V.tires) {
     const p = tireWorld(V, t); const tt = raySphere(o.x, o.y, o.z, d.x, d.y, d.z, p.x, p.y, p.z, t.r); if (tt > 0 && tt < best) { best = tt; hitTire = t; hitV = V; hitA = null; }
   }
   const hx = o.x + d.x * best, hy = o.y + d.y * best, hz = o.z + d.z * best;
   shatterAlong(o.x, o.y, o.z, d.x, d.y, d.z, best);
   tracer(mz.x, mz.y, mz.z, hx, hy, hz, 0xfff2c0);
-  if (hitA) {
+  if (hitInf) { infectedShot(hitInf, w, d); bloodBurst(hx, hy, hz, d.x, d.y, d.z, hitInf.part === 'head' ? 2.2 : 1.2, hitInf.z_.y || 0); }
+  else if (hitA) {
     const r = { dmg: 0 };
     if (CHEAT.oneshot) hitPart = 'head';
     if (hitA.team === 'robber') { Object.assign(r, CHEAT.oneshot ? (damageActor(hitA, 9999, 'player'), { dmg: 9999 }) : applyShot(hitA, hitPart, w.cal, 'player')); G.hits++; hitMarker(hitPart === 'head' && r.note !== 'helmet'); }
@@ -328,6 +330,7 @@ function damagePlayer(dmg, src) {
   else { d = dmg * .7; reg = Math.random() < .5 ? 'legL' : 'legR'; }
   addWound(reg);
   if (P.inCar) d *= .55;
+  if (P.armBonus) d *= 1 - P.armBonus; /* hazmat suit */
   P.hp -= d; P.lastHurt = G.time; AU.hurt();
   const v = $('vign'); v.style.opacity = clamp(.35 + d / 60, 0, .9); clearTimeout(damagePlayer.t); damagePlayer.t = later(0.26, () => v.style.opacity = 0);
   if (P.hp <= 0) { P.hp = 0; P.alive = false; killPlayer(src && src.reason || 'You were shot and killed in the line of duty.'); }
@@ -1806,10 +1809,10 @@ function showEnding(kind, o) {
   $('hud').hidden = true; for (const id of ['dlg', 'radio', 'armory', 'mapov', 'cctv', 'pause']) $(id).hidden = true;
   const E = $('ending'); E.hidden = false; const T = $('endtxt');
   const stats = `<dl><div><dt>Gunmen neutralized by you</dt><dd>${G.kills}</dd></div><div><dt>Accuracy</dt><dd>${G.shots ? Math.round(G.hits / G.shots * 100) : 0}%</dd></div><div><dt>Allowance spent</dt><dd>${money(G.spent)}</dd></div><div><dt>Difficulty</dt><dd>${D.label}</dd></div></dl>`;
-  if (kind === 'lose' && o.mode === 'truck') {
+  if (kind === 'lose' && (o.mode === 'truck' || o.mode === 'after')) {
     T.innerHTML = `<h2 class="gameover">GAME OVER</h2><p class="big">${esc(o.reason)}</p>${stats}<button id="again">Play again</button>`; drawEnd('black');
   } else if (kind !== 'lose') {
-    const title = { win1: 'Win — the vault held', win2: 'Win — PIT maneuver', win3: 'Win — safehouse cleared' }[kind];
+    const title = { win1: 'Win — the vault held', win2: 'Win — PIT maneuver', win3: 'Win — safehouse cleared', winA: 'Win — the vial is out' }[kind];
     T.innerHTML = `<h2>${title}</h2><p>${esc(o.text)}</p><p>You hand in your radio, sign the incident report, and go home. For once, the city sleeps easy — and so do you.</p>${stats}<button id="again">Play again</button>`;
     drawEnd('home');
   } else {
@@ -1972,7 +1975,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;
@@ -2078,7 +2081,7 @@ function setupMenu() {
   document.querySelectorAll('.q').forEach(b => b.onclick = () => { document.querySelectorAll('.q').forEach(x => x.classList.remove('on')); b.classList.add('on'); qnote(); });
   qnote();
   if (QUALITY.tier === 'low') setQuality('low');
-  try { if (!localStorage.getItem('cp_video') && QUALITY.tier === 'low') { Object.assign(VIDEO, { render: 4, sim: 3, entity: 75, carDetail: 60, crowd: .5, particles: 1 }); saveVideo(); } } catch (e) {} // an old GPU gets lighter defaults (all changeable in Video Settings)
+  try { if (!localStorage.getItem('cp_video') && QUALITY.tier === 'low') { Object.assign(VIDEO, { render: 4, sim: 3, entity: 75, carDetail: 60, crowd: .5, infected: 12, particles: 1 }); saveVideo(); } } catch (e) {} // an old GPU gets lighter defaults (all changeable in Video Settings)
   try { window.claude?.hot?.snapshot?.(() => ({ name: $('pname').value, dk: document.querySelector('.diff.on')?.dataset.d })); } catch (e) {}
   document.querySelectorAll('.diff').forEach(b => b.onclick = () => { document.querySelectorAll('.diff').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
   $('startbtn').onclick = startGame;

@@ -52,6 +52,7 @@ function goFloorNow(f, stairs) {
 }
 function floorMenu(stairs) {
   const T = INTERIOR.tower, list = [];
+  if (typeof AFTER !== 'undefined' && AFTER.trapped) { if (!stairs) { toast('The lift is dead. Find the stairs!', 2); return; } const f0 = INTERIOR.floor, opts = [1, 3, 6, 12].filter(n => f0 - n >= 0).map(n => [`Run down ${n} floor${n > 1 ? 's' : ''}${f0 - n === 0 ? ' — to the lobby' : ''}`, () => { AFTER.trapped.deadline -= n * 2.4; goFloor.stairs = true; goFloor(f0 - n); }]); if (f0 > 0 && !opts.some(o => /lobby/.test(o[0]))) opts.push([`Keep running — all ${f0} floors to the lobby`, () => { AFTER.trapped.deadline -= f0 * 2.4; goFloor.stairs = true; goFloor(0); }]); dlg('Stairwell', `Dust is pouring down the stairwell. ${Math.max(0, Math.ceil(AFTER.trapped.deadline - G.time))} seconds.`, opts); return; }
   if (INTERIOR.floor !== 0) list.push(0);
   if (stairs) { for (const f of [INTERIOR.floor + 1, INTERIOR.floor - 1]) if (f > 0 && f <= T.floors && !list.includes(f)) list.push(f); } /* the stairs go one floor at a time too */
   const mine = G.hotelRoom && G.hotelRoom.tower === T.i ? G.hotelRoom.floor : null;
@@ -215,6 +216,7 @@ function roomDoorMenu(d) {
     ['Kick it in (fast, loud — may take a few kicks)', () => { closeUI(); startKick(d); }], ['Walk away.', closeUI]]);
 }
 function breakIn(d, loud) {
+  if (!d.room) { d.locked = false; d.jammed = false; openDoor(d, P.x, P.z, 999); if (loud) { AU.tone(70, .3, 'square', .35); P.kick += .06; } return; }
   const R = d.room; d.locked = false; openDoor(d, P.x, P.z, 999); R.st.broken = true; R.st.at = G.time;
   if (loud) { AU.tone(70, .3, 'square', .35); AU.tone(140, .1, 'sawtooth', .2); P.kick += .06; }
   const res = ACTORS.find(a => a.resident && a.resident.key === R.key && a.alive && !a.gone);

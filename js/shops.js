@@ -65,7 +65,7 @@ function shopTick(dt) {
   }
   if (G.robbing) robTick(.5);
 }
-function shopSpawn(s) {
+function shopSpawn(s) { if (typeof AFTER !== 'undefined' && AFTER.dead) { s.active = true; return; } // nobody works here any more
   s.active = true; s.npcs = [];
   const c = spawnActor({ look: s.svc === 'police' ? 'police' : s.svc === 'hospital' ? 'sci' : 'civilian', name: (s.svc === 'police' ? 'Desk Sgt. ' : '') + pick(CLERK_NAMES), title: s.svc ? SERVICE_LABEL[s.svc] : 'Clerk', team: s.svc === 'police' ? 'police' : 'civ', role: s.svc === 'police' ? 'staff' : 'civ', x: s.clerkPos[0], z: s.clerkPos[1], h: Math.PI, hp: 60, speed: 3, pose: 'cross', weapon: s.svc === 'police' ? 'pistol' : null });
   c.home = [s.clerkPos[0], s.clerkPos[1], Math.PI]; c.shop = s; c.clerk = true; s.clerk = c; s.npcs.push(c);

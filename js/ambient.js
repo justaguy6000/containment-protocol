@@ -19,7 +19,7 @@ const AMB_D = 'downtown';
 const _am4 = new THREE.Matrix4(), _afr = new THREE.Frustum(), _apm = new THREE.Matrix4(), _asp = new THREE.Sphere(), _ac = new THREE.Color();
 
 // ---------------------------------------------------------------- setup
-function ambWanted() { return (VIDEO.crowd || 0) > 0 && typeof DISTRICTS !== 'undefined' && DISTRICTS[AMB_D]; }
+function ambWanted() { return !(typeof AFTER !== 'undefined' && AFTER.dead) && (VIDEO.crowd || 0) > 0 && typeof DISTRICTS !== 'undefined' && DISTRICTS[AMB_D]; }
 function ambNear(px, pz, pad) { const D = DISTRICTS[AMB_D]; return px > D.x0 - pad && px < D.x1 + pad && pz > D.z0 - pad && pz < D.z1 + pad; }
 // start loading the decimated cars and baking the crowd sprites the first time downtown comes into range
 function ambEnsure() {

@@ -9,6 +9,7 @@ const OUTFITS = {
   civ: { name: 'Jeans & bomber jacket', sleeve: 0x5a4632, wt: 1.3, price: 120 },
   hoodie: { name: 'Grey hoodie & cargo pants', sleeve: 0x55585e, wt: 1.1, price: 90 },
   suit: { name: 'Dark suit', sleeve: 0x22252b, wt: 1.4, price: 340 },
+  hazmat: { name: 'Hazmat suit', sleeve: 0xc8b22e, wt: 2.2 },
 };
 const LOOT_ITEMS = { phone: ['Smartphone', 120, .2], laptop: ['Laptop', 260, 1.6], watch: ['Watch', 90, .1], cash: ['Cash bundle', 0, .05], jewelry: ['Jewellery', 180, .1] };
 const INV = {

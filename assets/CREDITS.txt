@@ -121,3 +121,26 @@ unless marked CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/). Tex
   scaffolding: "Industrial Set - Scaffolding" by Feivelyn (https://sketchfab.com/feivelyn), CC-BY-NC-4.0 — https://sketchfab.com/3d-models/industrial-set-scaffolding-04239b73e22b4546ad2bd7cb5d47166a
   brick_stack: "Stack Of Bricks (Game Ready / 2K PBR)" by Meerschaum Digital (https://sketchfab.com/meerschaumdigital) — https://sketchfab.com/3d-models/stack-of-bricks-game-ready-2k-pbr-1a9092ab6cb243d990fddad116f04825
   commercial_fridge: "Commercial Fridge" by Sean Thomas (https://sketchfab.com/foon.) — https://sketchfab.com/3d-models/commercial-fridge-2174e1e4f1f24f1a95aa110ee060f473
+
+Skyscrapers (assets/buildings/sky_*.glb), from Sketchfab, CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Rescaled, textures downscaled.
+  sky_sg: "Singapore Office Skyscraper [FREE]" by 99.Miles (https://sketchfab.com/99.Miles) — https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f
+  sky_atl: "[FREE] Atlanta, Corperate Office Building" by 99.Miles (https://sketchfab.com/99.Miles) — https://sketchfab.com/3d-models/free-atlanta-corperate-office-building-d96380fb001345cca9a9be121f3e43d5
+  sky_mp: "SKYSCRAPER" by Mitya Petrov (https://sketchfab.com/mitya-petrov) — https://sketchfab.com/3d-models/skyscraper-659d9c8cb53f48e5a779d75ba039e8fb
+  sky_res: "residental tower office apartment building" by zigurat architecture studio (https://sketchfab.com/ziguratarchitecturestudio) — https://sketchfab.com/3d-models/residental-tower-office-apartment-building-1fc97eaa61664237b20b7b32dbb3a059
+
+Aftermath: the infected (assets/infected/*.glb, with their own animations) and props (assets/after/*.glb), from Sketchfab.
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) unless marked CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/). Textures downscaled.
+  zr1: "Zombie (Rigged & Animated)" by Aiden Studios (https://sketchfab.com/aidenstudios) — https://sketchfab.com/3d-models/zombie-rigged-animated-131688807ad444609ed9b2ed572dc4aa
+  zr2: "Terror Engine - Male Zombie" by Jazba (https://sketchfab.com/jazbattgl), CC-BY-NC-4.0 — https://sketchfab.com/3d-models/terror-engine-male-zombie-acc42c7494724d62b654ccc167e00e56
+  zr3: "Terror Engine - Psycho Zombie" by Jazba (https://sketchfab.com/jazbattgl), CC-BY-NC-4.0 — https://sketchfab.com/3d-models/terror-engine-psycho-zombie-ea137332350640ed9a27631804961ebf
+  zr4: ".fuse female zombie 1" by Leonardo Carvalho (https://sketchfab.com/livrosparacriancas) — https://sketchfab.com/3d-models/fuse-female-zombie-1-98415df5d3124381a46ccef5c2e02b71
+  zr5: "ANIMATION ZOMBIE" by MUD (https://sketchfab.com/Mud1667) — https://sketchfab.com/3d-models/animation-zombie-0d0b5b62fd8e48b9bd31f3769d2877e7
+  zhaz: "Zombie Hazmat" by LxNazarov (https://sketchfab.com/LxNazarov) — https://sketchfab.com/3d-models/zombie-hazmat-49b3b4307f6a4d2386fdb02354158d04
+  hbed: "Hospital Bed" by loxfear (https://sketchfab.com/loxfear) — https://sketchfab.com/3d-models/hospital-bed-f8c13a19e84343e7b644c19f7b9488d3
+  monitor: "Bed Curtain and Vital Signs Monitor" by Ethan Cragun (https://sketchfab.com/EDIIIC) — https://sketchfab.com/3d-models/bed-curtain-and-vital-signs-monitor-295ed50eeaa249e8bbeed7b305d3da71
+  shield: "Riot Shield" by Foxx Assets (https://sketchfab.com/FoxxAssets) — https://sketchfab.com/3d-models/riot-shield-6e3d3ea43e6b4f4fbf959607e10f05ca
+  revolver: "Revolver - Kaliber .357 Magnum" by the_table (https://sketchfab.com/the_table) — https://sketchfab.com/3d-models/revolver-kaliber-357-magnum-ced386123bc146588e6e1a138fb12384
+  ural: "Ural 4320" by Brout (https://sketchfab.com/davidbroutian) — https://sketchfab.com/3d-models/ural-4320-f953c51a5dbc4a15949f4dcc0905c4e8
+  sandbags: "Sandbags" by Evan (https://sketchfab.com/Evanz) — https://sketchfab.com/3d-models/sandbags-8cda4370170746d393aa311a7c080c50
+  axe: "Fire Axe" by Bohnen (https://sketchfab.com/BOHNEN) — https://sketchfab.com/3d-models/fire-axe-4e41ee098eee47369e64aae760c8ec75
+  vials: "IV Pump, Blood Vials, and Pill Packet" by Ethan Cragun (https://sketchfab.com/EDIIIC) — https://sketchfab.com/3d-models/iv-pump-blood-vials-and-pill-packet-5e0b59240cf54660a585ba38b53af5d2
