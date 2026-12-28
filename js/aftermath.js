@@ -233,12 +233,12 @@ function rubbleGeometry(x0, z0, x1, z1, h) {
 // ---------------------------------------------------------------- trapped inside a tower
 function aftTrappedTick() {
   const T_ = AFTER.trapped; if (!T_ || T_.escaped) return;
-  if (!INTERIOR.on) { T_.escaped = true; startEscape(T_); return; } /* you made it out of the building */
+  if (!INTERIOR.on) { T_.escaped = true; aftEscapeStart(T_); return; } /* you made it out of the building */
   const left = T_.deadline - G.time; if (Math.random() < .02) { shakeFor(.8, .5); AU.tone(rand(40, 70), .8, 'sawtooth', .12); } if (Math.random() < .01) toast(`The building groans. ${Math.max(0, Math.ceil(left))} s.`, 1.5);
   if (left <= 0) aftTrappedDie();
 }
 // ---------------------------------------------------------------- out of the tower: the city comes apart around you
-function startEscape(T_) {
+function aftEscapeStart(T_) {
   AFTER.escape = { T: T_.T, t0: G.time, next: 0, blastAt: G.time + 45, outT: null, done: false }; AFTER.panic = true;
   toast("You're out! Get away from the towers — run, or grab a car.", 4); setObj('Get clear of the falling towers — run or drive away from downtown.');
   const [px, pz] = playerXZ(); let n = 0;
