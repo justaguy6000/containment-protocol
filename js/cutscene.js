@@ -92,7 +92,7 @@ function buildCutScene() {
   tb(2.6, 3.0, 13.5, trailer, 0, 2.7, -.6); tb(2.4, .3, 13.5, black, 0, 1.05, -.6);
   const wg = new THREE.CylinderGeometry(.52, .52, .35, 18); wg.rotateZ(Math.PI / 2); O.wheels = [];
   for (const z of [9.6, 7.0, 5.8, -4.6, -5.8]) for (const s of [-1, 1]) { const m = new THREE.Mesh(wg, MAT.rubber || black); m.position.set(s * 1.15, .52, z); m.castShadow = true; T.add(m); O.wheels.push(m); }
-  if (ASSETS.semi) { for (const ch of T.children) ch.visible = false; const sm = new THREE.Group(); for (const p of ASSETS.semi) { const q = p.mat, mat = new THREE.MeshStandardMaterial({ map: q.map, normalMap: q.normalMap, roughnessMap: q.roughnessMap, roughness: .6, metalness: .2, alphaTest: .45, side: THREE.DoubleSide, envMapIntensity: 1 }); const m = new THREE.Mesh(p.geo, mat); m.castShadow = true; sm.add(m); } // a fresh material: the imported one renders black in this scene sm.position.z = 10.9 - 9; T.add(sm); } // the real truck (Sketchfab)
+  if (ASSETS.semi) { for (const ch of T.children) ch.visible = false; const sm = new THREE.Group(); for (const p of ASSETS.semi) { const q = p.mat, mat = new THREE.MeshStandardMaterial({ map: q.map, normalMap: q.normalMap, roughnessMap: q.roughnessMap, roughness: .6, metalness: .2, alphaTest: .45, side: THREE.DoubleSide, envMapIntensity: 1 }); const m = new THREE.Mesh(p.geo, mat); m.castShadow = true; sm.add(m); } /* a fresh material: the imported one renders black in this scene */ sm.position.z = 10.9 - 9; T.add(sm); } // the real truck (Sketchfab)
   T.position.set(0, 0, 420); T.rotation.y = Math.PI; // rolling down the avenue, cab first
   // the driver
   O.driver = null;
