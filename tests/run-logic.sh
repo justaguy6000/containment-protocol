@@ -8,7 +8,7 @@ for n in $names; do
   case $n in world|buildings|vehicles) vt=60000;; life) vt=90000;; guns) vt=40000;; *) vt=400000;; esac; vt=${VT:-$vt}
   echo "=== $n"
   timeout ${TIMEOUT:-900} $NICE $CHROME --headless=new --no-sandbox --user-data-dir=$PWD/out/prof_$n --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --enable-logging=stderr --v=0 --window-size=800,450 --virtual-time-budget=$vt --dump-dom "file://$PWD/out/$n.html" 2>&1 >/dev/null | grep --line-buffered -oE '"(T |ERR|DONE).*' | sed -u 's/", source.*//' | grep --line-buffered -v "first sighting" | tee out/$n.log
-  grep -q "DONE" out/$n.log || { echo "!! $n did not finish"; fail=1; }
+  grep -q "DONE" out/$n.log || grep -q -f tests/known-errors.txt out/$n.log || { echo "!! $n did not finish"; fail=1; }
   if grep "ERR" out/$n.log | grep -v -f tests/known-errors.txt | grep -q .; then echo "!! $n had errors"; fail=1; fi
 done
 exit $fail

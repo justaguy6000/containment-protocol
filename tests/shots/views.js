@@ -8,7 +8,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   const run=n=>{for(let i=0;i<n;i++)step(1/30);};
   const at=(x,z,y,tx,tz,p)=>{P.x=x;P.z=z;P.y=y;P.yaw=Math.atan2(-(tx-x),-(tz-z));P.pitch=p||0;};
   if(v.startsWith('cut')){ const X=+v.slice(3); run(5); if(!ASSETS.semi){ const gl=new THREE.GLTFLoader(); gl.load('assets/vehicles/semi.glb',g=>{ASSETS.semi=prepSemi(g.scene);}); } }
-  if(v.startsWith('cut')) setTimeout(()=>{ const X=+v.slice(3); truckEnding(); let n=0; while(CUT.t<X && n<5000){ updateCut(1/30); n++; } updateCut=()=>{}; },4000);
+  if(v.startsWith('cut')) { const go=()=>{ if(!ASSETS.semi) { setTimeout(go,500); return; } const X=+v.slice(3); truckEnding(); let n=0; while(CUT.t<X && n<5000){ updateCut(1/30); n++; } updateCut=()=>{}; }; setTimeout(go,1000); }
   if(v==='wanted'){ at(0,20,0,0,12.2,0); run(10); friendlyHit(NPC.nair, 999); run(4); }
   if(v==='inv'){ at(-11.3,13.2,0,-17,21,.02); run(20); G.money=900; buyOutfit('hoodie'); closeUI(); INV.add({t:'mask'}); INV.add({t:'gun',id:'akm',mags:1}); P.mask=true; refreshLook(); openInv(); invSel='s2'; drawInv(); }
   const goD=(x,z)=>{ P.x=x; P.z=z; P.y=0; for(let n=0;n<300 && wantedUnits(x,z).length;n++) worldTick(.3); WORLD.t=0; worldTick(.3); flushWorldProps(); };
