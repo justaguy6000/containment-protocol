@@ -224,7 +224,7 @@ function buildWard() {
   if (typeof onInteriorBuilt === 'function') onInteriorBuilt(); /* indoor nav grid for the doctor and the captain */
   hideCity(true); INTERIOR.on = true; placePlayer(beds[1][0], beds[1][1], 0); P.yaw = 0; P.pitch = .9; AFTER.lying = 4;
 }
-function fitObj(o, len, h) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); const k = h ? h / s.y : len / Math.max(s.x, s.z); o.scale.multiplyScalar(k); o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o); o.position.y -= b2.min.y; o.traverse(m => { if (m.isMesh) { m.castShadow = true; const mt = m.material; if (mt && mt.metalness != null) mt.metalness = Math.min(mt.metalness, .3); } }); return o; }
+function fitObj(o, len, h) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); const k = h ? h / s.y : len / Math.max(s.x, s.z); o.scale.multiplyScalar(k); o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o); o.position.y -= b2.min.y; o.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.material && typeof kitMat === 'function') kitMat(m.material); } }); return o; }
 function wardTalk() {
   if (AFTER.phase !== 'hospital' || G.ui) return;
   dlg('Captain Reyes', `"Two days ago a truck bomb went off at Kessler and Fifth. Half of downtown is gone. Whatever was in that truck was carrying what your robbers took from Helix — people are turning. We've walled off everything past the avenue."`, [
@@ -301,7 +301,7 @@ function giveKit(id, side, mags, o) {
   AFTER.kit = { id, side, mags, shield: !!o.shield }; G.prim = id; G.side = side; G.owned.add(id); G.owned.add(side); G.mags[id] = mags; G.mags[side] = 3; refill(id); refill(side); G.cur = 'prim'; setViewWeapon(curId());
   G.ifak = Math.min(9, (G.ifak || 0) + 3 + (o.medkits || 0)); P.hazmat = true; P.outfit = 'hazmat'; P.armBonus = .1; P.stamMul = .8; G.radio = true;
   if (o.shield) { AFTER.shield = { hp: 20, cd: 0 }; buildShieldVM(); }
-  const m = $('maskov'); if (m) m.hidden = false; aftHazmatOverlay(true);
+  aftHazmatOverlay(true);
   AU.ok && AU.ok(); toast('Hazmat suit on (−20% stamina, +10 armour). Radio on. Medkits: H to use.', 5);
   say('Sgt. Okafor', '"Gate\'s open. The Helix building is south-west — through downtown and past the market. Bring that vial back here. Good luck."', false, 5);
   setObj('Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time;
@@ -333,7 +333,7 @@ function spawnInfected(type, x, z, y) {
   const mixer = new THREE.AnimationMixer(model), act = {}; for (const k of ['idle', 'walk', 'run', 'attack', 'death', 'spot', 'eat']) { const cn = M.def[k]; if (cn && M.clips[cn]) act[k] = mixer.clipAction(M.clips[cn]); }
   if (!act.idle) act.idle = act.walk; if (!act.run) act.run = act.walk;
   const z_ = { type, T, model: n, g, mixer, act, cur: null, x, z, y: y || 0, h: rand(0, TAU), hp: T.hp, alive: true, state: 'wander', path: [], goal: null, repathT: 0, id: Math.random() * 1e6 | 0, moveSpd: 0, side: 1, atkT: 0, seeT: 0, wanderT: 0, deadT: 0, gunT: rand(1, 3) };
-  if (T.hold) attachHeld(z_, T.hold);
+  if (T.hold) { g.updateMatrixWorld(true); attachHeld(z_, T.hold); } /* world scale must be current to size the held item */
   playInf(z_, 'idle'); AFTER.inf.push(z_); return z_;
 }
 function attachHeld(z_, what) {
