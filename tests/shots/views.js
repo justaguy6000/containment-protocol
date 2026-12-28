@@ -58,13 +58,16 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='aisle'){ goD(600,0); const it=INTERACTS.find(i=>i.dyn&&/Browse snacks/.test(i.dyn())); if(it){ at(it.x,it.z-3,0,it.x,it.z+2,.05); } run(10); }
   if(v==='towerEnt'){ goD(495,440); const fz=TOWER_DEF_FRONT[0]||469; at(492,fz-16,0,495,fz,.18); run(20); }
   if(v==='skyline'){ goD(630,396); at(630,396,0,640,760,.34); run(30); }
-  if(v==='afterReal'||v==='afterSeq'){ const ce=console.error; console.error=(...a)=>{ console.log('ERR ce '+a.map(String).join(' ').slice(0,400)); ce.apply(console,a); };
-    setInterval(()=>{ if(!CUT.on){ G.paused=false; $('pause').hidden=true; } },100);
+  { const ce=console.error; console.error=(...a)=>{ const t=a.map(String).join(' '); const nm=(t.match(/SHADER_NAME \S+/)||[''])[0], er=(t.match(/ERROR:[^\n]*/g)||[]).slice(0,3).join(' ¦ '); console.log('ERR ce '+nm+' '+er+' '+t.replace(/\n/g,' ¦ ').slice(0,300)); ce.apply(console,a); }; }
+  if(v==='hotelExt'){ goD(495,420); at(495,420,0,495,495,.42); run(10); }
+  if(v==='towers2'){ goD(560,330); at(560,330,0,640,560,.3); run(10); }
+  if(v==='afterReal'||v==='afterSeq'){
     goD(150,330); at(150,330,0,630,630,.15); run(5);
-    const rep=()=>console.log('OK view '+v+' t='+(G.time|0)+' phase='+AFTER.phase+' cut='+CUT.on+' inside='+INTERIOR.on+' fade='+$('fade').style.opacity+' flash='+($('aftflash')||{style:{}}).style.opacity+' hud='+!$('hud').hidden+' ended='+G.ended+' P='+P.x.toFixed(0)+','+P.z.toFixed(0)+' scene='+scene.children.length);
-    setInterval(rep,3000);
-    if(v==='afterReal') setTimeout(()=>aftermathStart(),1500);
-    else setTimeout(()=>{ truckEnding('after'); setTimeout(()=>{ CUT.t=24; },1500); },1500); }
+    const rep=()=>console.log('OK view '+v+' t='+(G.time|0)+' phase='+AFTER.phase+' cut='+CUT.on+' cutT='+(CUT.t|0)+' inside='+INTERIOR.on+' fade='+$('fade').style.opacity+' flash='+($('aftflash')||{style:{}}).style.opacity+' hud='+!$('hud').hidden+' ended='+G.ended+' P='+P.x.toFixed(0)+','+P.z.toFixed(0));
+    setInterval(rep,2500);
+    setInterval(()=>{ try{ if(CUT.on) updateCut(1/15); else { G.paused=false; $('pause').hidden=true; for(let i=0;i<2;i++) step(1/30); } }catch(e){ console.log('ERR drive '+e.stack.slice(0,300)); } },50);
+    if(v==='afterReal') setTimeout(()=>aftermathStart(),1000);
+    else setTimeout(()=>{ truckEnding('after'); CUT.t=23; },1000); }
   if(v==='afterBlast'){ goD(150,330); at(150,330,0,630,630,.2); run(5); aftermathStart(); run(80); window.step=()=>{}; }
   if(v==='afterCollapse'){ goD(450,410); at(450,410,0,640,640,.3); run(5); shockwaveHitsPlayer=()=>{}; aftermathStart(); for(let i=0;i<26;i++) run(30); AFTER.shake=null; window.step=()=>{}; }
   const afterReady=(cb,n=0)=>{ for(let i=0;i<3;i++) step(1/30); if(INTERIOR.on&&AFTER.phase==='hospital'&&ASSETS.inf&&Object.keys(ASSETS.inf).length>=6) cb(); else if(n<300) setTimeout(()=>afterReady(cb,n+1),60); };

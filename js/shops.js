@@ -192,7 +192,7 @@ function towerEntrance(bx, bz, n, ti) {
 }
 const TOWER_DEF_FRONT = {};
 TOWERS.forEach(([x, z, n, h], ti) => DISTRICT_SPECIALS.downtown[x + ',' + z] = (bx, bz, rec) => {
-  sbox(bx, -.1, bz, 66, .14, 66, MAT.granite || MAT.concrete, false, 6); LIB_LAST = null; building(bx - 26, bz - 26, bx + 26, bz + 26, h, MAT.towers && MAT.towers.length ? MAT.towers[ti % MAT.towers.length] : pick([MAT.f3, MAT.f5]));
+  sbox(bx, -.1, bz, 66, .14, 66, MAT.granite || MAT.concrete, false, 6); LIB_LAST = null; LIB_NAMED = ti; try { building(bx - 26, bz - 26, bx + 26, bz + 26, h, MAT.towers && MAT.towers.length ? MAT.towers[ti % MAT.towers.length] : pick([MAT.f3, MAT.f5])); } finally { LIB_NAMED = null; }
   towerEntrance(bx, bz, n, ti);
   for (let i = 0; i < 4; i++) tree(bx - 30 + i * 20, bz - 34);
 });

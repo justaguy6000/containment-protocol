@@ -14,10 +14,11 @@ const SKY_FILES = { sky_mp: 320, sky_atl: 215, sky_sg: 130, sky_res: 62 };
 function libMat(m) {
   m.vertexColors = false; m.side = THREE.DoubleSide; m.envMapIntensity = .7; /* double-sided: some roofs and parapets are single faces facing in */
   const glass = /glass|window|wins/i.test(m.name || '');
-  if (m.metalness > .5 && !glass) { m.metalness = .22; m.roughness = Math.max(m.roughness, .45); } // glTF's default metalness is 1: without reflections that renders black
+  if (m.metalness > .5) { m.metalness = glass ? .3 : .22; m.roughness = Math.max(m.roughness, glass ? .2 : .45); } /* glass too: where the GPU gives no reflections, metal and mirror-glass read pitch black */
+  if (!m.map && m.color && m.color.r + m.color.g + m.color.b < .12) m.color.setScalar(glass ? .3 : .16); /* untextured near-black surfaces */ // glTF's default metalness is 1: without reflections that renders black
   if (m.transparent || m.opacity < 1) { m.transparent = false;
     if (m.map && m.opacity >= .99) m.alphaTest = .45; // cut-out textures stay crisp
-    else { m.opacity = 1; m.alphaTest = 0; if (glass) { if (m.color.r + m.color.g + m.color.b < .25) m.color.setHex(0x3c4c5c); else m.color.multiplyScalar(.6); m.metalness = .55; m.roughness = .16; } } } // see-through "glass" becomes opaque tinted glass
+    else { m.opacity = 1; m.alphaTest = 0; if (glass) { if (m.color.r + m.color.g + m.color.b < .25) m.color.setHex(0x587085); else m.color.multiplyScalar(.75); m.metalness = .25; m.roughness = .2; } } } // see-through "glass" becomes opaque tinted glass
   m.needsUpdate = true; return m;
 }
 function prepSkyscraper(name, root, H) {
@@ -67,6 +68,7 @@ function libPool(tall, glass) {
   if (d === 'commerce') return (S.brownstone || []).concat((S.downtown || []).filter(e => e.kind === 'midrise'), S.midcity || []);
   return (S.brownstone || []).concat(S.midcity || [], (S.downtown || []).filter(e => e.kind === 'midrise' && e.h < 30));
 }
+let LIB_NAMED = null; /* index of the named tower being built, if any */
 let LIB_LAST = null; // footprint [x0, z0, x1, z1, h] of the last building placed
 const LIB_LOD = { tower: 'f3', midrise: 'f4', row: 'f2', shop: 'f1', industrial: 'f6' };
 // place one library building: (x, z) centre of its footprint, rotation r (multiple of 90°), uniform scale s
@@ -100,8 +102,11 @@ function libBuilding(x0, z0, x1, z1, h, mat, glass) {
   const front = faces[0]; if (front.gap > 60) return false;
   const ry = Math.atan2(front.nx, front.nz); // model +z (its front) turned toward the road
   if (tall) { // one real tower, scaled to roughly the lot's height, on a granite plaza
-    const fit = pool.filter(e => Math.max(e.w, e.d) < Math.min(w, d) * 1.15); const e = pick(fit.length ? fit : pool);
-    const s = clamp(Math.min(h / e.h, Math.min(w, d) * .95 / Math.max(e.w, e.d)), .7, 1.7);
+    const fit = pool.filter(e => Math.max(e.w, e.d) < Math.min(w, d) * 1.15); let e = pick(fit.length ? fit : pool);
+    const sOf = e => clamp(Math.min(h / e.h, Math.min(w, d) * .95 / Math.max(e.w, e.d)), .7, LIB_NAMED != null ? 2.2 : 1.7);
+    if (LIB_NAMED != null) { /* a named tower (the hotel and co.): the model that comes closest to its real height, a different one per tower */
+      const uniq = [...new Set(pool)].sort((a, b) => Math.abs(a.h * sOf(a) - h) - Math.abs(b.h * sOf(b) - h)); e = uniq[LIB_NAMED % Math.min(3, uniq.length)]; }
+    const s = sOf(e);
     sbox(cx, -.1, cz, w, .14, d, MAT.granite || MAT.concrete, false, 6); placeLibBuilding(e, cx, cz, ry, s); return true;
   }
   // a row along the front, and (if the back also faces a road) a row along the back; a plain core fills the middle

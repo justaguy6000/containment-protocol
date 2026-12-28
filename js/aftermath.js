@@ -227,7 +227,7 @@ function buildWard() {
     addInteract(cap.x, 1.4, cap.z, '', () => wardTalk(), { r: 2.2, dyn: () => 'Talk to Captain Reyes' });
   } finally { endBuild('interior', rec); }
   if (typeof onInteriorBuilt === 'function') onInteriorBuilt(); /* indoor nav grid for the doctor and the captain */
-  hideCity(true); INTERIOR.on = true; placePlayer(beds[1][0], beds[1][1], 0); P.yaw = 0; P.pitch = .9; AFTER.lying = 4;
+  hideCity(true); INTERIOR.on = true; placePlayer(AFTER.bed[0], AFTER.bed[1], 0); P.yaw = 0; P.pitch = .9; AFTER.lying = 4;
 }
 function fitObj(o, len, h) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); const k = h ? h / s.y : len / Math.max(s.x, s.z); o.scale.multiplyScalar(k); o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o); o.position.y -= b2.min.y; o.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.material && typeof kitMat === 'function') kitMat(m.material); } }); return o; }
 function wardTalk() {

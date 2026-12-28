@@ -16,7 +16,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     setTimeout(()=>{ const T=INTERIOR.tower; const S=staff(); const it=INTERACTS.filter(i=>i.dyn&&/Talk to the (super|doorman|concierge)/.test(i.dyn()));
       seen++; const ok=S.length>0&&S.every(a=>a.m&&a.m.g?a.m.g.visible!==false:true);
       log((T&&T.name)+' h='+(T&&T.h)+' floors='+(T&&T.floors)+' staff='+S.map(a=>a.name+' @'+a.x.toFixed(1)+','+a.z.toFixed(1)+' home '+(a.home?a.home[0].toFixed(1)+','+a.home[1].toFixed(1):'-')+' y '+(a.y||0).toFixed(1)+' vis '+(a.g?a.g.visible:(a.m&&a.m.g&&a.m.g.visible))+' inScene '+!!((a.g||(a.m&&a.m.g))||{}).parent).join(' | ')+' talkInteracts='+it.length+(it[0]?' at '+it[0].x.toFixed(1)+','+it[0].z.toFixed(1):''));
-      if(it.length&&!S.length) bad++; else if(it.length&&S.some(a=>Math.hypot(a.x-it[0].x,a.z-it[0].z)>4)) { bad++; log('  staff far from desk'); }
+      if(it.length&&!S.length) bad++; else if(it.length&&S.some(a=>Math.hypot(a.x-it[0].x,a.z-it[0].z)>1)) { bad++; log('  staff far from desk'); }
       exitInteriorNow(); setTimeout(next,800); },5200); };
   setTimeout(()=>{ ents=INTERACTS.filter(i=>i.dyn&&/^Open the door — /.test(i.dyn())&&!OFF.test(i.dyn())); log('apt entrances '+ents.length); next(); },4000);
  }catch(e){console.log('ERR '+e.stack)} };

@@ -86,7 +86,7 @@ function buildLobby(T, rec) {
   sbox(ox - 6, 0, oz + 4, 6, 1.1, 1, MAT.wood, { cover: true }); sbox(ox - 6, 1.1, oz + 4, 6.2, .06, 1.2, MAT.granite || MAT.black, false); sign(T.hotel ? 'RECEPTION' : 'CONCIERGE', ox - 6, 3.4, z1 - .2, Math.PI, 4, .5, '#13202b', '#f2c230');
   sign(T.name.toUpperCase(), ox, 4.1, z1 - .2, Math.PI, 10, .7, '#13202b', '#f1efe6');
   const clerk = spawnActor({ look: T.hotel ? 'reception' : 'guard', name: T.hotel ? 'Front desk' : 'Concierge', team: 'civ', role: 'civ', x: ox - 6, z: oz + 5.2, h: Math.PI, hp: 60, pose: 'cross' }); clerk.home = [ox - 6, oz + 5.2, Math.PI]; rec.actors.push(clerk);
-  addInteract(ox - 6, 1.3, oz + 3.4, T.hotel ? 'Front desk — book a room' : 'Concierge', () => T.hotel ? hotelDesk(T) : leaseDesk(T, 'Concierge'), { r: 2.5, dyn: () => T.hotel ? 'Front desk — book a room' : 'Talk to the concierge' });
+  addInteract(ox - 6, 1.3, oz + 3.4, T.hotel ? 'Front desk — book a room' : 'Concierge', () => T.hotel ? hotelDesk(T) : leaseDesk(T, 'Concierge'), { r: 2.5, dyn: () => T.hotel ? 'Front desk — book a room' : 'Talk to the concierge', follow: clerk });
   // elevators and stairs on the back wall
   // seating groups: a sofa facing two armchairs across a coffee table, under a chandelier (real models)
   const sofaK = T.hotel || T.i % 2 ? 'sofa1' : 'sofa3';

@@ -247,6 +247,8 @@ function toggleFlashlight() {
 }
 addEventListener('keydown', e => { if (e.code === 'KeyL' && typeof playing === 'function' && playing() && hasTool('flashlight')) toggleFlashlight(); });
 function kitsTick(dt) {
+  /* talk prompts that belong to a person (the super, the doorman) go where that person is; none if they're gone */
+  for (const it of INTERACTS) if (it.follow) { const a = it.follow; if (a.gone || a.dead || a.hp <= 0) { it.x = 1e6; continue; } const d = Math.hypot(a.x - it.x, a.z - it.z); if (d > .05) { it.x = a.x; it.z = a.z; it.y = (a.y || 0) + 1.3; } }
   fridgeTick(dt); pryTick(dt);
   if (FLASH && FLASH.on) { if (FLASH.parent !== scene) scene.add(FLASH, FLASH.target); FLASH.position.copy(camera.position); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); FLASH.target.position.copy(camera.position).addScaledVector(f, 10); }
 }
