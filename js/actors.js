@@ -133,11 +133,13 @@ function deathPose(a, dt) {
 
 // ================= realistic avatars (Rocketbox) =================
 function pickAvatar(lookName, fem, app) {
-  if (app && app.avatar && ASSETS.avatars[app.avatar]) return app.avatar;
+  if (app && app.avatar && (ASSETS.avatars[app.avatar] || (ASSETS.people && ASSETS.people[app.avatar]))) return app.avatar;
+  if (VIDEO.scanPeople !== false && ASSETS.people && typeof PEOPLE_LOOKS !== 'undefined' && PEOPLE_LOOKS[lookName] && Math.random() < .5) { const pl = (PEOPLE_LOOKS[lookName][fem ? 1 : 0] || []).filter(n => ASSETS.people[n]); if (pl.length) return pick(pl); } // the re-rigged scanned people
   const pools = AVATAR_BY_LOOK[lookName] || AVATAR_BY_LOOK.civilian, pool = (pools[fem ? 1 : 0] || []).filter(n => ASSETS.avatars[n]);
   return pool.length ? pick(pool) : null;
 }
 function makeAvatar(name, look) {
+  if (ASSETS.people && ASSETS.people[name] && typeof makePerson === 'function') { const m = makePerson(name, look); if (m) return m; name = /carla/.test(name) ? 'Female_Adult_01' : 'Male_Adult_05'; }
   const model = THREE.SkeletonUtils.clone(ASSETS.avatars[name].scene);
   const g = new THREE.Group(); g.rotation.order = 'YXZ'; const inner = new THREE.Group(); g.add(inner); inner.add(model);
   const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; });

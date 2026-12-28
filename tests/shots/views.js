@@ -48,6 +48,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='libLab'){ goD(180,90); at(140,52,0,200,60,.08); run(20); }
   if(v==='libDowntown'){ goD(600,600); at(452,452,0,585,560,.22); run(20); }
   if(v==='libCivic'){ goD(-100,600); at(-120,553,0,-40,560,.1); run(20); }
+  if(v==='people'||v==='peopleWalk'){ at(0,48,0,0,56,.02); const walk=v==='peopleWalk'; ['rp_eric','rp_carla','rp_nathan','mx_police','Male_Adult_05'].forEach((n,i)=>{ const a=spawnActor({look:n==='mx_police'?'police':'civilian',name:'Test',team:'civ',role:'civ',x:-3+i*1.5,z:53,h:Math.PI,hp:60,app:{avatar:n,fem:n==='rp_carla'}}); a.home=null; if(walk){ a.moveSpd=1.3; } }); for(let i=0;i<20;i++){ for(const a of ACTORS) if(a.name==='Test'){ a.moveSpd=walk?1.3:0; animateActor(a,1/30);} } }
   if(v==='storesSt'){ goD(600,0); at(628,-60,0,700,-40,.04); run(30); }
   if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
   if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }

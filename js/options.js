@@ -9,6 +9,7 @@ const VOPTS = [
   ['sim', 'Simulation Distance', 'slider', [2, 12, 1], 'People and traffic farther than this (in chunks) are frozen until you come back. Police chasing you are never frozen.'],
   ['entity', 'Entity Distance', 'slider', [50, 500, 25], 'How far away pedestrians and traffic are still drawn (100% = 140 m).'],
   ['libBuildings', 'Real Building Models', 'toggle', null, 'Fill the city with real building models (Sketchfab). Off = the lighter textured blocks. Applies to blocks built after you change it.'],
+  ['scanPeople', 'Scanned People', 'toggle', null, 'Mix photo-scanned, re-rigged people (Sketchfab) into the crowds. Off = only the original avatars.'],
   ['carDetail', 'Car Detail Distance', 'slider', [30, 240, 10], 'On-screen cars closer than this are drawn with the full real model; farther ones (and any out of view) use a light stand-in.'],
   ['builder', 'Chunk Builder', 'cycle', [['threaded', 'Threaded'], ['semi', 'Semi Blocking'], ['blocking', 'Fully Blocking']], 'Threaded: new city blocks are built a little each frame (smooth, things pop in). Semi Blocking: builds more per frame. Fully Blocking: shows a loading screen and builds everything in range at once.'],
   ['lod', 'Distant Horizons', 'toggle', null, 'Past your render distance, draw a cheap version of the real skyline instead of fog.'],

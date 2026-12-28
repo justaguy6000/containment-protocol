@@ -720,7 +720,7 @@ function updateActors(dt0) {
     if (G.arrest && a.team !== 'civ') { a.repathT -= dt; arrestActor(a, dt); animateActor(a, dt); continue; }
     a.repathT -= dt; a.coverT -= dt; a.thinkT -= dt;
     const combat = a.team !== 'civ' && a.role !== 'staff' && a.role !== 'cover' && a.role !== 'idle';
-    if (combat) { a.sit = false; a.pose = null; a.lookAt = null; a.investigating = 0; }
+    if (combat) { a.sit = false; a.pose = null; a.lookAt = null; a.investigating = 0; if (!a.wpn) { a.weapon = a.weapon || 'pistol'; a.wpn = NPCW[a.weapon] || NPCW.pistol; a.mag = a.mag || a.wpn.mag; } } // anyone in a fight has a weapon
     if (combat && a.thinkT <= 0) { a.thinkT = .28 + Math.random() * .15; aiThink(a); }
     if (a.team === 'civ') civBehaviour(a, dt);
     else if (!combat) staffBehaviour(a, dt);

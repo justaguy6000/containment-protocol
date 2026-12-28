@@ -63,6 +63,7 @@ function loadAssets(onProgress) {
     if (typeof loadVehicleModels === 'function') loadVehicleModels(gl, start, done, prog);
     if (typeof loadGunModels === 'function') loadGunModels(gl, start, done);
     if (typeof loadBuildingLibrary === 'function') loadBuildingLibrary(gl, start, done);
+    if (typeof loadPeopleModels === 'function') loadPeopleModels(gl, start, done);
     start(); tl.load('assets/tex/sky.jpg', tx => { tx.encoding = THREE.sRGBEncoding; ASSETS.sky = tx; done(); }, prog('sky'), fail('sky'));
     if (THREE.RGBELoader) { start(); new THREE.RGBELoader(mgr).setDataType(THREE.UnsignedByteType).load('assets/tex/sky_1k.hdr', tx => { ASSETS.env = tx; done(); }, prog('hdr'), fail('hdr')); }
   });
