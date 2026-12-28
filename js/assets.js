@@ -62,6 +62,7 @@ function loadAssets(onProgress) {
     for (const t of TEX_FILES) for (const s of ['diff', 'nor', 'rough']) { start(); tl.load('assets/tex/' + t + '_' + s + '.jpg', tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (s === 'diff') tx.encoding = THREE.sRGBEncoding; (ASSETS.tex[t] = ASSETS.tex[t] || {})[s] = tx; done(); }, undefined, () => { done(); }); }
     if (typeof loadVehicleModels === 'function') loadVehicleModels(gl, start, done, prog);
     if (typeof loadGunModels === 'function') loadGunModels(gl, start, done);
+    if (typeof loadBuildingLibrary === 'function') loadBuildingLibrary(gl, start, done);
     start(); tl.load('assets/tex/sky.jpg', tx => { tx.encoding = THREE.sRGBEncoding; ASSETS.sky = tx; done(); }, prog('sky'), fail('sky'));
     if (THREE.RGBELoader) { start(); new THREE.RGBELoader(mgr).setDataType(THREE.UnsignedByteType).load('assets/tex/sky_1k.hdr', tx => { ASSETS.env = tx; done(); }, prog('hdr'), fail('hdr')); }
   });

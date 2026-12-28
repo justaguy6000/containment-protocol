@@ -44,6 +44,10 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='vmAds'){ G.prim='akm'; switchWeapon('prim'); at(5,17.4,0,5,10,0); run(30); INPUT.rdown=true; run(30); }
   if(v==='vmPistol'){ G.side='g17'; switchWeapon('side'); at(5,17.4,0,5,10,0); run(40); }
   if(v==='semiTest'){ at(0,48,0,0,70,.05); new THREE.GLTFLoader().load('assets/vehicles/semi.glb',g=>{ const P_=prepSemi(g.scene); const grp=new THREE.Group(); for(const p of P_){ const m=new THREE.Mesh(p.geo,p.mat); grp.add(m);} const m2=new THREE.Mesh(P_[0].geo,new THREE.MeshBasicMaterial({map:P_[0].mat.map})); m2.position.x=6; grp.add(m2); grp.position.set(-3,0,64); grp.rotation.y=Math.PI/2; scene.add(grp); console.log('OK semi '+P_[0].mat.type+' map '+(P_[0].mat.map&&P_[0].mat.map.image&&P_[0].mat.map.image.width)); run(10); }); }
+  if(v==='libStores'){ goD(600,-5); at(570,-46,0,640,-40,.06); run(20); }
+  if(v==='libLab'){ goD(180,90); at(140,52,0,200,60,.08); run(20); }
+  if(v==='libDowntown'){ goD(600,600); at(452,452,0,585,560,.22); run(20); }
+  if(v==='libCivic'){ goD(-100,600); at(-120,553,0,-40,560,.1); run(20); }
   if(v==='storesSt'){ goD(600,0); at(628,-60,0,700,-40,.04); run(30); }
   if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
   if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }

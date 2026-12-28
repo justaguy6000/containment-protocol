@@ -869,6 +869,7 @@ function shopMats() { return SHOPMATS || (SHOPMATS = SHOPS.map((n, i) => new THR
 function building(x0, z0, x1, z1, h, mat) {
   const w = x1 - x0, d = z1 - z0; if (w < 3 || d < 3) return;
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, glass = mat === MAT.f5 || mat === MAT.f3 || !!(mat.userData && mat.userData.glass), tall = h > 42;
+  if (typeof libBuilding === 'function' && libBuilding(x0, z0, x1, z1, h, mat, glass)) return; // real building models (js/citylib.js)
   const store = !glass && h < 70 && Math.random() < .8;
   solid(x0, 0, z0, x1, h, z1);
   let b0 = 0;
