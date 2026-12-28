@@ -23,9 +23,20 @@ function prepBuildingSet(set, scene) {
     const e = { set, name, parts: [...byMat].map(([mat, l]) => ({ mat, geo: mergeGeos(l) })), w: s.x, d: s.z, h: s.y,
       kind: set === 'downtown' ? (s.y > 40 ? 'tower' : 'midrise') : set === 'brownstone' ? 'row' : set === 'midcity' ? 'shop' : 'industrial' };
     if (set === 'industrial' && /Tank|Crane|Radiotower|Watertower|Silo|Railroad|Trailer|Smth/.test(name)) continue; // keep the city to buildings
+    e.fp = streetFootprint(e);
     list.push(e);
   }
   BLIB.sets[set] = list; BLIB.all.push(...list); BLIB.ok = BLIB.all.length > 0;
+}
+// the walls at street level (0.6–2.6 m up, ignoring the outermost 2% of points: lamps, railings, signs), so the collider and the
+// front door sit on the actual wall rather than on a bounding box that includes cornices, awnings and stoops
+function streetFootprint(e) {
+  const xs = [], zs = [];
+  for (const p of e.parts) { const a = p.geo.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const y = a[i + 1]; if (y > .6 && y < 2.6) { xs.push(a[i]); zs.push(a[i + 2]); } } }
+  if (xs.length < 12) return [-e.w / 2, e.w / 2, -e.d / 2, e.d / 2];
+  const q = (arr, f) => { arr.sort((p, q) => p - q); return arr[Math.min(arr.length - 1, Math.max(0, Math.floor(arr.length * f)))]; };
+  const x0 = q(xs, .02), x1 = q(xs, .98), z0 = q(zs, .02), z1 = q(zs, .98);
+  return x1 - x0 > e.w * .45 && z1 - z0 > e.d * .45 ? [x0, x1, z0, z1] : [-e.w / 2, e.w / 2, -e.d / 2, e.d / 2];
 }
 // which kinds of building suit which part of town
 function libPool(tall, glass) {
@@ -41,10 +52,13 @@ const LIB_LOD = { tower: 'f3', midrise: 'f4', row: 'f2', shop: 'f1', industrial:
 function placeLibBuilding(e, x, z, r, s) {
   for (const p of e.parts) sgeo(p.geo, p.mat, x, 0, z, 0, r, 0, s, s, s);
   const sw = Math.abs(Math.sin(r)) > .5, hw = (sw ? e.d : e.w) * s / 2, hd = (sw ? e.w : e.d) * s / 2;
-  solid(x - hw, 0, z - hd, x + hw, e.h * s, z + hd);
+  // collider and entrance on the street-level walls (rotated into place like the model: x' = x cos r + z sin r, z' = -x sin r + z cos r)
+  const fp = e.fp || [-e.w / 2, e.w / 2, -e.d / 2, e.d / 2], c = Math.cos(r), sn = Math.sin(r); let fx0 = 1e9, fx1 = -1e9, fz0 = 1e9, fz1 = -1e9;
+  for (const [lx, lz] of [[fp[0], fp[2]], [fp[1], fp[2]], [fp[0], fp[3]], [fp[1], fp[3]]]) { const wx = x + (lx * c + lz * sn) * s, wz = z + (-lx * sn + lz * c) * s; fx0 = Math.min(fx0, wx); fx1 = Math.max(fx1, wx); fz0 = Math.min(fz0, wz); fz1 = Math.max(fz1, wz); }
+  solid(fx0, 0, fz0, fx1, e.h * s, fz1);
   if (LOD_REC) LOD_REC.push([+x.toFixed(1), 0, +z.toFixed(1), +(hw * 2).toFixed(1), +(e.h * s).toFixed(1), +(hd * 2).toFixed(1), LIB_LOD[e.kind] || 'f2', 8, 0]);
-  MAPR.push([x - hw, z - hd, x + hw, z + hd, '#2c3036']);
-  if (typeof registerBuilding === 'function') registerBuilding(x - hw, z - hd, x + hw, z + hd, e.h * s, LIB_LOD[e.kind] === 'f3' ? MAT.f3 : MAT.f2, e.kind === 'tower');
+  MAPR.push([fx0, fz0, fx1, fz1, '#2c3036']);
+  if (typeof registerBuilding === 'function') registerBuilding(fx0, fz0, fx1, fz1, e.h * s, LIB_LOD[e.kind] === 'f3' ? MAT.f3 : MAT.f2, e.kind === 'tower');
   return [hw * 2, hd * 2];
 }
 // fill a lot with real buildings; returns false to fall back to the old box building
@@ -76,11 +90,14 @@ function libBuilding(x0, z0, x1, z1, h, mat, glass) {
       const room = ax1 - u, cands = pool.filter(e => e.w <= room + 1 && e.d * .7 <= depth); if (!cands.length) break;
       const e = pick(cands), s = clamp(Math.min(depth / e.d, 1.25, room / e.w), .75, 1.25), ww = e.w * s, dd = e.d * s;
       const along = u + ww / 2, inward = dd / 2, px = F.nz !== 0 ? along : (F.nx > 0 ? x1 - inward : x0 + inward), pz = F.nz !== 0 ? (F.nz > 0 ? z1 - inward : z0 + inward) : along;
-      placeLibBuilding(e, px, pz, ryF, s); minH = Math.min(minH, e.h * s); u += ww; placed++;
+      placeLibBuilding(e, px, pz, ryF, s); minH = Math.min(minH, e.h * s); F.minDD = Math.min(F.minDD || 1e9, dd); u += ww; placed++;
     }
   }
   if (!placed) return false;
   // the space behind the rows: a lower core so nothing is see-through from the side streets
-  if (minH < 1e9) { const inset = 1.5; sbox(cx, 0, cz, w - inset * 2, Math.max(6, minH * .8), d - inset * 2, pick([MAT.f2, MAT.f6, MAT.f1]), true, 8); }
+  if (minH < 1e9) { // tucked in behind the rows (it used to sit 1.5 m behind the fronts and show through every gap)
+    let a0 = x0 + 1.5, a1 = x1 - 1.5, b0 = z0 + 1.5, b1 = z1 - 1.5;
+    for (const F of rows) { const k = Math.max(0, (F.minDD || 0) - 2); if (F.nz < 0) b0 = Math.max(b0, z0 + k); else if (F.nz > 0) b1 = Math.min(b1, z1 - k); else if (F.nx < 0) a0 = Math.max(a0, x0 + k); else a1 = Math.min(a1, x1 - k); }
+    if (a1 - a0 > 3 && b1 - b0 > 3) sbox((a0 + a1) / 2, 0, (b0 + b1) / 2, a1 - a0, Math.max(6, minH * .7), b1 - b0, pick([MAT.f2, MAT.f6, MAT.f1]), true, 8); }
   return true;
 }

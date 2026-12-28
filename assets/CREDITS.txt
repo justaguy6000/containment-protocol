@@ -105,3 +105,19 @@ Building exteriors (assets/buildings/*.glb) and people (assets/people/*.glb), fr
   "Human 3D model scanned with iPhone X" by in3D (https://sketchfab.com/in3D_io) — https://sketchfab.com/3d-models/human-3d-model-scanned-with-iphone-x-73e467dfc8a04914bb314a9410077858
   "Valery tpose blender rigged woman" by xander.dice (https://sketchfab.com/xander.dice) — https://sketchfab.com/3d-models/valery-tpose-blender-rigged-woman-1cce3c0410634a9497fec3afc1fb8eda
   Traffic cars in the packed downtown are decimated copies of the cars above (vertex colours baked from their textures).
+
+Doors, shop fittings and construction-site models (assets/props/*.glb), from Sketchfab. CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+unless marked CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/). Textures downscaled and repacked.
+  door_vintage_double: "Vintage Double Wooden Doors - 4096px²" by Mark Peters (https://sketchfab.com/mark-peters) — https://sketchfab.com/3d-models/vintage-double-wooden-doors-4096px2-f2dd02e03ded432eb0ef080de0751b4a
+  door_interior_pack: "Interior Wood Doors Pack 1" by Hawtor Studio (https://sketchfab.com/zul_gv) — https://sketchfab.com/3d-models/interior-wood-doors-pack-1-32707dcfa6304f49bf99148d0211f5f7
+  door_glass_entry: "Modern Glass Entry Door | 3D Model" by Areebacat123 (https://sketchfab.com/Areebacat123) — https://sketchfab.com/3d-models/modern-glass-entry-door-3d-model-3240c2214e1f4bcfbcdd422c25483653
+  freezer_display: "Freezer 4 Doors Display Case" by MisaelJ (https://sketchfab.com/MisaelJ) — https://sketchfab.com/3d-models/freezer-4-doors-display-case-1adf4385bae34d43981adbfdb2dfca52
+  snack_shelf: "Snack Aisle Shelf 3D Model" by qanitaarif0207 (https://sketchfab.com/qanitaarif0207) — https://sketchfab.com/3d-models/snack-aisle-shelf-3d-model-bb33ff49ced440778ebc2a567fab1fc7
+  payphone: "Payphone" by nika.tendetnik (https://sketchfab.com/n.tendetnik) — https://sketchfab.com/3d-models/payphone-f5ba356c10624413ac881513175adbfd
+  cash_register_2: "Cash Register" by bretzel44 (https://sketchfab.com/bretzel44) — https://sketchfab.com/3d-models/cash-register-1efcbed7fd124a89a9265c693d91b655
+  tower_crane: "Tower crane KB-160" by Randonavt (https://sketchfab.com/Randonavt) — https://sketchfab.com/3d-models/tower-crane-kb-160-b473c900833648ee937646989f4e00a4
+  excavator: "Excavator 3d Model" by Falah3D (https://sketchfab.com/3dFalah), CC-BY-NC-4.0 — https://sketchfab.com/3d-models/excavator-3d-model-82b053ba8f5e41d4b35414cab5f1f3e5
+  concrete_mixer_truck: "Low-poly Concrete Mixer Truck" by Jacobie.Fiaola (https://sketchfab.com/jacobie.fiaola) — https://sketchfab.com/3d-models/low-poly-concrete-mixer-truck-79642736613444b1a8bd15934cf21748
+  scaffolding: "Industrial Set - Scaffolding" by Feivelyn (https://sketchfab.com/feivelyn), CC-BY-NC-4.0 — https://sketchfab.com/3d-models/industrial-set-scaffolding-04239b73e22b4546ad2bd7cb5d47166a
+  brick_stack: "Stack Of Bricks (Game Ready / 2K PBR)" by Meerschaum Digital (https://sketchfab.com/meerschaumdigital) — https://sketchfab.com/3d-models/stack-of-bricks-game-ready-2k-pbr-1a9092ab6cb243d990fddad116f04825
+  commercial_fridge: "Commercial Fridge" by Sean Thomas (https://sketchfab.com/foon.) — https://sketchfab.com/3d-models/commercial-fridge-2174e1e4f1f24f1a95aa110ee060f473

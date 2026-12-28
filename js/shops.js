@@ -41,6 +41,7 @@ function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
     sbox(x1 - .2, .2, cz, .04, 1.8, 1, MAT.chrome, false);
   } else if (type === 'jeweler') {
     for (let i = 0; i < Math.floor((w - 3) / 3); i++) { const ex = x0 + 2.4 + i * 3; sbox(ex, 0, cz, 2.2, .9, .8, MAT.dark, { cover: true }); sbox(ex, .9, cz, 2.2, .4, .8, MAT.glass, false); for (let k = 0; k < 5; k++) sgeo(new THREE.SphereGeometry(.03, 8, 6), MAT.yellow, ex - .8 + k * .4, .95, cz); }
+  } else if (!o.noShelves && typeof furnishGroceryShop === 'function' && (KITS.fridge || ASSETS.props.snackshelf)) { o._grocery = true;
   } else if (!o.noShelves) {
     const rows = Math.max(1, Math.floor((w - 4) / 3.2));
     for (let i = 0; i < rows; i++) { const sx = x0 + 2.6 + i * 3.2; if (sx + 1 > regX - 1 && sx - 1 < regX + 3.4 && counterZ < z0 + 2.4 + d * .55) continue; retailShelf(sx, z0 + 2.4 + (d - 6) * .3, Math.min(d - 6.5, 7)); }
@@ -48,6 +49,8 @@ function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
   }
   const shop = { id: SHOP_ID++, type, name, x0, z0, x1, z1, cx, cz, reg: [regX, counterZ], clerkPos: [regX + 1.2, counterZ + 1.1], dist: BUILD_DIST, armed: Math.random() < .2, active: false, npcs: [], robbedAt: -1e9, svc: o.svc || null };
   SHOPLIST.push(shop); if (rec) rec.shops.push(shop);
+  if (o._grocery) furnishGroceryShop(shop, x0, z0, x1, z1, regX, counterZ);
+  if (typeof payphone === 'function' && ASSETS.props.payphone && type !== 'jeweler' && type !== 'clothing' && w > 7) payphone(x0 + 1.1, 1.05, z0 + .14, 0);
   if (!o.noCounter) addInteract(regX, 1.2, counterZ - .2, '', () => shopCounter(shop), { r: 2.2, dyn: () => shopLabel(shop) });
   return shop;
 }

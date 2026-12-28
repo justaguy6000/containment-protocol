@@ -247,6 +247,19 @@ function edgeSegments() {
 }
 function buildEdgeSegment(g) {
   const tall = g.d === 'downtown';
+  // real buildings (and, downtown, construction sites with cranes) instead of the old plain boxes
+  if (typeof libBuilding === 'function' && BLIB.ok && VIDEO.libBuildings !== false) {
+    const face = { e: [-1, 0], w: [1, 0], n: [0, -1], s: [0, 1] }[g.side];
+    let t = g.t0; const site = tall && typeof constructionSite === 'function' && g.t1 - g.t0 > 60 ? rand(g.t0, g.t1 - 58) : null;
+    while (t < g.t1 - 8) {
+      if (site != null && t >= site - 1 && t < site + 1) { const len = Math.min(58, g.t1 - t); const [x0, z0, x1, z1] = g.along === 'z' ? [g.p0, t, g.p1, t + len] : [t, g.p0, t + len, g.p1]; constructionSite(x0, z0, x1, z1, face[0], face[1]); t += len; continue; }
+      const len = Math.min(site != null && t < site ? Math.max(9, site - t) : rand(26, 44), g.t1 - t), a = t + .4, b = t + len - .4; if (b - a < 8) { t += len; continue; }
+      const [x0, z0, x1, z1] = g.along === 'z' ? [g.p0, a, g.p1, b] : [a, g.p0, b, g.p1];
+      building(x0, z0, x1, z1, tall ? rand(55, 150) : rand(14, 40), tall ? pick(MAT.towers && MAT.towers.length ? MAT.towers : [MAT.f3, MAT.f5]) : pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]));
+      t += len;
+    }
+    return;
+  }
   for (let t = g.t0; t < g.t1 - 4;) {
     const len = Math.min(rand(22, 42), g.t1 - t), a = t + .4, b = t + len - .4, h = tall ? rand(55, 150) : g.d === 'stores' || g.d === 'commerce' ? rand(16, 52) : rand(14, 44);
     const mat = tall ? pick(MAT.towers && MAT.towers.length ? MAT.towers : [MAT.f3, MAT.f5]) : pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]);

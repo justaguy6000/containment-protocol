@@ -9,6 +9,8 @@ const AVATAR_FILES = ['Security_Male_01', 'Security_Female_01', 'Police_Male_01'
   'Medical_Female_02', 'Medical_Female_01', 'Medical_Male_03', 'Medical_Male_01', 'Medical_Female_03', 'Business_Female_01', 'Business_Female_02', 'Business_Male_04',
   'Business_Male_02', 'Male_Adult_08', 'Male_Adult_05', 'Female_Adult_01', 'Chef_Female_01', 'Construction_Male_01', 'Construction_Male_02'];
 const PROP_FILES = { hydrant: ['fire_hydrant', .82], trash: ['metal_trash_can', 1.0], lamp: ['street_lamp_01', 7.6], barrier: ['concrete_road_barrier', .95], plant: ['potted_plant_01', 1.25], plant2: ['potted_plant_04', .9], bench: ['modular_street_seating', .5], planter: ['planter_box_01', .7],
+  // Sketchfab (CC-BY / CC-BY-NC, see CREDITS): shop fittings and construction plant
+  snackshelf: ['snack_shelf', 1.85], payphone: ['payphone', .55], crane: ['tower_crane', 0], scaffold: ['scaffolding', 0], excavator: ['excavator', 3.3], mixer: ['concrete_mixer_truck', 3.7], bricks: ['brick_stack', 1.0],
   // Poly Haven (CC0) models at their real-world size (height 0 = keep native scale)
   sofa: ['sofa_02', 0], armchair: ['modern_arm_chair_01', 0], desk: ['metal_office_desk', 0], shelfW: ['steel_frame_shelves_01', 2.1], shelfN: ['steel_frame_shelves_02', 0],
   register: ['CashRegister_01', .45], cafetable: ['round_wooden_table_01', .76], cafechair: ['dining_chair_02', 0], wetsign: ['WetFloorSign_01', 0], pullstation: ['fire_alarm', 0],
@@ -63,6 +65,7 @@ function loadAssets(onProgress) {
     if (typeof loadVehicleModels === 'function') loadVehicleModels(gl, start, done, prog);
     if (typeof loadGunModels === 'function') loadGunModels(gl, start, done);
     if (typeof loadBuildingLibrary === 'function') loadBuildingLibrary(gl, start, done);
+    if (typeof loadKits === 'function') loadKits(gl, start, done);
     if (typeof loadPeopleModels === 'function') loadPeopleModels(gl, start, done);
     start(); tl.load('assets/tex/sky.jpg', tx => { tx.encoding = THREE.sRGBEncoding; ASSETS.sky = tx; done(); }, prog('sky'), fail('sky'));
     if (THREE.RGBELoader) { start(); new THREE.RGBELoader(mgr).setDataType(THREE.UnsignedByteType).load('assets/tex/sky_1k.hdr', tx => { ASSETS.env = tx; done(); }, prog('hdr'), fail('hdr')); }

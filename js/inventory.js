@@ -23,12 +23,12 @@ function itemName(it) {
   if (!it) return '';
   if (it.t === 'gun') return WMAP[it.id].name; if (it.t === 'armor') return AMAP[it.id].name; if (it.t === 'helmet') return HMAP[it.id].name;
   if (it.t === 'outfit') return OUTFITS[it.id].name; if (it.t === 'mask') return 'Balaclava face mask'; if (it.t === 'ifak') return 'IFAK trauma kit';
-  if (it.t === 'loot') return it.name; if (it.t === 'food') return FOOD[it.id].name; return '?';
+  if (it.t === 'loot') return it.name; if (it.t === 'food') return FOOD[it.id].name; if (it.t === 'tool') return TOOLS[it.id].name; return '?';
 }
 function itemWt(it) {
   if (it.t === 'gun') { const w = WMAP[it.id]; return w.wt + ((it.mags != null ? it.mags : 1) + 1) * w.mag * w.rw; }
   if (it.t === 'armor') return AMAP[it.id].wt; if (it.t === 'helmet') return HMAP[it.id].wt; if (it.t === 'outfit') return OUTFITS[it.id].wt;
-  if (it.t === 'mask') return .15; if (it.t === 'ifak') return .45; if (it.t === 'loot') return it.wt || .2; if (it.t === 'food') return .3; return .5;
+  if (it.t === 'mask') return .15; if (it.t === 'ifak') return .45; if (it.t === 'loot') return it.wt || .2; if (it.t === 'food') return .3; if (it.t === 'tool') return TOOLS[it.id].wt; return .5;
 }
 // ---------- look / disguise ----------
 const currentLook = () => (P.outfit || 'uniform') + (P.mask ? '+mask' : '');
@@ -81,6 +81,7 @@ function useItem(i, it) {
   if (it.t === 'outfit') changeLook(() => { INV.slots[i] = { t: 'outfit', id: P.outfit || 'uniform' }; P.outfit = it.id; toast(`Changed into: ${OUTFITS[it.id].name}.`, 2); });
   if (it.t === 'mask') changeLook(() => { INV.slots[i] = null; P.mask = true; toast('Mask on.', 1.5); });
   if (it.t === 'ifak') { if (G.ifak >= 4) { toast('Your belt already holds 4 kits.', 2); return; } INV.slots[i] = null; G.ifak++; }
+  if (it.t === 'tool') { if (it.id === 'bandage') { INV.slots[i] = null; P.hp = Math.min(100, P.hp + 12); if (G.wounds) G.wounds.length = Math.max(0, G.wounds.length - 1); toast('Bandaged up: +12 health.', 2); } else if (it.id === 'flashlight') toggleFlashlight(); else toast(TOOLS[it.id].note, 3); return; }
   if (it.t === 'food') { INV.slots[i] = null; const f = FOOD[it.id]; P.hp = Math.min(100, P.hp + f.hp); toast(`${f.name}: +${f.hp} health.`, 2); }
 }
 const gunItem = id => ({ t: 'gun', id, ammo: G.ammo[id] ? { mag: G.ammo[id].mag, res: G.ammo[id].res } : null, mags: G.mags[id] != null ? G.mags[id] : 1 });

@@ -120,7 +120,7 @@ function makeStyledDoor(axis, x, z, w, o) {
   const mk = (pw, side) => {
     const piv = new THREE.Group(); scene.add(piv);
     const inner = new THREE.Group(); inner.scale.x = side; if (axis !== 'x') inner.rotation.y = -Math.PI / 2; piv.add(inner);
-    const leaf = leafMeshes(style, pw - .02, H_, mat, o); leaf.position.x = .01; inner.add(leaf);
+    const IK = typeof KITS !== 'undefined' && style !== 'glass' && KITS.doors.int, leaf = IK ? kitLeaf(IK, pw - .02, H_) : leafMeshes(style, pw - .02, H_, mat, o); leaf.position.x = .01; inner.add(leaf);
     panels.push({ piv, m: leaf, side, pw });
   };
   if (o.double) { mk(w / 2, 1); mk(w / 2, -1); } else mk(w, 1);
@@ -143,24 +143,28 @@ function makeEntrance(b, f, uid) {
   // local → world: lx along the face (tangent), lz out of the face
   const c = Math.cos(ry), s = Math.sin(ry), W = (lx, lz) => [dx + lx * c + lz * s, dz - lx * s + lz * c];
   const lbox = (lx, y, lz, w, h, d, mat, uv) => { const [x, z] = W(lx, lz); sbox(x, y, z, w, h, d, mat, false, uv, ry); };
-  const D = doorMats(), office = kind === 'offices', dw = office ? 2.0 : 1.05, dh = office ? 2.5 : 2.25;
+  const D = doorMats(), office = kind === 'offices', K = typeof KITS !== 'undefined' ? KITS.doors[office ? 'glass' : 'ext'] : null; /* real door models when loaded */
+  const dw = K ? (office ? 2.0 : 1.75) : office ? 2.0 : 1.05, dh = K ? clamp(dw / 2 * K.leafAspect, 2.05, 2.6) : office ? 2.5 : 2.25;
   // stone (or granite) portal, step, canopy, lamps
   const sm = office ? MAT.granite : MAT.precast, pw = office ? 3.2 : 2.1;
-  lbox(-(dw / 2 + .2), 0, .14, .4, dh + .35, .28, sm, 1); lbox(dw / 2 + .2, 0, .14, .4, dh + .35, .28, sm, 1); lbox(0, dh, .14, dw + .8, .35, .28, sm, 1);
+  if (!K) { lbox(-(dw / 2 + .2), 0, .14, .4, dh + .35, .28, sm, 1); lbox(dw / 2 + .2, 0, .14, .4, dh + .35, .28, sm, 1); lbox(0, dh, .14, dw + .8, .35, .28, sm, 1); }
   lbox(0, 0, -.02, dw + .02, dh, .06, MAT.dark || D.dark); // reveal behind the leaves
   lbox(0, -.12, .9, pw + .6, .27, 1.5, MAT.precast, 1);
-  lbox(0, dh + .55, .85, pw + .5, .1, 1.5, office ? MAT.glass : D.dark); lbox(0, dh + .52, 1.58, pw + .5, .14, .05, D.dark);
+  const top = K ? dh * K.frameTop : dh + .35; /* where the frame (or portal) ends */
+  if (!K || office) { lbox(0, top + .2, .85, pw + .5, .1, 1.5, office ? MAT.glass : D.dark); lbox(0, top + .17, 1.58, pw + .5, .14, .05, D.dark); }
   for (const e of [-1, 1]) { const [x, z] = W(e * (pw / 2 + .1), 1.5); sgeo(new THREE.CylinderGeometry(.012, .012, 1.0, 6), D.steel, x, dh + 1.0, z, .62 * 0, 0, 0); }
   for (const e of [-1, 1]) { lbox(e * (dw / 2 + .55), 2.05, .33, .16, .26, .12, D.dark); lbox(e * (dw / 2 + .55), 2.08, .4, .11, .18, .04, MAT.lamp); }
   if (!office) { lbox(dw / 2 + .5, 1.1, .3, .16, .28, .05, D.steel); for (let i = 0; i < 6; i++) lbox(dw / 2 + .46 + (i % 2) * .07, 1.16 + Math.floor(i / 2) * .065, .33, .045, .035, .02, D.dark); } // buzzer panel
   // the door itself: static (batched) until someone opens it
-  const E = { ranges: [], uid, b, f, dw, dh, kind, office, ry, W, leaf: null };
+  const E = { ranges: [], uid, b, f, dw, dh, kind, office, ry, W, leaf: null, kit: K, double: office || !!K };
+  if (K) { if (office) for (const [hx, sd] of [[-dw / 4, 1], [dw / 4, -1]]) { const [x, z] = W(hx, .02); kitFrameStatic(K, dw / 2, dh, x, z, ry); } else { const [x, z] = W(0, .02); kitFrameStatic(K, dw, dh, x, z, ry); } }
   const prev = BATCH_TAG; BATCH_TAG = E;
   const matK = office ? 'alu' : pick(['navy', 'oxblood', 'forest', 'charcoal', 'wood', 'cream']); E.mat = matK;
   const style = office ? 'glass' : 'lite';
   const parts = n => { const lp = leafParts(style, n, dh - .02, { deadbolt: !office }); return lp; };
-  const leaves = office ? [[-dw / 2, dw / 2, 1], [dw / 2, dw / 2, -1]] : [[-dw / 2, dw, 1]];
+  const leaves = E.double ? [[-dw / 2, dw / 2, 1], [dw / 2, dw / 2, -1]] : [[-dw / 2, dw, 1]];
   for (const [hxl, lw, sd] of leaves) {
+    if (K) { const [x, z] = W(hxl, .045); kitLeafStatic(K, lw - .02, dh - .02, x, z, ry, sd); continue; }
     const P_ = parts(lw - .02);
     for (const [list, m] of [[P_.body, style === 'glass' ? D.alu : D[matK]], [P_.hw, D.steel], [P_.glass, MAT.glass]]) {
       if (!list.length) continue; const g = mergeGeos(list);
@@ -170,7 +174,7 @@ function makeEntrance(b, f, uid) {
   }
   BATCH_TAG = prev;
   // number and name
-  const [nx_, nz_] = W(0, .3); sign(office ? name.toUpperCase() : `${num}  ${name.toUpperCase()}`, nx_, dh + .2, nz_, ry, Math.min(pw + .3, 3.6), .28, office ? '#16181b' : '#1d2226', office ? '#e9d8a6' : '#f1efe6');
+  const [nx_, nz_] = W(0, .3); sign(office ? name.toUpperCase() : `${num}  ${name.toUpperCase()}`, nx_, top + (K ? .25 : -.15), nz_, ry, Math.min(pw + .3, 3.6), .28, office ? '#16181b' : '#1d2226', office ? '#e9d8a6' : '#f1efe6');
   // what's behind it
   const floors = office ? Math.max(2, Math.floor(b.h / 3.9) - 1) : Math.max(2, Math.floor(b.h / 3.2) - 1);
   const [ox, oz] = W(0, 1.7);
@@ -184,9 +188,9 @@ function swingEntrance(E, open, dur, cb) {
   if (!E.leaf) {
     const rec = DIST.built[E.uid]; if (!rec) { cb && cb(); return; }
     hideTagged(E); const D = doorMats(), g = new THREE.Group();
-    const leaves = E.office ? [[-E.dw / 2, E.dw / 2, 1], [E.dw / 2, E.dw / 2, -1]] : [[-E.dw / 2, E.dw, 1]];
+    const leaves = E.double || E.office ? [[-E.dw / 2, E.dw / 2, 1], [E.dw / 2, E.dw / 2, -1]] : [[-E.dw / 2, E.dw, 1]];
     E.pivs = leaves.map(([hxl, lw, sd]) => { const piv = new THREE.Group(), [x, z] = E.W(hxl, .045); piv.position.set(x, 0, z); piv.rotation.y = E.ry; const inner = new THREE.Group(); inner.scale.x = sd; piv.add(inner);
-      inner.add(leafMeshes(E.office ? 'glass' : 'lite', lw - .02, E.dh - .02, D[E.mat] || D.charcoal, { deadbolt: !E.office })); g.add(piv); return { piv, sd, base: E.ry }; });
+      inner.add(E.kit ? kitLeaf(E.kit, lw - .02, E.dh - .02) : leafMeshes(E.office ? 'glass' : 'lite', lw - .02, E.dh - .02, D[E.mat] || D.charcoal, { deadbolt: !E.office })); g.add(piv); return { piv, sd, base: E.ry }; });
     rec.group.add(g); E.leaf = g;
   }
   BLDG.anims.push({ E, from: E.openA || 0, to: open ? -1.35 : 0, t: 0, dur, cb });
@@ -513,7 +517,7 @@ function lookToward(p, dt, k) { const ty = Math.atan2(-(p.x - P.x), -(p.z - P.z)
 function startLockpick(d) {
   if (G.doorPick || G.kickDoor) return; if (!LPICK) buildPickVM();
   const pins = []; for (let i = 0; i < 5; i++) pins.push(rand(.9, 5.3)); pins.sort((a, b) => a - b);
-  G.doorPick = { d, t: 0, dur: 6, pins, set: 0, hp0: P.hp }; AU.tone(1400, .02, 'square', .02);
+  G.doorPick = { d, t: 0, dur: typeof hasTool === 'function' && hasTool('lockpicks') ? 3 : 6, pins: pins.map(p => p * (typeof hasTool === 'function' && hasTool('lockpicks') ? .5 : 1)), set: 0, hp0: P.hp }; AU.tone(1400, .02, 'square', .02);
 }
 function lockpickTick(dt) {
   const R = G.doorPick; if (LPICK) LPICK.visible = !!R; if (!R) { P.forceCrouch = !!G.kickDoor && false; return; }

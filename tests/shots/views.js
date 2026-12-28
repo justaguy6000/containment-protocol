@@ -52,6 +52,10 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='libCivic'){ goD(-100,600); at(-120,553,0,-40,560,.1); run(20); }
   if(v==='people'||v==='peopleWalk'){ at(0,48,0,0,56,.02); const walk=v==='peopleWalk'; Object.keys(PEOPLE_FILES).forEach((n,i)=>{ const a=spawnActor({look:/police/.test(n)?'police':'civilian',name:'Test',team:'civ',role:'civ',x:-6.3+i*1.4,z:54,h:Math.PI,hp:60,app:{avatar:n,fem:PEOPLE_FEM.has(n)}}); a.home=null; if(walk){ a.moveSpd=1.3; } }); for(let i=0;i<20;i++){ for(const a of ACTORS) if(a.name==='Test'){ a.moveSpd=walk?1.3:0; animateActor(a,1/30);} } }
   if(v==='storesSt'){ goD(600,0); at(628,-60,0,700,-40,.04); run(30); }
+  if(v==='site'){ goD(905,700); const c=[...(WORLD.propReg.crane||new Map()).values()].flat()[0]; if(c){ at(c[0]-60,c[2]+10,0,c[0],c[2],.32); } run(20); }
+  if(v==='siteSt'){ goD(905,700); const c=[...(WORLD.propReg.crane||new Map()).values()].flat()[0]; if(c){ at(c[0]-38,c[2]-4,0,c[0],c[2]-4,.12); } run(20); }
+  if(v==='fridge'){ goD(600,0); const fr=(KITS.fridges||[])[0]; if(fr){ const p=fr.piv.position; const it=INTERACTS.find(i=>i.dyn&&/fridge/.test(i.dyn())&&Math.hypot(i.x-p.x,i.z-p.z)<2); if(it) it.act(); closeUI(); for(let i=0;i<40;i++) step(1/30); at(p.x+1.2,p.z-3.2,0,p.x+.6,p.z,.0); } run(5); }
+  if(v==='aisle'){ goD(600,0); const it=INTERACTS.find(i=>i.dyn&&/Browse snacks/.test(i.dyn())); if(it){ at(it.x,it.z-3,0,it.x,it.z+2,.05); } run(10); }
   if(v==='shopIn'){ goD(600,0); const sh=SHOPLIST.find(s=>!s.svc&&s.type==='convenience')||SHOPLIST[0]; at(sh.cx, sh.z0+1.2, 0, sh.cx, sh.z1, .02); run(30); }
   if(v==='policeSt'){ goD(0,470); at(-20,444,0,0,472,.1); run(30); }
   if(v==='downtownSt'){ goD(600,600); at(452,452,0,585,560,.22); run(30); }
