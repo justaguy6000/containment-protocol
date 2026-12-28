@@ -253,7 +253,7 @@ function ambLoopTick(L, dt) {
       const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > 55 || d < -.5) continue;
       const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 10 + .5, cross = AMB.occ[st.id] & (st.axis === 'x' ? 2 : 1);
       // stop for red (or amber if there's room), for cross traffic still in the junction, and if the queue beyond won't let us clear it
-      if (lt === 2 && d > -.2 || lt === 1 && canStop || (cross && d > -.2) || (d < 14 && gap + ld.v * 1.5 < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
+      if (lt === 2 && d > -.2 || lt === 1 && canStop || (cross && d > -.2) || (d < 14 && ld.v < 2.5 && gap < d + 24 + c.len && canStop)) vt = Math.min(vt, Math.max(0, (d - .4) / 1.1));
       break;
     }
     for (const ob of L.obs) { const d = ((ob.s - c.s) % L.len + L.len) % L.len - c.len / 2 - ob.r; if (d < 45) vt = Math.min(vt, Math.max(0, (d - 1.6) / 1.0)); }
