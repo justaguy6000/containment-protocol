@@ -1041,12 +1041,16 @@ function updateVehicles(dt) {
   for (const V of TRAFFIC) {
     if (Math.max(Math.abs(V.x - spx), Math.abs(V.z - spz)) > simR) continue; // beyond simulation distance: frozen
     // brake for the player / player car ahead
-    const fx = Math.sin(V.h), fz = Math.cos(V.h); let block = false;
-    const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) block = true; };
-    chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11)) chk(U.x, U.z, 9);
-    for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
-    if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */
-    V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : 1.2)));
+    if (V.crashed) { V.cur = 0; V.v = 0; continue; }
+    const pan = typeof AFTER !== 'undefined' && AFTER.panic; /* after the bomb: no speed limit, no lights — and real crashes */
+    const fx = Math.sin(V.h), fz = Math.cos(V.h); let block = false, hitU = null;
+    const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) { block = true; return true; } return false; };
+    if (pan) { for (const U of VEH) if (U !== V && U.g.visible && !U.gone && dist2(U.x, U.z, V.x, V.z) < 6 && chk(U.x, U.z, 3.6)) hitU = U; block = false;
+      if (hitU && (V.cur || 0) > 6) { V.crashed = true; V.cur = 0; V.v = 0; V.dmg = Math.max(V.dmg || 0, .6); if (hitU.traffic) { hitU.crashed = true; hitU.cur = 0; } hitU.dmg = Math.max(hitU.dmg || 0, .5); const d = Math.hypot(V.x - P.x, V.z - P.z); if (d < 140) { AU.tone(55, .5, 'square', clamp(.35 * (1 - d / 140), .03, .35)); AU.tone(140, .25, 'sawtooth', .12, .03); } continue; } }
+    else { chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11)) chk(U.x, U.z, 9);
+      for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
+      if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */ }
+    V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (pan ? 2.3 : 1) * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : pan ? 2 : 1.2)));
     V.s += V.cur * dt; const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.v = V.cur; placeVehicle(V); spinWheels(V, dt);
   }
   for (const V of SUVS) updateSUV(V, dt);

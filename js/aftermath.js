@@ -140,9 +140,11 @@ function markDamagedTowers() {
   const all = new Set();
   for (const r of hit) { all.add(r); AFTER.reg.filter(q => q !== r && Math.hypot(q.x - r.x, q.z - r.z) < 120).sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z)).slice(0, 4).forEach(q => all.add(q)); }
   for (const r of all) { const d = Math.hypot(r.x - bx, r.z - bz), facing = d < 220, at = facing ? rand(6, 50) : rand(40, 175); r.facing = facing; AFTER.rubble.add(rubbleKey(r.x, r.z)); later(at, () => collapseBuilding(r)); }
-  AFTER.pending = all.size;
+  AFTER.pending = all.size; AFTER.queue = [...all];
 }
+function trappedTowerIs(r) { const T = (AFTER.trapped || AFTER.escape || {}).T; if (!T || !r) return false; const tx = T.x != null ? T.x : T.door[0], tz = T.x != null ? T.z : T.door[1]; return Math.hypot(r.x - tx, r.z - tz) < 40; }
 function collapseBuilding(r) {
+  if (!r.down && AFTER.trapped && !AFTER.trapped.escaped && trappedTowerIs(r) && G.time < AFTER.trapped.deadline - .5) { later(AFTER.trapped.deadline - G.time, () => collapseBuilding(r)); return; } /* the tower you're in holds until your time runs out */
   if (r.down || !DIST.built[r.uid]) { r.down = true; return; } r.down = true;
   if (typeof hideTagged === 'function' && r.tag) hideTagged(r.tag);
   for (const b of BOXES) if (b.dist === r.uid && Math.abs(b.x0 - r.fp[0]) < .6 && Math.abs(b.z0 - r.fp[1]) < .6 && b.y1 > 8) b.off = true;
@@ -150,7 +152,9 @@ function collapseBuilding(r) {
   const [bx, bz] = AFTER.blast, ang = Math.atan2(r.x - bx, r.z - bz);
   AFTER.falling.push({ r, g, t: 0, v: 0, tilt: (r.facing ? 1 : -1) * rand(.06, .16), ang, dustT: 0 });
   const d = Math.hypot(r.x - P.x, r.z - P.z); if (d < 700) { AU.tone(40, 5, 'sawtooth', clamp(.5 - d / 1600, .05, .45)); shakeFor(2.5, clamp(1.2 - d / 500, .15, 1)); }
-  if (AFTER.trapped && AFTER.trapped.T && r.e && Math.hypot(r.x - (AFTER.trapped.T.x != null ? AFTER.trapped.T.x : AFTER.trapped.T.door[0]), r.z - (AFTER.trapped.T.x != null ? AFTER.trapped.T.z : AFTER.trapped.T.door[1])) < 40) aftTrappedDie();
+  if (trappedTowerIs(r)) { /* the tower you were in: inside, you die; outside, only if you're still standing under it */
+    if (INTERIOR.on) aftTrappedDie();
+    else { const [px, pz] = playerXZ(), fp = r.fp, gx = Math.max(fp[0] - px, 0, px - fp[2]), gz = Math.max(fp[1] - pz, 0, pz - fp[3]); if (Math.hypot(gx, gz) < 10 && !P.inCar) aftTrappedDie(true); else toast('Behind you, the tower you were in comes down.', 3); } }
 }
 function fallTick(dt) {
   for (let i = AFTER.falling.length - 1; i >= 0; i--) { const F = AFTER.falling[i]; F.t += dt;
@@ -180,10 +184,42 @@ function rubbleGeometry(x0, z0, x1, z1, h) {
 
 // ---------------------------------------------------------------- trapped inside a tower
 function aftTrappedTick() {
-  const T_ = AFTER.trapped; if (!T_) return;
-  const left = T_.deadline - G.time; if (INTERIOR.on) { if (Math.random() < .02) { shakeFor(.8, .5); AU.tone(rand(40, 70), .8, 'sawtooth', .12); } if (Math.random() < .01) toast(`The building groans. ${Math.max(0, Math.ceil(left))} s.`, 1.5); }
-  if (left <= 0) { if (INTERIOR.on) aftTrappedDie(); else { const t = T_.T, tx = t.x != null ? t.x : t.door[0], tz = t.x != null ? t.z : t.door[1]; if (Math.hypot(P.x - tx, P.z - tz) < 70 && !P.inCar) aftTrappedDie(true); AFTER.trapped = null; } return; }
-  if (!INTERIOR.on) { const [px, pz] = playerXZ(), d = Math.hypot(px - AFTER.blast[0], pz - AFTER.blast[1]); if (districtAt(px, pz) !== 'downtown' || d > 520) { AFTER.trapped = null; toast('You made it clear. Your vision tunnels…', 3); later(1.5, () => { $('fade').style.opacity = 1; }); later(3.5, () => aftermathWake()); } }
+  const T_ = AFTER.trapped; if (!T_ || T_.escaped) return;
+  if (!INTERIOR.on) { T_.escaped = true; startEscape(T_); return; } /* you made it out of the building */
+  const left = T_.deadline - G.time; if (Math.random() < .02) { shakeFor(.8, .5); AU.tone(rand(40, 70), .8, 'sawtooth', .12); } if (Math.random() < .01) toast(`The building groans. ${Math.max(0, Math.ceil(left))} s.`, 1.5);
+  if (left <= 0) aftTrappedDie();
+}
+// ---------------------------------------------------------------- out of the tower: the city comes apart around you
+function startEscape(T_) {
+  AFTER.escape = { T: T_.T, t0: G.time, next: 0, blastAt: G.time + 45, outT: null, done: false }; AFTER.panic = true;
+  toast("You're out! Get away from the towers — run, or grab a car.", 4); setObj('Get clear of the falling towers — run or drive away from downtown.');
+  const [px, pz] = playerXZ(); let n = 0;
+  /* every tall building still standing nearby starts to go, one after another */
+  const cand = AFTER.reg.filter(r => !r.down && r.h > 30 && DIST.built[r.uid] && !trappedTowerIs(r) && Math.hypot(r.x - px, r.z - pz) < 520).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
+  for (const r of cand) { if (n++ >= 14) break; r.facing = Math.hypot(r.x - AFTER.blast[0], r.z - AFTER.blast[1]) < 220; AFTER.rubble.add(rubbleKey(r.x, r.z)); later(rand(2, 30), () => collapseBuilding(r)); }
+}
+function escapeTick(dt) {
+  const E = AFTER.escape; if (!E) return;
+  if (AFTER.fx2) { const F = AFTER.fx2; F.t += dt; F.m.scale.setScalar(6 + F.t * 40); F.m.material.opacity = clamp(1.2 - F.t / 1.5, 0, 1); if (F.t > 2) { scene.remove(F.m); AFTER.fx2 = null; } }
+  if (E.done) return;
+  const [px, pz] = playerXZ();
+  if (G.time > E.next) { E.next = G.time + 2.5; /* people run every which way */
+    if (typeof panicAround === 'function') panicAround(px + rand(-30, 30), pz + rand(-30, 30), 220);
+    if (typeof AMB !== 'undefined' && AMB.peds) for (const p of AMB.peds) if (Math.abs(p.x - px) < 240 && Math.abs(p.z - pz) < 240) p.panic = 6; }
+  const out = districtAt(px, pz) !== 'downtown' || Math.hypot(px - AFTER.blast[0], pz - AFTER.blast[1]) > 520;
+  if (out && E.outT == null) { E.outT = G.time; toast('You made it out of downtown…', 3); }
+  if (G.time > E.blastAt || (E.outT != null && G.time - E.outT > 5)) secondBlast();
+}
+// a second explosion (a gas main, a fuel tanker) puts you down; you wake up in hospital
+function secondBlast() {
+  const E = AFTER.escape; E.done = true; AFTER.trapped = null;
+  const [px, pz] = playerXZ(), a = Math.atan2(AFTER.blast[0] - px, AFTER.blast[1] - pz) + rand(-.7, .7), sx = px + Math.sin(a) * 60, sz = pz + Math.cos(a) * 60;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.6, .5), toneMapped: false, transparent: true, depthWrite: false })); m.position.set(sx, 3, sz); scene.add(m); AFTER.fx2 = { m, t: 0 };
+  if (AFTER.dust) { dustBurst(sx, sz, 30); dustBurst(sx, sz, 18); }
+  whiteOut(.95, 2.4); AU.tone(32, 3, 'sawtooth', .6); AU.tone(80, 1.2, 'square', .3); shakeFor(3, 1.5); P.kick = (P.kick || 0) + .9;
+  if (P.inCar && PCAR) PCAR.v *= .1;
+  toast('A second blast tears through the street…', 3); AFTER.fall = { t: 0 };
+  later(2.6, () => { $('fade').style.opacity = 1; }); later(4.6, () => { AFTER.panic = false; AFTER.escape = null; aftermathWake(); });
 }
 function aftTrappedDie(outside) { if (AFTER.phase === 'over') return; AFTER.phase = 'over'; AFTER.trapped = null; shakeFor(3, 2); endGame('lose', { mode: 'after', reason: outside ? 'You got out, but not far enough. The tower came down on top of the street.' : 'The floors above you gave way. You never made it to the bottom of the stairs.' }, 1.5); }
 
@@ -489,7 +525,7 @@ function missionTick() {
 // ---------------------------------------------------------------- per frame
 function aftermathTick(dt) {
   if (!AFTER.phase) return; AFTER.t += dt;
-  blastTick(dt); fallTick(dt); aftTrappedTick(); squeezeTick(dt); infectedTick(dt); infectionTick(dt); missionTick();
+  blastTick(dt); fallTick(dt); aftTrappedTick(); escapeTick(dt); squeezeTick(dt); infectedTick(dt); infectionTick(dt); missionTick();
   if (AFTER.lying > 0) { AFTER.lying -= dt; P.pitch = Math.max(P.pitch, .2 + AFTER.lying * .17); camera.position.y = .95 - Math.min(1, AFTER.lying / 4) * .2; }
   if (AFTER.shieldVM) AFTER.shieldVM.visible = !!(AFTER.shield && AFTER.shield.hp > 0) && !P.inCar && (G.cur === 'prim' && G.prim === 'r870');
   if (AFTER.dead && scene.fog) scene.fog.color.lerp(_aftFog, .02);

@@ -241,15 +241,22 @@ function ambObstacles(px, pz) {
   for (const V of VEH) { if (V.amb || V.gone || !V.g.visible) continue; if (Math.abs(V.x - px) > 120 || Math.abs(V.z - pz) > 120) continue; add(V.x, V.z, (V.l || 4.6) / 2); }
   for (const a of ACTORS) { if (!a.alive && !a.downed && a.gone) continue; if (a.gone || Math.abs(a.x - px) > 70 || Math.abs(a.z - pz) > 70) continue; add(a.x, a.z, .35); }
 }
+function ambCrash(c) { /* a bang where it happened, if you're near enough to hear it */
+  const d = Math.hypot((c.x || 0) - P.x, (c.z || 0) - P.z); if (d > 140) return;
+  const v = clamp(.35 * (1 - d / 140), .03, .35); AU.tone(55, .5, 'square', v); AU.tone(140, .25, 'sawtooth', v * .6, .03);
+}
 function ambLoopTick(L, dt) {
   const n = L.cars.length; if (!n) return;
   for (let i = 0; i < n; i++) {
     const c = L.cars[i], ld = L.cars[(i + 1) % n];
     let gap = n > 1 ? ((ld.s - c.s) % L.len + L.len) % L.len - (ld.len + c.len) / 2 : 1e9;
-    let vt = c.crashed ? 0 : c.v0;
-    vt = Math.min(vt, Math.max(0, (gap - 2.2) / 1.15));
+    const pan = typeof AFTER !== 'undefined' && AFTER.panic; /* after the bomb: everyone floors it, no lights, no gaps — and they crash */
+    let vt = c.crashed ? 0 : c.v0 * (pan ? 2.4 : 1);
+    if (!pan) vt = Math.min(vt, Math.max(0, (gap - 2.2) / 1.15));
+    else if (!c.crashed && n > 1 && gap < .8 && c.v > ld.v + 3.5) { c.crashed = true; ld.crashed = true; c.v = 0; ld.v = 0; ambCrash(c); continue; }
+    if (pan) { for (const st of L.stops) { const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > -.5 && d < 1.5 && c.v > 7 && (AMB.occ[st.id] & (st.axis === 'x' ? 2 : 1)) && Math.random() < .3) { c.crashed = true; c.v = 0; ambCrash(c); } } }
     // traffic lights (and don't enter the junction unless there's room on the far side)
-    for (const st of L.stops) {
+    if (!pan) for (const st of L.stops) {
       const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > 55 || d < -.5) continue;
       const lt = ambLight(st.axis, st.off), canStop = d > c.v * c.v / 16 + .3 || (c.v < 4 && d > .1), /* a car creeping in a queue can always stop */ cross = AMB.occ[st.id] & (st.axis === 'x' ? 2 : 1);
       // stop for red (or amber if there's room), for cross traffic still in the junction, and if the queue beyond won't let us clear it
@@ -258,7 +265,8 @@ function ambLoopTick(L, dt) {
     }
     for (const ob of L.obs) { const d = ((ob.s - c.s) % L.len + L.len) % L.len - c.len / 2 - ob.r; if (d < 45) vt = Math.min(vt, Math.max(0, (d - 1.6) / 1.0)); }
     const sl = c.s % L.len; if ((sl > L.Ls && sl < L.Ls + L.arc) || sl > 2 * L.Ls + L.arc) vt = Math.min(vt, 4); // U-turn
-    c.v += clamp(vt - c.v, -9 * dt, 2.6 * dt); if (c.v < 0) c.v = 0;
+    if (c.crashed) { c.v = 0; continue; }
+    c.v += clamp(vt - c.v, -9 * dt, (pan ? 5 : 2.6) * dt); if (c.v < 0) c.v = 0;
     let mv = c.v * dt; if (n > 1 && mv > gap - .3) { mv = Math.max(0, gap - .3); c.v = Math.min(c.v, mv / Math.max(dt, 1e-3)); }
     c.s = (c.s + mv) % L.len;
   }
