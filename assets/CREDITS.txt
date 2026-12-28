@@ -87,3 +87,14 @@ Guns (assets/guns/*.glb) and the ending's freight truck (assets/vehicles/semi.gl
   hk416: "Low-Poly HK416" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-hk416-059e968f6f764357880807c62c117ab7
   scarh: "Low-Poly FN SCAR-L" by TastyTony (https://sketchfab.com/TastyTony) — https://sketchfab.com/3d-models/low-poly-fn-scar-l-b1e821e1e3464bdca3b34531c06f2952
   semi: "Logistics Semi-Truck - 3D Model" by Nez1x75 (https://sketchfab.com/Nez1x75) — https://sketchfab.com/3d-models/logistics-semi-truck-3d-model-cd48bf440b4d4f3a8a7c93b5926be663
+
+Building exteriors (assets/buildings/*.glb) and people (assets/people/*.glb), from Sketchfab, licensed under CC-BY-4.0
+(http://creativecommons.org/licenses/by/4.0/). Textures downscaled and repacked; people re-rigged to the game's animations at load time.
+  "Downtown Buildings Set - Low Poly model" by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) — https://sketchfab.com/3d-models/downtown-buildings-set-low-poly-model-7378e7fb9c914c39880d9913a6f4e1d6
+  "Brownstone Building Set - Low poly model" by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) — https://sketchfab.com/3d-models/brownstone-building-set-low-poly-model-b15e6344acd844eabc823e1cc8332574
+  "Midcity Buildings Set - Low Poly model" by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) — https://sketchfab.com/3d-models/midcity-buildings-set-low-poly-model-d5cbc471d20c4c9da31c3df656648916
+  "Industrial Buildings Set - Low poly models" by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) — https://sketchfab.com/3d-models/industrial-buildings-set-low-poly-models-e0b0d0342be24e6c923319991a2a4d3d
+  "Eric Rigged 001 - Rigged 3D Business Man" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f
+  "Carla Rigged 001 - Rigged 3D Business Women" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5
+  "Nathan Animated 003 - Walking 3D Man" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/nathan-animated-003-walking-3d-man-143a2b1ea5eb4385ae90a73657aca3bc
+  "Police Man from the U.S.A. (T-pose rig mixamo )" by ustoopia (https://sketchfab.com/ustoopia) — https://sketchfab.com/3d-models/police-man-from-the-usa-t-pose-rig-mixamo-c6d330c59f6c41eea41c71e00e39334b
