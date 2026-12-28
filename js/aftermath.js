@@ -100,15 +100,23 @@ function shockwaveHitsPlayer(d) {
   if (P.inCar && PCAR) PCAR.v *= .2;
   later(8.5, () => { $('fade').style.opacity = 1; }); later(10.8, () => aftermathWake()); /* time to see the plume and the dust wall from the ground */
 }
+/* something huge and far away (the plume, the dust wall) would be cut off past the view distance: draw it nearer, scaled
+   so it looks exactly as big from where you stand */
+const _pv = new THREE.Vector3();
+function pullIn(s, base) {
+  const cam = camera.position, maxD = (camera.far || 600) * .82; _pv.copy(s.position); if (base) _pv.add(base);
+  const d = _pv.distanceTo(cam); if (d <= maxD) return; const k = maxD / d;
+  _pv.sub(cam).multiplyScalar(k).add(cam); if (base) _pv.sub(base); s.position.copy(_pv); s.scale.multiplyScalar(k);
+}
 // the dust wall: a ring of huge dust clouds rolling out along the ground with the shockwave
 function dustWall() {
-  const [bx, bz] = AFTER.blast, mat = new THREE.SpriteMaterial({ map: smokeTex('smoke'), transparent: true, depthWrite: false, fog: true, color: 0xc9b89f }); const list = [];
+  const [bx, bz] = AFTER.blast, mat = new THREE.SpriteMaterial({ map: smokeTex('smoke'), transparent: true, depthWrite: false, fog: false, color: 0xc9b89f }); const list = [];
   for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(mat.clone()); s.userData = { a: i / 40 * TAU + rand(-.05, .05), y: rand(10, 40), k: rand(.85, 1.1) }; s.position.set(bx, 0, bz); s.scale.setScalar(1); scene.add(s); list.push(s); }
   AFTER.dustWall = { list, t: 0 };
 }
 function dustWallTick(dt) {
   const W = AFTER.dustWall; if (!W) return; W.t += dt; const [bx, bz] = AFTER.blast, R = Math.min(1500, 20 + W.t * 300);
-  for (const s of W.list) { const u = s.userData; s.position.set(bx + Math.cos(u.a) * R * u.k, u.y + W.t * 1.5, bz + Math.sin(u.a) * R * u.k); s.scale.setScalar(Math.min(180, 40 + W.t * 9)); s.material.opacity = clamp(.85 - W.t / 40, 0, .85); }
+  for (const s of W.list) { const u = s.userData; s.position.set(bx + Math.cos(u.a) * R * u.k, u.y + W.t * 1.5, bz + Math.sin(u.a) * R * u.k); s.scale.setScalar(Math.min(180, 40 + W.t * 9)); s.material.opacity = clamp(.85 - W.t / 40, 0, .85); pullIn(s, null); }
   if (W.t > 34) { for (const s of W.list) scene.remove(s); AFTER.dustWall = null; }
 }
 // too close: you fly — and so do the cars, the trees and everything loose around you
@@ -138,9 +146,10 @@ function vaporize() {
   for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(rand(.05, .35), rand(.05, .35)), mat); const x = c.x + fwd.x * rand(3, 7) + rand(-2.5, 2.5), y = c.y + rand(-1.2, 1.4), z = c.z + fwd.z * rand(3, 7) + rand(-2.5, 2.5); m.position.set(x, y, z); scene.add(m);
     const sp = rand(14, 30); F.push({ o: m, x, y, z, vx: -fwd.x * sp + rand(-2, 2), vy: rand(-1, 2), vz: -fwd.z * sp + rand(-2, 2), rx: rand(0, 3), rz: rand(0, 3), h: rand(0, TAU), sx: rand(-12, 12), sz: rand(-12, 12), t: 0, tmp: true }); }
   let el = $('aftvap'); if (!el) { el = document.createElement('div'); el.id = 'aftvap'; document.body.appendChild(el); }
-  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:41;opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0%,#ffe9b0 18%,#ff9a3a 45%,rgba(160,40,10,.85) 75%,rgba(40,10,0,.6) 100%);transform:scale(.25);transition:opacity .25s ease-in,transform 1s cubic-bezier(.3,0,.2,1)';
-  requestAnimationFrame(() => { el.style.opacity = 1; el.style.transform = 'scale(2.6)'; });
-  setTimeout(() => { el.style.transition = 'opacity .35s'; el.style.background = '#fff'; }, 750);
+  const fl = $('aftflash'); if (fl) { fl.style.transition = 'none'; fl.style.opacity = 0; }
+  el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:41;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(255,236,170,.95) 0%,rgba(255,150,50,.9) 22%,rgba(210,70,15,.75) 45%,rgba(90,20,5,.35) 70%,rgba(0,0,0,0) 100%);transform:scale(.2);transition:opacity .3s ease-in,transform .9s cubic-bezier(.4,0,.2,1)';
+  requestAnimationFrame(() => { el.style.opacity = 1; el.style.transform = 'scale(2.8)'; });
+  setTimeout(() => { el.style.transition = 'background .25s, opacity .25s'; el.style.background = '#fff8ec'; }, 820);
   setTimeout(() => { el.style.transition = 'opacity 1.2s'; el.style.opacity = 0; }, 1500);
   shakeFor(1.2, 2.4); P.kick = (P.kick || 0) + 1.6; AU.tone(26, 2.5, 'sawtooth', .7); AU.tone(90, .8, 'square', .35); AU.tone(2400, .35, 'triangle', .12, .02); /* the boom, and the glass */
 }
@@ -162,7 +171,7 @@ function blastFX() {
   /* no extra light: adding one recompiles every shader (a long freeze on old GPUs); the glow is the sky flash */
   AFTER.fx = { fire, ring, wall, t: 0 };
   // the plume: a column of smoke billboards and a mushroom cap that keeps slowly growing and drifting
-  const P_ = new THREE.Group(); P_.position.set(bx, 0, bz); scene.add(P_); AFTER.plume = P_; const mat = k => new THREE.SpriteMaterial({ map: smokeTex(k), transparent: true, depthWrite: false, fog: true, color: 0xffffff });
+  const P_ = new THREE.Group(); P_.position.set(bx, 0, bz); scene.add(P_); AFTER.plume = P_; const mat = k => new THREE.SpriteMaterial({ map: smokeTex(k), transparent: true, depthWrite: false, fog: false, color: 0xffffff });
   for (let i = 0; i < 46; i++) { const cap = i > 30, s = new THREE.Sprite(mat(i < 6 ? 'fire' : 'smoke')); const y = cap ? rand(380, 520) : i * 14; s.userData = { y, r: cap ? rand(60, 160) : rand(4, 30), a: rand(0, TAU), sz: cap ? rand(140, 240) : 60 + i * 4, cap }; s.position.set(0, 0, 0); s.scale.setScalar(1); P_.add(s); }
 }
 function blastTick(dt) {
@@ -170,7 +179,7 @@ function blastTick(dt) {
     const r = Math.min(140, 30 + t * 60); F.fire.scale.setScalar(r); F.fire.position.y = Math.min(260, t * 35); F.fire.material.opacity = clamp(1.6 - t / 4, 0, 1); F.fire.visible = F.fire.material.opacity > .01;
     const R = 20 + t * 343; F.ring.scale.setScalar(R); F.ring.material.opacity = clamp(.6 - t / 9, 0, .6); F.wall.scale.set(R, 16 + Math.min(40, t * 6), R); F.wall.material.opacity = clamp(.35 - t / 10, 0, .35);
     if (typeof SKY !== 'undefined' && t < 4) SKY.flash = Math.max(SKY.flash || 0, .45 * (1 - t / 4)); if (t > 12) { AFTER.fxGroup.remove(F.fire, F.ring, F.wall); AFTER.fx = null; } }
-  if (AFTER.plume) { const k = Math.min(1, (AFTER.t || 0) / 22 + .2); AFTER.plume.children.forEach((s, i) => { const u = s.userData; u.a += dt * .03; const y = u.y * (u.cap ? k : Math.min(1, k * 1.4)); s.position.set(Math.cos(u.a) * u.r * (u.cap ? k : 1), y, Math.sin(u.a) * u.r * (u.cap ? k : 1)); s.scale.setScalar(u.sz * (.4 + .6 * k)); s.material.opacity = u.cap ? .85 : .75; }); }
+  if (AFTER.plume) { const k = Math.min(1, (AFTER.t || 0) / 22 + .2); AFTER.plume.children.forEach((s, i) => { const u = s.userData; u.a += dt * .03; const y = u.y * (u.cap ? k : Math.min(1, k * 1.4)); s.position.set(Math.cos(u.a) * u.r * (u.cap ? k : 1), y, Math.sin(u.a) * u.r * (u.cap ? k : 1)); s.scale.setScalar(u.sz * (.4 + .6 * k)); s.material.opacity = u.cap ? .85 : .75; pullIn(s, AFTER.plume.position); }); }
   if (AFTER.shake) { const S = AFTER.shake; S.t -= dt; if (S.t <= 0) AFTER.shake = null; else { const a = S.amp * Math.min(1, S.t); camera.position.x += rand(-.12, .12) * a; camera.position.y += rand(-.1, .1) * a; camera.rotation.z += rand(-.04, .04) * a; } }
   if (AFTER.throw) { const T_ = AFTER.throw; T_.t += dt; P.x += T_.vx * dt; P.z += T_.vz * dt; T_.vy -= 14 * dt; P.y = Math.max(0, (P.y || 0) + T_.vy * dt); T_.vx *= .985; T_.vz *= .985; camera.position.set(P.x, P.y + 1.2 - Math.min(1, T_.t) * .9, P.z); camera.rotation.z += dt * 1.8 * Math.max(0, 1 - T_.t / 2.5); camera.rotation.x += dt * 1.1 * Math.max(0, 1 - T_.t / 2.5); }
   flyTick(dt); dustWallTick(dt);
@@ -192,7 +201,8 @@ function markDamagedTowers() {
 }
 function trappedTowerIs(r) { const T = (AFTER.trapped || AFTER.escape || {}).T; if (!T || !r) return false; const tx = T.x != null ? T.x : T.door[0], tz = T.x != null ? T.z : T.door[1]; return Math.hypot(r.x - tx, r.z - tz) < 40; }
 function collapseBuilding(r) {
-  if (!r.down && AFTER.trapped && !AFTER.trapped.escaped && trappedTowerIs(r) && G.time < AFTER.trapped.deadline - .5) { later(AFTER.trapped.deadline - G.time, () => collapseBuilding(r)); return; } /* the tower you're in holds until your time runs out */
+  if (!r.down && AFTER.trapped && !AFTER.trapped.escaped && trappedTowerIs(r) && G.time < AFTER.trapped.deadline - .5) { later(AFTER.trapped.deadline - G.time, () => collapseBuilding(r)); return; }
+  if (!r.down && AFTER.trapped && AFTER.trapped.escaped && trappedTowerIs(r) && G.time - AFTER.trapped.exitT < 8) { later(8 - (G.time - AFTER.trapped.exitT), () => collapseBuilding(r)); return; } /* a head start once you're out */ /* the tower you're in holds until your time runs out */
   if (r.down || !DIST.built[r.uid]) { r.down = true; return; } r.down = true;
   if (typeof hideTagged === 'function' && r.tag) hideTagged(r.tag);
   for (const b of BOXES) if (b.dist === r.uid && Math.abs(b.x0 - r.fp[0]) < .6 && Math.abs(b.z0 - r.fp[1]) < .6 && b.y1 > 8) b.off = true;
@@ -233,7 +243,7 @@ function rubbleGeometry(x0, z0, x1, z1, h) {
 // ---------------------------------------------------------------- trapped inside a tower
 function aftTrappedTick() {
   const T_ = AFTER.trapped; if (!T_ || T_.escaped) return;
-  if (!INTERIOR.on) { T_.escaped = true; aftEscapeStart(T_); return; } /* you made it out of the building */
+  if (!INTERIOR.on) { T_.escaped = true; T_.exitT = G.time; aftEscapeStart(T_); return; } /* you made it out of the building */
   const left = T_.deadline - G.time; if (Math.random() < .02) { shakeFor(.8, .5); AU.tone(rand(40, 70), .8, 'sawtooth', .12); } if (Math.random() < .01) toast(`The building groans. ${Math.max(0, Math.ceil(left))} s.`, 1.5);
   if (left <= 0) aftTrappedDie();
 }

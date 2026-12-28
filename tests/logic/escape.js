@@ -16,6 +16,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     goFloor(0); setTimeout(()=>{ leaveBuilding(); wait(()=>!INTERIOR.on, ()=>{ run(10);
       log('out: escape '+!!AFTER.escape+' panic '+!!AFTER.panic+' trapped.escaped '+!!(AFTER.trapped&&AFTER.trapped.escaped)+' ends '+ends.length+' P '+P.x.toFixed(0)+','+P.z.toFixed(0));
       if(!AFTER.escape) log('ERR escape not detected');
+      P.z-=70; run(5); /* run away from the tower */
       let fell=0, maxFall=0; for(let k=0;k<30*20;k++){ frame(); maxFall=Math.max(maxFall,AFTER.falling.length); }
       const crashedAmb=(AMB.loops||[]).reduce((n,L)=>n+L.cars.filter(c=>c.crashed).length,0), crashedT=TRAFFIC.filter(V=>V.crashed).length, panicPeds=(AMB.peds||[]).filter(p=>p.panic>0).length;
       log('20 s outside: towers falling at once (max) '+maxFall+' collapsed '+AFTER.reg.filter(r=>r.down).length+' crashed cars amb '+crashedAmb+' district '+crashedT+' panicking peds '+panicPeds+' ends '+ends.length);
