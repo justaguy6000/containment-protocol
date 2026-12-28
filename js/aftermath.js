@@ -69,7 +69,7 @@ function aftermathStart() {
   AFTER.ctx = { inside, T, d, wx: wp[0], wz: wp[1] };
   whiteOut(inside ? .7 : 1, d < 1500 ? 2.8 : 1.6); AU.tone(38, 4, 'sine', .5); AU.tone(55, 2.5, 'sawtooth', .25, .05);
   blastFX(); markDamagedTowers(); dustWall();
-  if (!inside && !P.inCar && d < 2600) { const [px, pz] = playerXZ(); AFTER.look = { t: 0, yaw: Math.atan2(-(bx - px), -(bz - pz)), pitch: clamp(Math.atan2(200, d), .08, .5) }; } /* your head turns to the flash */
+  if (!inside && !P.inCar && d < 2600) { const [px, pz] = playerXZ(); AFTER.look = { t: 0, yaw: Math.atan2(-(bx - px), -(bz - pz)), pitch: clamp(Math.atan2(420, d), .12, .75) }; /* eyes up to the cap */ } /* your head turns to the flash */
   if (typeof panicAround === 'function') panicAround(bx, bz, 3000);
   if (inside && districtAt(wp[0], wp[1]) === 'downtown') {
     if (INTERIOR.floor > 0 && nearOuterWall(2.2)) { /* up in the tower, right at the glass */ AFTER.phase = 'over'; vaporize(); later(1.15, () => endGame('lose', { mode: 'after', reason: 'You were standing by the windows when the truck bomb went off downtown. The glass, the wall and everything near it were gone in a heartbeat.' }, .25)); return; }
@@ -151,6 +151,7 @@ function vaporize() {
   requestAnimationFrame(() => { el.style.opacity = 1; el.style.transform = 'scale(2.8)'; });
   setTimeout(() => { el.style.transition = 'background .25s, opacity .25s'; el.style.background = '#fff8ec'; }, 820);
   setTimeout(() => { el.style.transition = 'opacity 1.2s'; el.style.opacity = 0; }, 1500);
+  setTimeout(() => el.remove(), 2900);
   shakeFor(1.2, 2.4); P.kick = (P.kick || 0) + 1.6; AU.tone(26, 2.5, 'sawtooth', .7); AU.tone(90, .8, 'square', .35); AU.tone(2400, .35, 'triangle', .12, .02); /* the boom, and the glass */
 }
 function nearOuterWall(m) {
@@ -172,7 +173,7 @@ function blastFX() {
   AFTER.fx = { fire, ring, wall, t: 0 };
   // the plume: a column of smoke billboards and a mushroom cap that keeps slowly growing and drifting
   const P_ = new THREE.Group(); P_.position.set(bx, 0, bz); scene.add(P_); AFTER.plume = P_; const mat = k => new THREE.SpriteMaterial({ map: smokeTex(k), transparent: true, depthWrite: false, fog: false, color: 0xffffff });
-  for (let i = 0; i < 46; i++) { const cap = i > 30, s = new THREE.Sprite(mat(i < 6 ? 'fire' : 'smoke')); const y = cap ? rand(380, 520) : i * 14; s.userData = { y, r: cap ? rand(60, 160) : rand(4, 30), a: rand(0, TAU), sz: cap ? rand(140, 240) : 60 + i * 4, cap }; s.position.set(0, 0, 0); s.scale.setScalar(1); P_.add(s); }
+  for (let i = 0; i < 46; i++) { const cap = i > 30, s = new THREE.Sprite(mat(i < 6 ? 'fire' : 'smoke')); const y = cap ? rand(540, 720) : i * 20; s.userData = { y, r: cap ? rand(90, 230) : rand(6, 40), a: rand(0, TAU), sz: cap ? rand(240, 400) : 90 + i * 6, cap }; /* a column ~600 m tall under a mushroom cap ~450 m across */ s.position.set(0, 0, 0); s.scale.setScalar(1); P_.add(s); }
 }
 function blastTick(dt) {
   const F = AFTER.fx; if (F) { F.t += dt; const t = F.t;
