@@ -251,7 +251,7 @@ function ambientTick(dt) {
   ambObstacles(px, pz);
   for (const D of AMB.specs) D.near = ambNearD(D, px, pz, R + 60); /* a district out of range stands still */
   ambOccupancy(); for (const L of AMB.loops) if (L.D.near) { if (L.tT != null && G.time - L.tT > .5) ambSettle(L); L.tT = G.time; ambLoopTick(L, dt); }
-  ambGridBuild(px, pz); ambHorns(dt);
+  ambGridBuild(px, pz); ambHorns(dt); ambCityHorns(dt, px, pz);
   ambPedTick(dt);
   AMB.promoT = (AMB.promoT || 0) - dt; if (AMB.promoT <= 0) { AMB.promoT = .25; ambPromote(px, pz); }
   ambDrivePromoted(dt);
@@ -434,3 +434,20 @@ function ambCarsNear(x, z) { _ambNear.length = 0; if (!_ambGrid.size) return _am
 /* crowd cars stopped behind you lean on the horn */
 function ambHorns(dt) { const B = AMB.youBlock; if (!B) return; for (const c of ambCarsNear(B.x, B.z)) { const dx = B.x - c.x, dz = B.z - c.z, d = Math.hypot(dx, dz); if (d > 12 || c.v > .8 || c.crashed) { c.hornT = 0; continue; }
   const ahead = (dx * Math.sin(c.h) + dz * Math.cos(c.h)) / (d || 1); if (ahead < .8) { c.hornT = 0; continue; } c.hornT = (c.hornT || 0) + dt; if (c.hornT > 2 && !(c.hornCd > G.time)) { c.hornCd = G.time + rand(2.5, 5.5); carHorn(c.x, c.z, c.hornT > 6 ? rand(.9, 1.5) : rand(.2, .45)); } } }
+
+/* the sound of a busy city: horns from the queues at the lights, double beeps, someone leaning on it,
+   a truck's air horn, a delivery truck backing up. Busier where there are more cars around you. */
+function ambCityHorns(dt, px, pz) {
+  if ((AMB.hornT = (AMB.hornT || 0) - dt) > 0 || !AU.ctx) return;
+  const d = typeof districtAt === 'function' ? districtAt(px, pz) : null, busy = d === 'downtown' ? 1 : d === 'lab' ? .7 : .35;
+  const cand = []; for (const L of AMB.loops) { if (!L.D.near) continue; for (let i = 0; i < L.cars.length; i += 3) { const c = L.cars[i], e = Math.hypot(c.x - px, c.z - pz); if (e > 18 && e < 130 && !c.crashed) cand.push(c); } }
+  AMB.hornT = (rand(1.2, 4.5) / busy) * (cand.length > 60 ? 1 : 1.8); if (!cand.length) return;
+  const stopped = cand.filter(c => c.v < 1), c = stopped.length && Math.random() < .7 ? pick(stopped) : pick(cand), r = Math.random();
+  if (r < .38) carHorn(c.x, c.z, rand(.12, .25), rand(.95, 1.12));                                  /* a quick tap */
+  else if (r < .63) { const p = rand(.95, 1.12); carHorn(c.x, c.z, .13, p); setTimeout(() => carHorn(c.x, c.z, .16, p), 210); } /* beep-beep */
+  else if (r < .78) carHorn(c.x, c.z, rand(.9, 2.2), rand(.9, 1.05));                             /* leaning on it */
+  else if (r < .85) { const p = rand(.95, 1.1); for (let i = 0; i < 4; i++) setTimeout(() => carHorn(c.x, c.z, .1, p), i * 170); } /* honk-honk-honk-honk */
+  else if (r < .93) carHorn(c.x, c.z, rand(.8, 1.4), .55, 1.3);                                    /* a truck's air horn */
+  else if (typeof reverseBeep === 'function') reverseBeep(c.x, c.z, 4 + Math.floor(Math.random() * 4)); /* backing up */
+  if (stopped.length > 8 && Math.random() < .35) { const c2 = pick(stopped); setTimeout(() => carHorn(c2.x, c2.z, rand(.15, .5), rand(.95, 1.1)), rand(300, 900)); } /* someone answers */
+}
