@@ -31,11 +31,12 @@ function roadGap(px, pz, nx, nz) {
   return best;
 }
 /* a building with no door gets plywood hoarding on its street side: posts, panels, warning signs */
-let _hoardMat = null;
+let _hoardMat = null, _netMat = null, _coneMat = null, _coneGeo = null;
 function hoardFront(b) {
   const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, d = b.z1 - b.z0;
   const faces = [{ nx: 0, nz: -1, px: cx, pz: b.z0, len: w }, { nx: 0, nz: 1, px: cx, pz: b.z1, len: w }, { nx: -1, nz: 0, px: b.x0, pz: cz, len: d }, { nx: 1, nz: 0, px: b.x1, pz: cz, len: d }];
-  const street = faces.map(f => Object.assign(f, { gap: roadGap(f.px, f.pz, f.nx, f.nz) })).filter(f => f.gap >= -1 && f.gap < 40 && f.len >= 3); if (!street.length) return;
+  let street = faces.map(f => Object.assign(f, { gap: roadGap(f.px, f.pz, f.nx, f.nz) })).filter(f => f.gap >= -1 && f.gap < 40 && f.len >= 3);
+  if (!street.length) { /* nowhere near a road (out past the city limit): fence the side you'd see it from, the one facing the city */ const tc = faces.filter(f => f.len >= 3).sort((p, q) => ((275 - q.px) * q.nx + (275 - q.pz) * q.nz) / Math.hypot(275 - q.px, 275 - q.pz) - ((275 - p.px) * p.nx + (275 - p.pz) * p.nz) / Math.hypot(275 - p.px, 275 - p.pz))[0]; if (!tc) return; tc.gap = 1.5; street = [tc]; }
   for (const best of street) { const bs = best.gap; /* every side that faces a street */
   _hoardMat = _hoardMat || new THREE.MeshStandardMaterial({ map: ctex(256, 128, (x, w_, h) => { x.fillStyle = '#b89a6a'; x.fillRect(0, 0, w_, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(90,60,30,${Math.random() * .25})`; x.fillRect(Math.random() * w_, 0, 2, h); } x.fillStyle = 'rgba(60,40,20,.5)'; for (let i = 1; i < 4; i++) x.fillRect(i * w_ / 4, 0, 3, h); }), roughness: .9 });
   const off = Math.min(1.4, Math.max(.6, bs * .4)), L = best.len + 1, ry = Math.atan2(best.nx, best.nz), x = best.px + best.nx * off, z = best.pz + best.nz * off, H2 = 2.4;
@@ -46,6 +47,17 @@ function hoardFront(b) {
   sign('CLOSED — UNDER RENOVATION', sx, 1.65, sz, ry, Math.min(3.6, L * .5), .42, '#f2c230', '#141414');
   if (L > 6) { const o = L * .3; sign('DANGER · CONSTRUCTION SITE · KEEP OUT', sx + (ax ? 0 : o), 1.05, sz + (ax ? o : 0), ry, 2.6, .34, '#c0392b', '#ffffff'); }
   sgeo(new THREE.BoxGeometry(L, .1, .06), MAT.hazard || MAT.yellow, x + best.nx * .03, .35, z + best.nz * .03, 0, ry, 0); /* hazard tape */
+  /* scaffolding up the front with green safety netting: you can tell it's a building site from down the street */
+  const Hs = Math.min(b.h || 12, 15), W2 = (t, o) => [best.px + best.nx * o + (ax ? 0 : t), best.pz + best.nz * o + (ax ? t : 0)], pole = MAT.galv || MAT.steel || MAT.dsteel;
+  for (let t = -best.len / 2 + .4; t <= best.len / 2 - .3; t += 2.5) for (const o of [.25, 1.15]) { const [px, pz] = W2(t, o); sgeo(new THREE.BoxGeometry(.06, Hs, .06), pole, px, Hs / 2, pz, 0, 0, 0); }
+  for (let y = 2; y <= Hs; y += 2) { for (const o of [.25, 1.15]) { const [px, pz] = W2(0, o); sgeo(new THREE.BoxGeometry(ax ? .05 : best.len - .4, .05, ax ? best.len - .4 : .05), pole, px, y, pz, 0, 0, 0); }
+    if (y % 4 === 0) { const [px, pz] = W2(0, .7); sgeo(new THREE.BoxGeometry(ax ? .95 : best.len - .4, .05, ax ? best.len - .4 : .95), MAT.wood || MAT.crate, px, y - .03, pz, 0, 0, 0); } } /* plank decks */
+  _netMat = _netMat || new THREE.MeshStandardMaterial({ color: 0x2f6e3c, roughness: .9, transparent: true, opacity: .62, side: THREE.DoubleSide, depthWrite: false });
+  if (Hs > 3) { const [px, pz] = W2(0, 1.25); sgeo(new THREE.PlaneGeometry(best.len - .2, Hs - 2.4), _netMat, px, 2.4 + (Hs - 2.4) / 2, pz, 0, ry, 0); }
+  /* cones along the hoarding and a sign board on legs */
+  _coneMat = _coneMat || new THREE.MeshStandardMaterial({ color: 0xff6a10, roughness: .6 });
+  for (let i = 0; i < Math.min(5, Math.floor(L / 4)); i++) { const t = -L / 2 + 2 + i * 4, [px, pz] = W2(t, off + .55); sgeo(_coneGeo || (_coneGeo = new THREE.ConeGeometry(.17, .7, 10)), _coneMat, px, .35, pz, 0, 0, 0); sgeo(new THREE.CylinderGeometry(.11, .135, .09, 10), MAT.white, px, .42, pz, 0, 0, 0); }
+  if (L > 5) { const [px, pz] = W2(Math.min(L / 2 - 1.5, 3), off + 1.1); sign('SIDEWALK CLOSED · USE OTHER SIDE', px, 1.0, pz, ry, 1.6, .5, '#ff6a10', '#141414'); for (const e of [-.7, .7]) sgeo(new THREE.BoxGeometry(.05, 1.25, .05), pole, px + (ax ? 0 : e), .62, pz + (ax ? e : 0), 0, 0, 0); }
   }
 }
 function placeEntrances(uid) {
@@ -55,15 +67,16 @@ function placeEntrances(uid) {
     if (TOWERS.some(t => Math.abs(t[0] - cx) < 1 && Math.abs(t[1] - cz) < 1)) continue; // the six named towers have their own lobbies
     if (w < 7 || d < 7) { hoardFront(b); continue; }
     const faces = [{ nx: 0, nz: -1, px: cx, pz: b.z0, len: w }, { nx: 0, nz: 1, px: cx, pz: b.z1, len: w }, { nx: -1, nz: 0, px: b.x0, pz: cz, len: d }, { nx: 1, nz: 0, px: b.x1, pz: cz, len: d }];
-    let best = null, bs = 1e9;
+    let best = null, bs = 1e9; const open = [];
     for (const f of faces) {
       const ox = f.px + f.nx * 2.2, oz = f.pz + f.nz * 2.2;
       if (pointSolid(ox, 1, oz) || pointSolid(ox, .3, oz)) continue;
-      const gap = roadGap(f.px, f.pz, f.nx, f.nz); if (gap < -1) continue;
+      const gap = roadGap(f.px, f.pz, f.nx, f.nz); if (gap < -1) continue; f.gap = gap; open.push(f);
       if (gap < bs) { bs = gap; best = f; }
     }
     if (!best || bs > 70) { hoardFront(b); continue; } /* no way in: fenced off as a renovation site */
     makeEntrance(b, best, uid);
+    for (const f of open) if (f !== best && f.gap < 14 && f.len >= 9) makeEntrance(b, f, uid, true); /* every side on a street gets a door, so no side looks sealed */
   }
 }
 // ---------- door leaves: merged geometry, real materials ----------
@@ -153,7 +166,8 @@ function makeStyledDoor(axis, x, z, w, o) {
   DOORS.push(d); updateDoorMesh(d); return d;
 }
 // ---------- the street entrance ----------
-function makeEntrance(b, f, uid) {
+const _awnMats = {};
+function makeEntrance(b, f, uid, sec) {
   const kind = b.glass ? 'offices' : (Math.random() < .2 && b.h > 18 ? 'offices' : 'apartments');
   const name = kind === 'offices' ? pick(OFFICE_NAMES) : pick(APT_NAMES), num = 2 * (6 + Math.floor(Math.random() * 400)), street = pick(STREET_NAMES);
   const along = f.len > 18 ? (Math.random() < .5 ? -1 : 1) * rand(0, Math.min(f.len / 2 - 5, 9)) : 0;
@@ -192,11 +206,14 @@ function makeEntrance(b, f, uid) {
   }
   BATCH_TAG = prev;
   // number and name
-  const [nx_, nz_] = W(0, .3); sign(office ? name.toUpperCase() : `${num}  ${name.toUpperCase()}`, nx_, top + (K ? .25 : -.15), nz_, ry, Math.min(pw + .3, 3.6), .28, office ? '#16181b' : '#1d2226', office ? '#e9d8a6' : '#f1efe6');
+  const [nx_, nz_] = W(0, .3); sign(office ? name.toUpperCase() : `${num}  ${name.toUpperCase()}`, nx_, top + (K ? .3 : -.1), nz_, ry, Math.min(pw + 1.4, 4.6), .44, office ? '#16181b' : '#1d2226', office ? '#f2d58a' : '#f6f3ea'); /* big enough to read from across the street */
+  if (!office) { /* a fabric awning in the building's colour: the door reads as a door from down the block */
+    const AW = ['#7a1f22', '#1f3d5a', '#23412f', '#3b3b3b', '#6b4a1f'], ac = AW[Math.floor(Math.random() * AW.length)], am = _awnMats[ac] || (_awnMats[ac] = new THREE.MeshStandardMaterial({ color: new THREE.Color(ac), roughness: .85, side: THREE.DoubleSide }));
+    const ag = new THREE.BoxGeometry(pw + .9, .05, 1.5); ag.rotateX(.3); const [ax_, az_] = W(0, .75); sgeo(ag, am, ax_, top + .7, az_, 0, ry, 0); const [vx, vz] = W(0, 1.45); sgeo(new THREE.BoxGeometry(pw + .9, .28, .03), am, vx, top + .38, vz, 0, ry, 0); }
   // what's behind it
   const floors = office ? Math.max(2, Math.floor(b.h / 3.9) - 1) : Math.max(2, Math.floor(b.h / 3.2) - 1);
   const [ox, oz] = W(0, 1.7);
-  const T = { i: 'b' + Math.round((b.x0 + b.x1) / 2) + '_' + Math.round((b.z0 + b.z1) / 2), name: office ? name : `${name}, ${num} ${street}`, short: name, h: b.h, kind, floors: Math.min(floors, 90), door: W(0, .5), out: [ox, oz], outYaw: Math.atan2(-f.nx, -f.nz), w: f.len, generic: true, entrance: E };
+  const T = { i: 'b' + Math.round((b.x0 + b.x1) / 2) + '_' + Math.round((b.z0 + b.z1) / 2) + (sec ? '_' + (f.nx * 2 + f.nz + 3) : ''), name: office ? name : `${name}, ${num} ${street}`, short: name, h: b.h, kind, floors: Math.min(floors, 90), door: W(0, .5), out: [ox, oz], outYaw: Math.atan2(-f.nx, -f.nz), w: f.len, generic: true, entrance: E };
   const [ix, iz] = W(0, .75);
   E.T = T; addInteract(ix, 1.3, iz, '', () => (E.openA || 0) < -1 ? enterBuilding(T, true) : openEntrance(E), { r: 2.4, dyn: () => (E.openA || 0) < -1 ? `Walk in — ${name}` : `Open the door — ${name}` });
 }

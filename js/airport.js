@@ -50,7 +50,7 @@ function buildAirport() {
   } finally { scene = prev; }
   scene.add(g); AIRPORT.g = g;
   /* aircraft */
-  const plane = (k, x, z, ry) => { const m = typeof propClone === 'function' ? propClone(k) : null; if (!m) return; m.traverse(o => { o.castShadow = false; }); m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); const r = k === 'jetP' ? 7 : 4.5; solid(x - r, 0, z - r, x + r, 3, z + r, { cover: true }); };
+  const plane = (k, x, z, ry) => { const m = typeof propClone === 'function' ? propClone(k) : null; if (!m) return; m.traverse(o => { o.castShadow = false; }); m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); const r = k === 'jetP' ? 7 : 4.5; solid(x - r, 0, z - r, x + r, 3, z + r, { cover: true }); if (typeof registerPlane === 'function') registerPlane(k, m, x, z, ry, BOXES[BOXES.length - 1]); /* flyable */ };
   plane('cessna', 1230, 440, .3); plane('cessna', 1255, 470, .2); plane('cessna', 1150, 622, Math.PI); plane('jetP', 1290, 520, -.6);
   if (typeof MAPR !== 'undefined') MAPR.push([1110, 300, 1200, 350, '#4a5866'], [1425, 230, 1455, 730, '#2c3036'], [1134, 600, 1241, 640, '#6c7680']);
   if (typeof TP_SPOTS !== 'undefined' && !TP_SPOTS.some(t => t[0] === 'Airport')) TP_SPOTS.push(['Airport', 1155, 370, 0]);

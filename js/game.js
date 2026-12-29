@@ -365,6 +365,7 @@ function tryDoor(d) {
 // ---------------------------------------------------------------- interaction
 function findInteract() {
   if (G.ui || !P.alive) return null;
+  if (typeof FLY !== 'undefined' && FLY.on) return { label: 'Get out of the plane', act: flyExit };
   if (P.inCar) return { label: 'Exit vehicle', act: exitCar };
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
   let best = null, bs = -1;
@@ -1028,7 +1029,8 @@ function spawnTraffic() {
   const skip = (bx, bz) => (bx === 180 || bx === 270) && (bz === -270 || bz === -180);
   const blocks = []; for (const bx of BLOCKS) for (const bz of BLOCKS) if (!skip(bx, bz)) blocks.push([bx, bz]);
   const near = [[0, 90], [-90, 90], [90, 90], [0, -90], [-90, -90], [180, 90], [-180, 0]];
-  for (let i = 0; i < 40; i++) {
+  const nT = (VIDEO.crowd || 0) > 0 ? 10 : 40; /* with crowds on, the street traffic is the instanced crowd; a few full cars stay for the story */
+  for (let i = 0; i < nT; i++) {
     const [bx, bz] = i < 14 ? near[i % near.length] : blocks[Math.floor(Math.random() * blocks.length)]; const c = [[bx - 45, bz - 45], [bx + 45, bz - 45], [bx + 45, bz + 45], [bx - 45, bz + 45]];
     const dirn = Math.random() < .5 ? c : c.slice().reverse(); const pts = laneOffset([dirn[3], ...dirn, dirn[0]], 3.4).slice(1, 5);
     const tr = Math.random(), type = tr < .12 ? 'van' : tr < .27 ? 'suv' : tr < .35 ? 'interceptor' : 'sedan';
@@ -1993,7 +1995,8 @@ function step(dt) {
   nanGuard();
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
-  if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
+  if (typeof FLY !== 'undefined' && FLY.on) flightTick(dt); else if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
+  if (typeof flyWrecksTick === 'function') flyWrecksTick(dt); if (typeof lockedTick === 'function') lockedTick(dt); if (typeof behTick === 'function') behTick(dt);
   updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
@@ -2029,7 +2032,7 @@ function loop() {
   else if (!G) menuCam(dt);
   else if (G && (G.ui || G.paused)) { flashBars(0); if (G.ui === 'dlg' && G.talkTo && G.talkTo.alive) { const t = G.talkTo; t.idleT += dt; t.moveSpd = 0; t.path.length = 0; t.lookAt = [P.x, P.z, camera.position.y]; t.pose = 'talk'; animateActor(t, dt); } }
   updateLighting(camera.position.x, camera.position.y, camera.position.z);
-  renderFrame(!!(G && !G.ended && !P.inCar && P.alive));
+  renderFrame(!!(G && !G.ended && !P.inCar && P.alive && !(typeof FLY !== 'undefined' && FLY.on)));
   if (G) { loop.hud = (loop.hud || 0) + raw; if (loop.hud > .1 || G.ui) { loop.hud = 0; drawHUD(); drawDoll(); moneyHUD(); wantedHUD(); } }
 }
 function resize() {
@@ -2057,6 +2060,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyG' && !e.repeat && !P.inCar) surrender();
   if (e.code === 'KeyQ') openRadio();
   if (e.code === 'KeyH') useIFAK();
+  if (e.code === 'KeyV' && typeof FLY !== 'undefined' && FLY.on) { FLY.cam = 1 - FLY.cam; FLY.camInit = false; }
   if (e.code === 'KeyV' && P.inCar) { camMode = 1 - camMode; P.lookOff = 0; }
   if (e.code === 'KeyM' || e.code === 'Tab') { openUI('mapov'); $('mapov').hidden = false; drawBigMap(); }
 });
@@ -2065,6 +2069,7 @@ addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; INPUT.do
 addEventListener('mousemove', e => {
   if (!playing()) return; if (!INPUT.locked && !(e.buttons & 2)) return;
   const s = .0022 * (1 - P.ads * .4);
+  if (typeof FLY !== 'undefined' && FLY.on) { FLY.mx += e.movementX; FLY.my += e.movementY; return; } /* the control stick */
   if (P.inCar) { P.lookOff = clamp((P.lookOff || 0) - e.movementX * s, -1.6, 1.6); P.pitch = clamp(P.pitch - e.movementY * s, -.6, .6); return; }
   P.yaw -= e.movementX * s; P.pitch = clamp(P.pitch - e.movementY * s, -1.5, 1.5);
 });
@@ -2096,7 +2101,7 @@ function setupMenu() {
   const hot = window.claude && window.claude.hot && window.claude.hot.data; if (!saved && hot && hot.name) saved = hot;
   if (saved) { $('pname').value = saved.name || ''; document.querySelectorAll('.diff').forEach(b => b.classList.toggle('on', b.dataset.d === saved.dk)); if (saved.q) document.querySelectorAll('.q').forEach(b => b.classList.toggle('on', b.dataset.q === saved.q)); }
   QUALITY.tier = gpuTier(); QUALITY.rec = QUALITY.tier === 'high' ? 'high' : QUALITY.tier === 'mid' ? 'mid' : 'low';
-  if (QUALITY.tier === 'low' && renderer) renderer.capabilities.floatVertexTextures = false; /* skinning from a float bone texture hangs old Intel GPUs (HD 3000: driver reset the moment the infected appear); bone uniforms instead */
+  /* (bone uniforms on old Intel GPUs are chosen in boot(), before the renderer reads the GPU) */
   if (!(saved && saved.q)) document.querySelectorAll('.q').forEach(b => b.classList.toggle('on', b.dataset.q === QUALITY.rec));
   const qnote = () => { const sel = document.querySelector('.q.on')?.dataset.q, n = $('qnote'); if (!n) return;
     n.textContent = (sel === 'high' && QUALITY.tier !== 'high') ? 'Warning: High (with ambient occlusion) is likely too heavy for this graphics chip (' + (QUALITY.gpu || 'unknown GPU').replace(/^ANGLE \(|\)$/g, '').slice(0, 60) + '). If it drops below 2 fps you\'ll be asked to lower it.' : 'Recommended for this computer: ' + { high: 'High', mid: 'Balanced', low: 'Performance', potato: 'Potato' }[QUALITY.rec] + '. If the game drops below 2 fps it will offer to lower the resolution.'; };
@@ -2133,7 +2138,12 @@ function setupMenu() {
 }
 function boot() {
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+    /* old Intel GPUs reset the driver when skinning reads a float bone texture, so they get bone uniforms instead. This has to be
+       decided BEFORE three.js reads the GPU's capabilities: its shader generator captures them once, and flipping the flag later
+       made every animated character compile for a bone texture that never got bound (invisible people, shadows only). */
+    let ctx = null; const cv = $('c'), lowGpu = (() => { try { const t = document.createElement('canvas').getContext('webgl'), e = t && t.getExtension('WEBGL_debug_renderer_info'); const r = t ? String(e ? t.getParameter(e.UNMASKED_RENDERER_WEBGL) : t.getParameter(t.RENDERER)) : ''; const lose = t && t.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); return /HD Graphics( [2-5]\d{3})?(?! [6-9]\d{2})|SNB|IVB|Sandy ?bridge|Ivy ?bridge|GMA|G41/i.test(r) || /[?&]novtf=1/.test(location.search); } catch (e) { return false; } })();
+    if (lowGpu) { ctx = cv.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', alpha: false, depth: true, stencil: true, preserveDrawingBuffer: false }) || cv.getContext('webgl', { antialias: true }); if (ctx) { const gp = ctx.getParameter.bind(ctx); ctx.getParameter = p => p === ctx.MAX_VERTEX_TEXTURE_IMAGE_UNITS ? 0 : gp(p); } }
+    renderer = new THREE.WebGLRenderer(Object.assign({ canvas: cv, antialias: true, powerPreference: 'high-performance' }, ctx ? { context: ctx } : {}));
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputEncoding = THREE.sRGBEncoding; if (typeof watchContext === 'function') watchContext();
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.physicallyCorrectLights = false;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;

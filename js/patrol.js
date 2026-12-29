@@ -180,7 +180,7 @@ function streetTick(dt) { signalsTick(dt); patrolTick(dt); recklessTick(dt); veh
 // ---------- someone behind the wheel: a small pool of seated people, moved into the nearest moving cars ----------
 const DRIVERS = { pool: [], t: 0 };
 function driverFor(cop) {
-  let D = DRIVERS.pool.find(d => !d.V && d.cop === cop); if (D) return D; if (DRIVERS.pool.length >= 6 || !ASSETS.avatars) return null;
+  let D = DRIVERS.pool.find(d => !d.V && d.cop === cop); if (D) return D; if (DRIVERS.pool.length >= (QUALITY.tier === 'low' ? 8 : 12) || !ASSETS.avatars) return null;
   const names = Object.keys(ASSETS.avatars).filter(n => !/Police|Swat|Soldier|Military|Security/i.test(n)), copName = Object.keys(ASSETS.avatars).find(n => /Police/i.test(n)); const look = cop ? LOOKS.police : LOOKS.civilian;
   let m = null; try { m = makeAvatar(cop && copName ? copName : pick(names), Object.assign({}, look, { gun: null })); } catch (e) { return null; }
   m.g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } }); setAvState(m, 'sit'); scene.add(m.g); m.g.visible = false;
@@ -189,7 +189,7 @@ function driverFor(cop) {
 function driversTick(dt) {
   if (typeof INTERIOR !== 'undefined' && INTERIOR.on) { for (const D of DRIVERS.pool) D.m.g.visible = false; return; }
   DRIVERS.t -= dt; if (DRIVERS.t <= 0) { DRIVERS.t = .3; /* which cars get a driver: the nearest moving ones */
-    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !V.crashed && (V.traffic || V.pursuer || V.patrol || V.arrive) && V.model && Math.hypot(V.x - px, V.z - pz) < 45).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
+    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !V.crashed && (V.traffic || V.pursuer || V.patrol || V.arrive || V.amb) && V.model && Math.hypot(V.x - px, V.z - pz) < 55).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
     for (const D of DRIVERS.pool) if (D.V && !want.includes(D.V)) { D.V.driver = null; D.V = null; D.m.g.visible = false; }
     for (const V of want) if (!V.driver) { const D = driverFor(!!(V.pursuer || V.patrol || /police|swat|interceptor/.test(V.type))); if (D) { D.V = V; V.driver = D; } } }
   for (const D of DRIVERS.pool) { const V = D.V; if (!V) continue; if (V.gone || !V.g.parent) { V.driver = null; D.V = null; D.m.g.visible = false; continue; }
@@ -220,15 +220,15 @@ function knockedTick(dt) {
 }
 // ---------- cars don't pass through each other or through you ----------
 /* every moving car is two circles along its length; overlaps are pushed apart, the mover slows, a hard hit dents both */
+const _sepL = [], _offs = [0, 0], _uoffs = [0, 0];
 function vehicleSeparation(dt) {
-  const L = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !(V.traffic && !V.pursuer && !V.patrol) && Math.abs(V.v || 0) > .2); if (!L.length) return;
-  const circ = (V, o) => [V.x + Math.sin(V.h) * o, V.z + Math.cos(V.h) * o];
-  for (const V of L) { const off = Math.max(.6, (V.l || 4.6) / 2 - 1.1);
-    for (const U of VEH) { if (U === V || U.gone || !U.g.visible || U.flying) continue; if (Math.abs(U.x - V.x) > 7 || Math.abs(U.z - V.z) > 7 || Math.abs((U.y || 0) - (V.y || 0)) > 2.5) continue; const uo = Math.max(.6, (U.l || 4.6) / 2 - 1.1);
-      for (const a of [off, -off]) for (const b of [uo, -uo]) { const [ax, az] = circ(V, a), [bx, bz] = circ(U, b), dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz), R = 2.15; if (!(d < R) || d < 1e-4) continue;
+  const L = _sepL; L.length = 0; for (const V of VEH) if (!V.gone && V.g.visible && V !== PCAR && !V.flying && !(V.traffic && !V.pursuer && !V.patrol) && Math.abs(V.v || 0) > .2) L.push(V); if (!L.length) return; /* no new arrays per frame */
+  for (const V of L) { const off = Math.max(.6, (V.l || 4.6) / 2 - 1.1), sv = Math.sin(V.h), cv = Math.cos(V.h); _offs[0] = off; _offs[1] = -off;
+    for (const U of VEH) { if (U === V || U.gone || !U.g.visible || U.flying) continue; if (Math.abs(U.x - V.x) > 7 || Math.abs(U.z - V.z) > 7 || Math.abs((U.y || 0) - (V.y || 0)) > 2.5) continue; const uo = Math.max(.6, (U.l || 4.6) / 2 - 1.1), su = Math.sin(U.h), cu = Math.cos(U.h); _uoffs[0] = uo; _uoffs[1] = -uo;
+      for (const a of _offs) for (const b of _uoffs) { const ax = V.x + sv * a, az = V.z + cv * a, bx = U.x + su * b, bz = U.z + cu * b, dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz), R = 2.15; if (!(d < R) || d < 1e-4) continue;
         const push = R - d, nx = dx / d, nz = dz / d; V.x += nx * push; V.z += nz * push; const rel = Math.abs((V.v || 0) - (U.v || 0) * Math.cos(U.h - V.h));
         if (rel > 6 && !(V.sepT > G.time)) { V.sepT = G.time + .6; if (typeof deformCar === 'function') { deformCar(V, -nx, -nz, rel * .6); deformCar(U, nx, nz, rel * .5); } AU.tone(70, .25, 'sawtooth', clamp(rel / 30, .05, .3)); }
         V.v *= .6; if (typeof placeVehicle === 'function') placeVehicle(V); } }
     /* you, on foot: a slow car stops against you; a fast one hits you (vehiclesHitPlayer) */
-    if (!P.inCar && P.alive && Math.abs(V.v) < 4 && Math.abs((V.y || 0) - (P.y || 0)) < 2.5) for (const a of [off, -off]) { const [ax, az] = circ(V, a), dx = ax - P.x, dz = az - P.z, d = Math.hypot(dx, dz); if (d < 1.45 && d > 1e-4) { V.x += dx / d * (1.45 - d); V.z += dz / d * (1.45 - d); V.v *= .3; placeVehicle(V); } } }
+    if (!P.inCar && P.alive && Math.abs(V.v) < 4 && Math.abs((V.y || 0) - (P.y || 0)) < 2.5) for (const a of _offs) { const ax = V.x + sv * a, az = V.z + cv * a, dx = ax - P.x, dz = az - P.z, d = Math.hypot(dx, dz); if (d < 1.45 && d > 1e-4) { V.x += dx / d * (1.45 - d); V.z += dz / d * (1.45 - d); V.v *= .3; placeVehicle(V); } } }
 }

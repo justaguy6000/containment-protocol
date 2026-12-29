@@ -247,6 +247,7 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 <div id="pause" hidden><div class="card"><h2>Paused</h2><p>Click Resume to lock the mouse and keep playing. If your browser blocks mouse lock, hold the right mouse button to look around.</p><button id="resume">Resume</button><div class="row"><button id="optsbtn">Video Settings…</button><button id="ctrlbtn">Controls…</button></div><div class="row"><button id="savebtn">Save game</button><button id="loadbtn">Load save</button></div><p id="saveinfo" class="credit"></p></div></div>
 <div id="ending" hidden><canvas id="endc"></canvas><div id="endtxt"></div></div>
 
+<script src="js/intro.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
@@ -296,6 +297,8 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 <script src="js/ragdoll.js"></script>
 <script src="js/bank.js"></script>
 <script src="js/airport.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/supermarket.js"></script>
 <script src="js/highway.js"></script>
 <script src="js/music.js"></script>
 <script>{ const go = () => (window.THREE ? boot() : (document.getElementById('loading').textContent = 'Could not load the 3D engine. Check your connection and reload.')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go); else go(); }</script>

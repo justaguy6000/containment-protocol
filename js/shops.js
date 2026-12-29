@@ -7,7 +7,7 @@
 const SHOPLIST = [];
 const SHOP_TYPES = {
   convenience: { names: ['QuikStop', 'Corner Mart 24/7', 'Sunny Mart', 'Go-Go Market'], col: '#c4221c', cash: [100, 600], items: [['Fizz cola', 4, 'food', 'soda'], ['Bottled water', 2, 'food', 'water'], ['Candy bar', 3, 'eat', 4], ['Sandwich', 7, 'eat', 10], ['IFAK trauma kit', 95, 'ifak']] },
-  fastfood: { names: ['Still Shack', 'Notaburger', 'Burger Peasant', 'McLol', 'Grill Seeker', 'Patty Wagon', 'Bun Intended', 'Cluck Shack', 'Taco Loco', 'Slice House'], col: '#e0a020', cash: [150, 700], items: [['Burger meal', 9, 'eat', 16], ['Double stack', 12, 'eat', 22], ['Chicken sandwich', 8, 'eat', 14], ['Fries', 4, 'eat', 5], ['Onion rings', 4, 'eat', 5], ['Milkshake', 5, 'eat', 6], ['Large soda', 3, 'food', 'soda']], seats: true },
+  fastfood: { names: ['Still Shack', 'Notaburger', 'Burger Peasant', 'McLol', 'Wiconalds', 'CFK', 'Grill Seeker', 'Patty Wagon', 'Bun Intended', 'Cluck Shack', 'Taco Loco', 'Slice House'], col: '#e0a020', cash: [150, 700], items: [['Burger meal', 9, 'eat', 16], ['Double stack', 12, 'eat', 22], ['Chicken sandwich', 8, 'eat', 14], ['Fries', 4, 'eat', 5], ['Onion rings', 4, 'eat', 5], ['Milkshake', 5, 'eat', 6], ['Large soda', 3, 'food', 'soda']], seats: true },
   coffee: { names: ['Bean There', 'Daily Grind', 'Copper Kettle'], col: '#5a3a22', cash: [100, 400], items: [['Coffee', 3, 'food', 'coffee'], ['Muffin', 4, 'eat', 6], ['Bagel', 5, 'eat', 7]], seats: true },
   pharmacy: { names: ['Corner Pharmacy', 'MediPlus'], col: '#12a350', cash: [200, 800], items: [['Painkillers', 18, 'eat', 15], ['Bandages', 12, 'eat', 8], ['IFAK trauma kit', 85, 'ifak']] },
   electronics: { names: ['Volt Electronics', 'ByteBox'], col: '#1e5f8a', cash: [300, 1000], items: [['Smartphone', 450, 'loot', 'phone'], ['Laptop', 900, 'loot', 'laptop']] },
@@ -28,7 +28,7 @@ function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
   const door = { double: true, glass: true, auto: true, name, noReader: true, noSign: true };
   wall('x', z0, x0, x1, [{ c: cx, w: 2.6, door }, { c: cx - w * .3, w: Math.min(4, w * .25), win: true }, { c: cx + w * .3, w: Math.min(4, w * .25), win: true }], MAT.facade);
   wall('x', z1, x0, x1, [], MAT.wall); wall('z', x0, z0, z1, [], MAT.wall); wall('z', x1, z0, z1, [], MAT.wall);
-  sbox(cx, -.1, cz, w, .1, d, o.floor || MAT.tile, false, 2.4); sbox(cx, H, cz, w, .12, d, MAT.ceil, false, 1.2);
+  sbox(cx, -.1, cz, w, .1, d, o.floor || MAT.tile, false, 2.4); sbox(cx, H - .14, cz, w - .02, .12, d - .02, MAT.ceil, false, 1.2); /* the ceiling sits just under the building block above: their faces used to share y = H and flicker (z-fighting) */
   sbox(cx, H, cz, w + .4, up, d + .4, pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]), true, 6);
   ceilingLights(x0 + .5, z0 + .5, x1 - .5, z1 - .5, 4);
   sign(name.toUpperCase(), cx, H + .55, z0 - .25, Math.PI, Math.min(w - 1, 7), .7, T.col || '#13202b', '#ffffff');
@@ -265,7 +265,14 @@ function takeCar(V, rented, quiet) {
 function witnessCrime(level, desc, radius) {
   const R = radius || 30;
   if (typeof copWitness === 'function') { const cw = copWitness(P.x, P.z, R * 2); if (cw) { crime(level, desc); if (cw.patrol) patrolEngage(cw, `Patrol unit witnessed ${desc}. Pursuing!`); return true; } }
-  for (const a of ACTORS) { if (!a.alive || a.gone || a.team === 'robber' || a.downed) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < R && los(a.x, (a.y || 0) + 1.6, a.z, P.x, (P.y || 0) + 1.4, P.z)) { crime(level, desc); return true; } }
+  /* ordinary people who saw it: some of them pull out a phone and call it in; the police hear about it a few seconds later (unless you stop them) */
+  const saw = []; for (const a of ACTORS) { if (!a.alive || a.gone || a.team === 'robber' || a.downed || a.hostage) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < R && los(a.x, (a.y || 0) + 1.6, a.z, P.x, (P.y || 0) + 1.4, P.z)) saw.push(a); }
+  if (!saw.length) return false;
+  if (saw.some(a => a.team === 'guard' || a.team === 'owner' || a.clerk)) { crime(level, desc); return true; } /* staff and guards hit the alarm straight away */
+  let calling = 0; for (const a of saw.slice(0, 5)) if (Math.random() < .6 && typeof phoneCall === 'function') { phoneCall(a, level, desc); calling++; }
+  if (!calling && typeof phoneCall === 'function' && saw.length >= 3) { phoneCall(saw[0], level, desc); calling++; } /* in a crowd, someone always calls */
+  if (typeof phoneCall !== 'function') { crime(level, desc); return true; }
+  return calling > 0;
   return false;
 }
 

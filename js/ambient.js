@@ -16,11 +16,17 @@ const AMB_WEIGHT = { fairheaven: 4, negotiator: 3, riverside: 3, kiri: 3, taxi: 
 const AMB_PAINT = [0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0x2e5d3b, 0x8a8d91, 0xe8e8e6, 0x111111, 0x5a2f6a, 0x3b4a5a, 0x7a1f1f, 0xc8c2b4, 0x264653];
 const AMB_CYCLE = 39, AMB_CELL = { cols: 32, rows: 16, w: 64, h: 128, frames: 6, dirs: 8 };
 const AMB_D = 'downtown';
+/* the districts with crowds: downtown, and the Helix District's streets around the institute */
+function ambSpecs() { return [
+  { dk: 'downtown', xr: NEW_LINES, zr: NEW_LINES, a: DISTRICTS.downtown.x0 + 4, b: 902, cars: 2300, peds: 4300, blocks: blockCenters(DISTRICTS.downtown), sig: () => true, x0: 390, x1: 940, z0: 390, z1: 940 },
+  { dk: 'lab', xr: ROADS, zr: ROADS, a: -322, b: 322, cars: 1900, peds: 3400, blocks: BLOCKS.flatMap(x => BLOCKS.map(z => [x, z])).filter(([x, z]) => !(x === 0 && z === 0)), sig: (x, z) => Math.abs(x) < 300 && Math.abs(z) < 300, lab: true, x0: -390, x1: 390, z0: -390, z1: 390 },
+]; }
 const _am4 = new THREE.Matrix4(), _afr = new THREE.Frustum(), _apm = new THREE.Matrix4(), _asp = new THREE.Sphere(), _ac = new THREE.Color();
 
 // ---------------------------------------------------------------- setup
 function ambWanted() { return !(typeof AFTER !== 'undefined' && AFTER.dead) && (VIDEO.crowd || 0) > 0 && typeof DISTRICTS !== 'undefined' && DISTRICTS[AMB_D]; }
-function ambNear(px, pz, pad) { const D = DISTRICTS[AMB_D]; return px > D.x0 - pad && px < D.x1 + pad && pz > D.z0 - pad && pz < D.z1 + pad; }
+function ambNear(px, pz, pad) { for (const D of AMB.specs || ambSpecs()) if (px > D.x0 - pad && px < D.x1 + pad && pz > D.z0 - pad && pz < D.z1 + pad) return true; return false; }
+function ambNearD(D, px, pz, pad) { return px > D.x0 - pad && px < D.x1 + pad && pz > D.z0 - pad && pz < D.z1 + pad; }
 // start loading the decimated cars and baking the crowd sprites the first time downtown comes into range
 function ambEnsure() {
   if (AMB.state) return; AMB.state = 1;
@@ -56,29 +62,32 @@ function ambMerge(list, colors) {
 }
 
 function ambBuild() {
-  const D = DISTRICTS[AMB_D], k = clamp(VIDEO.crowd || 0, 0, 1); AMB.scale = k;
+  const k = clamp(VIDEO.crowd || 0, 0, 1); AMB.scale = k; const SP = AMB.specs = ambSpecs();
   // ---- traffic loops: per road, an inner and an outer lane pair joined by U-turns at the ends
   const loops = AMB.loops = [];
-  const mk = (kind, c, j, o) => {
-    const a = (kind === 'x' ? D.x0 : D.z0) + 4, b = 902, Ls = b - a, sg = kind === 'x' ? 1 : -1, arc = Math.PI * o;
-    const L = { kind, c, j, o, a, b, Ls, sg, arc, len: 2 * Ls + 2 * arc, cars: [], stops: [], obs: [] };
-    const cross = kind === 'x' ? D.xr : D.zr;
-    cross.forEach((q, i) => {
-      const I = kind === 'x' ? [i, j] : [j, i], off = ((I[0] + I[1]) * 4.1) % AMB_CYCLE;
-      const id = I[0] * 16 + I[1];
-      if (q - 11.5 > a + 2) L.stops.push({ s: q - 11.5 - a, off, axis: kind, id });
-      if (q + 11.5 < b - 2) L.stops.push({ s: Ls + arc + (b - (q + 11.5)), off, axis: kind, id });
-    });
-    L.stops.sort((p, q) => p.s - q.s); loops.push(L);
-  };
-  D.zr.forEach((z, j) => { for (const o of [2.1, 5.7]) mk('x', z, j, o); });
-  D.xr.forEach((x, j) => { for (const o of [2.1, 5.7]) mk('z', x, j, o); });
+  SP.forEach((D, di) => {
+    const mk = (kind, c, j, o) => {
+      const a = D.a, b = D.b, Ls = b - a, sg = kind === 'x' ? 1 : -1, arc = Math.PI * o;
+      const L = { kind, c, j, o, a, b, Ls, sg, arc, len: 2 * Ls + 2 * arc, cars: [], stops: [], obs: [], D };
+      const cross = kind === 'x' ? D.xr : D.zr;
+      cross.forEach((q, i) => {
+        if (!(kind === 'x' ? D.sig(q, c) : D.sig(c, q))) return; /* no signal at this junction */
+        const I = kind === 'x' ? [i, j] : [j, i], off = ((I[0] + I[1]) * 4.1) % AMB_CYCLE;
+        const id = di * 256 + I[0] * 16 + I[1];
+        if (q - 11.5 > a + 2) L.stops.push({ s: q - 11.5 - a, off, axis: kind, id });
+        if (q + 11.5 < b - 2) L.stops.push({ s: Ls + arc + (b - (q + 11.5)), off, axis: kind, id });
+      });
+      L.stops.sort((p, q) => p.s - q.s); loops.push(L);
+    };
+    D.zr.forEach((z, j) => { for (const o of [2.1, 5.7]) mk('x', z, j, o); });
+    D.xr.forEach((x, j) => { for (const o of [2.1, 5.7]) mk('z', x, j, o); });
+  });
   // ---- cars
-  const total = Math.round(2160 * k), lenSum = loops.reduce((s, L) => s + L.len, 0), wsum = AMB_MODELS.reduce((s, n) => s + (AMB.lod[n + '_l1'] ? AMB_WEIGHT[n] : 0), 0);
+  const lenOf = D => loops.filter(L => L.D === D).reduce((s, L) => s + L.len, 0), wsum = AMB_MODELS.reduce((s, n) => s + (AMB.lod[n + '_l1'] ? AMB_WEIGHT[n] : 0), 0);
   const pickModel = () => { let r = Math.random() * wsum; for (const n of AMB_MODELS) { if (!AMB.lod[n + '_l1']) continue; r -= AMB_WEIGHT[n]; if (r <= 0) return n; } return 'fairheaven'; };
   AMB.cars = []; const per = {};
   if (wsum > 0) for (const L of loops) {
-    const n = Math.min(Math.floor(L.len / 7.2), Math.round(total * L.len / lenSum)), step = L.len / Math.max(1, n);
+    const n = Math.min(Math.floor(L.len / 7.2), Math.round(L.D.cars * k * L.len / (L.D.lenSum || (L.D.lenSum = lenOf(L.D))))), step = L.len / Math.max(1, n);
     for (let i = 0; i < n; i++) {
       const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' || model === 'cop' ? null : pick(AMB_PAINT);
       const car = { L, s: i * step, v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };
@@ -102,17 +111,19 @@ function ambBuild() {
   }
   // headlights / tail lights at night, and a soft contact shadow under every car
   AMB.lights = ambLightsMesh(AMB.cars.length); AMB.group.add(AMB.lights);
-  AMB.blobs = ambBlobMesh(AMB.cars.length + Math.round(2520 * k)); AMB.group.add(AMB.blobs);
-  ambBuildSignals(D);
+  AMB.drv = ambDriverMesh(Math.min(AMB.cars.length, 900)); AMB.group.add(AMB.drv);
+  AMB.pedTotal = SP.reduce((t, D) => t + Math.round(D.peds * k), 0);
+  AMB.blobs = ambBlobMesh(AMB.cars.length + AMB.pedTotal); AMB.group.add(AMB.blobs);
+  ambBuildSignals(SP);
   // ---- pedestrians on every block's sidewalk (four walking lines, two each way, clear of the lamp posts)
-  AMB.plook = []; const blocks = blockCenters(D), ploops = [];
-  for (const [bx, bz] of blocks) for (const [e, dir] of [[33.75, 1], [34.2, -1], [35.45, 1], [36.3, -1]]) {
-    const c = [[bx - e, bz - e], [bx + e, bz - e], [bx + e, bz + e], [bx - e, bz + e]]; ploops.push(new Path(dir > 0 ? c : c.slice().reverse(), 1.2, true));
-  }
+  AMB.plook = []; const ploops = [];
+  for (const D of SP) { D.ploops = []; for (const [bx, bz] of D.blocks) for (const [e, dir] of [[33.75, 1], [34.2, -1], [34.8, 1], [35.45, 1], [35.9, -1], [36.3, -1]]) {
+    const c = [[bx - e, bz - e], [bx + e, bz - e], [bx + e, bz + e], [bx - e, bz + e]]; const P_ = new Path(dir > 0 ? c : c.slice().reverse(), 1.2, true); P_.D = D; ploops.push(P_); D.ploops.push(P_);
+  } }
   AMB.ploops = ploops;
   AMB.state = 2; ambBakeCrowd(() => {
-    const np = Math.round(2520 * k); AMB.peds = [];
-    for (let i = 0; i < np; i++) { const path = ploops[i % ploops.length]; const ch = Math.floor(Math.random() * AMB.chars.length); AMB.peds.push({ path, s: rand(0, path.len), spd: rand(1.05, 1.55), ch, ph: Math.random(), panic: 0, x: 0, z: 0, h: 0, a: null, dead: false }); }
+    AMB.peds = [];
+    for (const D of SP) for (let i = 0, np = Math.round(D.peds * k); i < np; i++) { const path = D.ploops[i % D.ploops.length]; const ok = AMB.okChars && AMB.okChars.length ? AMB.okChars : null; if (!ok) break; const ch = ok[Math.floor(Math.random() * ok.length)]; /* never a character whose sprites failed to bake (those were invisible people) */ AMB.peds.push({ path, s: rand(0, path.len), spd: rand(1.05, 1.55), ch, ph: Math.random(), panic: 0, x: 0, z: 0, h: 0, a: null, dead: false }); }
     AMB.state = 3;
   });
 }
@@ -124,6 +135,18 @@ function ambLightsMesh(cap) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: true }), cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m;
 }
+/* someone behind the wheel of every crowd car: head and shoulders (the real seated people take over right next to you) */
+function ambDriverMesh(cap) {
+  const parts = [], col = [], add = (g, c) => { g = g.toNonIndexed(); parts.push(g); for (let i = 0; i < g.attributes.position.count; i++) col.push(c[0], c[1], c[2]); };
+  const torso = new THREE.CylinderGeometry(.17, .2, .5, 8); torso.translate(0, .95, 0); add(torso, [.12, .13, .16]);
+  const neck = new THREE.CylinderGeometry(.05, .05, .1, 6); neck.translate(0, 1.23, 0); add(neck, [.55, .4, .32]);
+  const head = new THREE.SphereGeometry(.105, 10, 8); head.scale(1, 1.15, 1.05); head.translate(0, 1.36, .01); add(head, [.55, .4, .32]);
+  const hair = new THREE.SphereGeometry(.11, 10, 6, 0, Math.PI * 2, 0, Math.PI * .55); hair.translate(0, 1.38, -.01); add(hair, [.09, .07, .06]);
+  const g = new THREE.BufferGeometry(); let n = 0; for (const p of parts) n += p.attributes.position.count; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
+  for (const p of parts) { pos.set(p.attributes.position.array, o * 3); nor.set(p.attributes.normal.array, o * 3); o += p.attributes.position.count; }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m;
+}
 function ambBlobMesh(cap) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
   const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
@@ -131,14 +154,17 @@ function ambBlobMesh(cap) {
   m.frustumCulled = false; m.count = 0; m.renderOrder = 1; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m;
 }
 // signal heads: a lamp facing each direction of travel on the two poles of every intersection
-function ambBuildSignals(D) {
+function ambBuildSignals(SP) {
   const g = new THREE.BoxGeometry(.2, .2, .06), list = [];
-  for (let i = 0; i < D.xr.length; i++) for (let j = 0; j < D.zr.length; j++) {
-    const x = D.xr[i], z = D.zr[j], off = ((i + j) * 4.1) % AMB_CYCLE;
+  SP.forEach((D, di) => { for (let i = 0; i < D.xr.length; i++) for (let j = 0; j < D.zr.length; j++) {
+    const x = D.xr[i], z = D.zr[j], off = ((i + j) * 4.1) % AMB_CYCLE; if (!D.sig(x, z)) continue;
     for (const [sx, sz] of [[1, 1], [-1, -1]]) { const px = x + sx * 9.2, pz = z + sz * 9.2;
+      if (D.lab) { /* the Helix District's lights hang off mast arms: light the lens of each head */
+        for (const [hx, hz, ry, axis] of [[px - sx * 4.4, pz, sz > 0 ? 0 : Math.PI, 'z'], [px - sx * 6.2, pz, sz > 0 ? 0 : Math.PI, 'z'], [px, pz - sz * 4.4, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 'x']]) list.push({ x: hx + Math.sin(ry) * .2, y: 5.52, z: hz + Math.cos(ry) * .2, ry, axis, off });
+        continue; }
       list.push({ x: px, y: 4.45, z: pz - sz * .2, ry: 0, axis: 'z', off }); // faces traffic on the north–south road
       list.push({ x: px - sx * .2, y: 4.45, z: pz, ry: Math.PI / 2, axis: 'x', off }); }
-  }
+  } });
   const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ toneMapped: false }), list.length); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 3), 3);
   list.forEach((s, i) => { _am4.makeRotationY(s.ry).setPosition(s.x, s.y, s.z); m.setMatrixAt(i, _am4); }); AMB.signals = { m, list }; AMB.group.add(m);
 }
@@ -156,7 +182,7 @@ function ambCrowdChars() {
   return want.filter(n => (ASSETS.people && ASSETS.people[n]) || (ASSETS.avatars && ASSETS.avatars[n])).slice(0, 10);
 }
 function ambBakeCrowd(done) {
-  const C = AMB_CELL, chars = AMB.chars = ambCrowdChars(); if (!chars.length) { done(); return; }
+  const C = AMB_CELL, chars = AMB.chars = ambCrowdChars(); AMB.okChars = []; if (!chars.length) { done(); return; }
   const rt = new THREE.WebGLRenderTarget(C.cols * C.w, C.rows * C.h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
   rt.texture.encoding = THREE.sRGBEncoding;
   const S = new THREE.Scene(); S.add(new THREE.HemisphereLight(0xdfe6ee, 0x4a4540, 1.1)); const sun = new THREE.DirectionalLight(0xfff2e0, 1.7); sun.position.set(2, 4, 5); S.add(sun); S.environment = scene.environment || null;
@@ -181,13 +207,14 @@ function ambBakeCrowd(done) {
       }
       renderer.setRenderTarget(oldRT); renderer.toneMapping = tm; renderer.shadowMap.enabled = sh; renderer.setClearColor(cc, ca);
       S.remove(m.g); m.g.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose && o.skeleton.dispose(); });
-    }
+      AMB.okChars.push(ci); /* this one baked: its sprites are real */
+    } else console.warn('crowd bake: no walk for', name);
     AMB.fem = AMB.fem || []; AMB.fem[ci] = fem; ci++; setTimeout(step, 30);
   };
   step();
 }
 function ambCrowdMesh() {
-  const C = AMB_CELL, cap = Math.max(1, Math.round(2520 * AMB.scale));
+  const C = AMB_CELL, cap = Math.max(1, AMB.pedTotal || Math.round(2520 * AMB.scale));
   const base = new THREE.PlaneGeometry(1.2, 2.3); base.translate(0, 1.15, 0);
   const g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
   const iPos = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), iDat = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
@@ -217,7 +244,8 @@ function ambientTick(dt) {
   if (Math.abs(AMB.scale - clamp(VIDEO.crowd, 0, 1)) > .01) { ambRebuild(); return; }
   AMB.group.visible = true; AMB.t += dt;
   ambObstacles(px, pz);
-  ambOccupancy(); for (const L of AMB.loops) ambLoopTick(L, dt);
+  for (const D of AMB.specs) D.near = ambNearD(D, px, pz, R + 60); /* a district out of range stands still */
+  ambOccupancy(); for (const L of AMB.loops) if (L.D.near) ambLoopTick(L, dt);
   ambPedTick(dt);
   AMB.promoT = (AMB.promoT || 0) - dt; if (AMB.promoT <= 0) { AMB.promoT = .25; ambPromote(px, pz); }
   ambDrivePromoted(dt);
@@ -273,8 +301,8 @@ function ambLoopTick(L, dt) {
 }
 // which junctions have a car inside them, and moving along which axis (1 = x, 2 = z)
 function ambOccupancy() {
-  const occ = AMB.occ || (AMB.occ = new Uint8Array(256)); occ.fill(0);
-  for (const L of AMB.loops) { const bit = L.kind === 'x' ? 1 : 2; for (const c of L.cars) for (const st of L.stops) { const d = ((c.s - st.s) % L.len + L.len) % L.len; if (d < 23 + c.len / 2 || d > L.len - c.len / 2) occ[st.id] |= bit; } }
+  const occ = AMB.occ || (AMB.occ = new Uint8Array(1024)); occ.fill(0);
+  for (const L of AMB.loops) { if (!L.D.near) continue; const bit = L.kind === 'x' ? 1 : 2; for (const c of L.cars) for (const st of L.stops) { const d = ((c.s - st.s) % L.len + L.len) % L.len; if (d < 23 + c.len / 2 || d > L.len - c.len / 2) occ[st.id] |= bit; } }
 }
 function ambPos(L, s, o) {
   s = (s % L.len + L.len) % L.len; let al, pe, da, dp;
@@ -288,10 +316,10 @@ function ambPos(L, s, o) {
 function ambPedTick(dt) {
   const ls = G.lastShot; if (ls && ls !== AMB.lastShot && G.time - ls[2] < 1) { AMB.lastShot = ls; for (const p of AMB.peds) if (!p.a && Math.abs(p.x - ls[0]) < 130 && Math.abs(p.z - ls[1]) < 130) p.panic = rand(7, 11) + Math.hypot(p.x - ls[0], p.z - ls[1]) / 40; }
   for (const p of AMB.peds) {
-    if (p.dead || p.a) continue;
+    if (p.dead || p.a || !p.path.D.near) continue;
     if (p.panic > 0) p.panic -= dt; const sp = p.panic > 0 ? 4.3 : p.spd;
     p.s += sp * dt; p.ph = (p.ph + dt * sp / (p.panic > 0 ? 2.4 : 1.4)) % 1;
-    const q = p.path.at(p.s); p.x = q.x; p.z = q.z; p.h = q.h;
+    p.path.atTo(p.s, p); /* no allocation */
   }
 }
 
@@ -358,27 +386,28 @@ function ambDraw(px, pz, R) {
   camera.updateMatrixWorld(); _apm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _afr.setFromProjectionMatrix(_apm);
   const cx = camera.position.x, cz = camera.position.z, near = VIDEO.carDetail || 120, night = typeof dayK === 'function' ? 1 - dayK() : 0;
   for (const k in AMB.meshes) AMB.meshes[k].n = 0;
-  let nl = 0, nb = 0; const L_ = AMB.lights, B_ = AMB.blobs;
+  let nl = 0, nb = 0, nd = 0; const L_ = AMB.lights, B_ = AMB.blobs, Dm = AMB.drv, Rcar = Math.min(R, QUALITY.tier === 'low' ? 220 : 340); /* beyond this the fog has them anyway */
   for (const c of AMB.cars) {
-    if (c.dead) continue; ambPos(c.L, c.s, c); if (c.V) continue;
-    const dx = c.x - cx, dz = c.z - cz, d = Math.sqrt(dx * dx + dz * dz); if (d > R) continue;
+    if (c.dead || !c.L.D.near) continue; ambPos(c.L, c.s, c); if (c.V) continue;
+    const dx = c.x - cx, dz = c.z - cz, d = Math.sqrt(dx * dx + dz * dz); if (d > Rcar) continue;
     _asp.center.set(c.x, 1, c.z); _asp.radius = 3.2; if (!_afr.intersectsSphere(_asp)) continue;
     const E = AMB.meshes[c.model + (d < near ? '_l1' : '_l2')]; if (!E) continue;
     ambRS(c.h, 1, 1, c.x, 0, c.z);
     for (const im of E.parts) { im.setMatrixAt(E.n, _am4); if (im.instanceColor) { const a = im.instanceColor.array; a[E.n * 3] = c.col.r; a[E.n * 3 + 1] = c.col.g; a[E.n * 3 + 2] = c.col.b; } }
     E.n++;
     if (night > .35 && d < R * .8) { ambRS(c.h, c.wid, c.len, c.x, 0, c.z); L_.setMatrixAt(nl++, _am4); }
+    if (d < 90 && nd < Dm.instanceMatrix.count) { const sh = AMB_TYPE[c.model] === 'van' ? .35 : AMB_TYPE[c.model] === 'suv' ? .18 : -.12, sx = c.wid * .22, sz = c.len * .04, cs = Math.cos(c.h), sn = Math.sin(c.h); ambRS(c.h, 1, 1, c.x + cs * sx + sn * sz, sh, c.z - sn * sx + cs * sz); Dm.setMatrixAt(nd++, _am4); } /* the driver's seat: front left */
     if (d < 90 && nb < B_.instanceMatrix.count) { ambRS(c.h, c.wid * 1.5, c.len * 1.25, c.x, -.02, c.z); B_.setMatrixAt(nb++, _am4); }
   }
   for (const k in AMB.meshes) { const E = AMB.meshes[k]; for (const im of E.parts) { im.count = E.n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
-  L_.count = nl; L_.instanceMatrix.needsUpdate = true; L_.visible = nl > 0;
+  L_.count = nl; L_.instanceMatrix.needsUpdate = true; L_.visible = nl > 0; if (Dm) { Dm.count = nd; Dm.instanceMatrix.needsUpdate = true; }
   // signals
   const S = AMB.signals; if (S && (AMB.sigT = (AMB.sigT || 0) - 1) <= 0) { AMB.sigT = 6; const a = S.m.instanceColor.array; S.list.forEach((s, i) => { const l = ambLight(s.axis, s.off), c = l === 0 ? [.1, 2.6, .5] : l === 1 ? [3, 1.6, .1] : [3, .15, .1]; a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; }); S.m.instanceColor.needsUpdate = true; }
   // the crowd
   const Cr = AMB.crowd; if (Cr) {
     const pa = Cr.iPos.array, da = Cr.iDat.array, F = AMB_CELL.frames; let n = 0; const Rp = Math.min(R, 260);
     for (const p of AMB.peds) {
-      if (p.dead || p.a) continue; const dx = p.x - cx, dz = p.z - cz; if (dx * dx + dz * dz > Rp * Rp) continue;
+      if (p.dead || p.a || !p.path.D.near) continue; const dx = p.x - cx, dz = p.z - cz; if (dx * dx + dz * dz > Rp * Rp) continue;
       _asp.center.set(p.x, 1, p.z); _asp.radius = 1.3; if (!_afr.intersectsSphere(_asp)) continue;
       pa[n * 4] = p.x; pa[n * 4 + 1] = 0; pa[n * 4 + 2] = p.z; pa[n * 4 + 3] = p.h; da[n * 4] = p.ch; da[n * 4 + 1] = Math.floor(p.ph * F) % F; da[n * 4 + 2] = 1; da[n * 4 + 3] = 0; n++;
       if (nb < B_.instanceMatrix.count && dx * dx + dz * dz < 50 * 50) { ambRS(0, .9, .9, p.x, .03, p.z); B_.setMatrixAt(nb++, _am4); }

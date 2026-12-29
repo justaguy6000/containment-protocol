@@ -766,7 +766,7 @@ function labBase() {
         sgeo(new THREE.CylinderGeometry(.13, .16, 6.4, 10), MAT.dark, px, 3.2, pz); sbox(px - sx * 3.2, 6.1, pz, 6.4, .14, .14, MAT.dark, false); sbox(px, 6.1, pz - sz * 3.2, .14, .14, 6.4, MAT.dark, false);
         for (const [hx, hz, ry, green] of [[px - sx * 4.4, pz, sz > 0 ? 0 : Math.PI, ns], [px - sx * 6.2, pz, sz > 0 ? 0 : Math.PI, ns], [px, pz - sz * 4.4, sx > 0 ? Math.PI / 2 : -Math.PI / 2, !ns]]) {
           sbox(hx, 5.0, hz, .36, 1.05, .36, MAT.yellow, false); const nx = Math.sin(ry) * .19, nz = Math.cos(ry) * .19;
-          [[MAT.redglow, !green, 5.85], [MAT.amber, false, 5.52], [MAT.greenLed, green, 5.19]].forEach(([m, on, y]) => sgeo(new THREE.CylinderGeometry(.11, .11, .04, 12), on ? m : MAT.black, hx + nx, y, hz + nz, Math.PI / 2, ry, 0));
+          [[MAT.redglow, !green, 5.85], [MAT.amber, false, 5.52], [MAT.greenLed, green, 5.19]].forEach(([m, on, y]) => sgeo(new THREE.CylinderGeometry(.11, .11, .04, 12), on && !((VIDEO.crowd || 0) > 0) ? m : MAT.black, hx + nx, y, hz + nz, Math.PI / 2, ry, 0)); /* with crowds on, the crowd system lights these and cycles them */
         }
         sbox(px - sx * .3, 2.9, pz, .5, .05, .1, MAT.dark, false);
       }
@@ -793,7 +793,7 @@ function labBase() {
     }
   }
   // outer ring of buildings (city limit)
-  const ring = (x0, z0, x1, z1) => { const h = rand(14, 40); sbox((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.abs(x1 - x0), h, Math.abs(z1 - z0), pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]), true, 8); MAPR.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), '#2c3036']); };
+  const ring = (x0, z0, x1, z1) => { const h = rand(14, 40), fm = pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]); sbox((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.abs(x1 - x0), h, Math.abs(z1 - z0), fm, true, 8); if (typeof registerBuilding === 'function') registerBuilding(Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), h, fm, false); /* a door on its street side, or renovation hoarding */ MAPR.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), '#2c3036']); };
   for (const s of [-1, 1]) for (let i = 0; i < ROADS.length + 1; i++) {
     const a = i === 0 ? -380 : ROADS[i - 1] + W / 2 + 1, b = i === ROADS.length ? 380 : ROADS[i] - W / 2 - 1; if (b - a < 4) continue;
     ring(a, s * 327, b, s * 385); ring(s * 327, a, s * 385, b);
@@ -985,6 +985,21 @@ function buildBlock(bx, bz) {
 // ================= industrial campus around the institute =================
 const PLUMES = [];
 function hyperboloid(R0, Rw, Rt, Ht, yw) { const c = yw / Math.sqrt((R0 / Rw) ** 2 - 1); const pts = []; for (let i = 0; i <= 24; i++) { const y = i / 24 * Ht; pts.push([Rw * Math.sqrt(1 + ((y - yw) / c) ** 2), y]); } return pts; }
+/* a steel door that is locked for good: you can try it — it rattles in its frame and won't budge */
+const LOCKED_LINES = ["It's locked.", "Locked tight. It won't budge.", "Bolted from the inside.", "It rattles in the frame, but it's not opening.", "Not a chance. It's solid steel."];
+function lockedDoor(x, z, ry, w, h) {
+  w = w || 2.2; h = h || 2.6; const c = Math.cos(ry), s_ = Math.sin(ry), W = (lx, lz) => [x + lx * c + lz * s_, z - lx * s_ + lz * c];
+  sgeo(new THREE.BoxGeometry(w + .5, h + .3, .3), MAT.precast, x, (h + .3) / 2, z, 0, ry, 0); /* frame */
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const steel = MAT.dsteel || MAT.dark; for (const e of [-1, 1]) { const leaf = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - .03, h, .07), steel); leaf.position.set(e * w / 4, h / 2, .16); g.add(leaf);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - .3, .07, .07), MAT.steel || steel); bar.position.set(e * w / 4, 1.05, .23); g.add(bar); }
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(.9, .32), new THREE.MeshBasicMaterial({ map: signTexCached('RESTRICTED', '#c0302a', '#ffffff') })); plate.position.set(0, h - .45, .205); g.add(plate);
+  const D = { g, t: 0, n: 0 }; const [ix, iz] = W(0, 1);
+  addInteract(ix, 1.3, iz, '', () => { D.t = .55; D.n++; AU.tone(140, .07, 'square', .12); AU.tone(95, .1, 'square', .1, .09); AU.tone(160, .06, 'square', .08, .2); if (typeof sfx === 'function') sfx('metal_hit', x, z, .7, 25); if (typeof handAct === 'function') handAct('push'); toast(LOCKED_LINES[(D.n - 1) % LOCKED_LINES.length], 2); LOCKED.push(D); }, { r: 2.2, dyn: () => 'Try the door' });
+}
+const LOCKED = [];
+function lockedTick(dt) { for (let i = LOCKED.length - 1; i >= 0; i--) { const D = LOCKED[i]; D.t -= dt; const k = Math.max(0, D.t); D.g.children.forEach((o, j) => { if (o.geometry && o.geometry.type === 'BoxGeometry') o.position.z = (j < 2 ? .16 : .23) + Math.sin(D.t * 70 + j) * .012 * k / .55; }); D.g.position.y = Math.sin(D.t * 55) * .004 * k; if (D.t <= 0) LOCKED.splice(i, 1); } }
+function signTexCached(t, bg, fg) { signTexCached.c = signTexCached.c || {}; return signTexCached.c[t] || (signTexCached.c[t] = signTex(t, bg, fg, 256, 92)); }
 function powerPlant(bx, bz) {
   sbox(bx, -.1, bz, 70, .14, 70, MAT.concrete, false, 6);
   const tx = bx + 8, tz = bz + 6, prof = hyperboloid(21, 12.5, 13.8, 58, 42);
@@ -999,7 +1014,7 @@ function powerPlant(bx, bz) {
     sgeo(new THREE.SphereGeometry(.3, 8, 6), MAT.redglow, sx, sh + .3, sz); solid(sx - 2.6, 0, sz - 2.6, sx + 2.6, sh, sz + 2.6);
   }
   // turbine/boiler hall + pipe rack
-  sbox(bx - 25, 0, bz + 18, 16, 22, 28, MAT.louver, true, 4); sbox(bx - 25, 22, bz + 18, 16.6, .8, 28.6, MAT.galv, false); sign('UNIT 2', bx - 16.9, 18, bz + 18, Math.PI / 2, 6, 1.4, '#3a3b3d', '#e9e6dd');
+  sbox(bx - 25, 0, bz + 18, 16, 22, 28, MAT.louver, true, 4); sbox(bx - 25, 22, bz + 18, 16.6, .8, 28.6, MAT.galv, false); sign('UNIT 2', bx - 16.9, 18, bz + 18, Math.PI / 2, 6, 1.4, '#3a3b3d', '#e9e6dd'); lockedDoor(bx - 16.85, bz + 10, Math.PI / 2); lockedDoor(bx - 16.85, bz + 26, Math.PI / 2, 4, 4.2); /* the turbine hall: personnel door and a roller-door-sized double door, both locked */
   for (let z = bz - 30; z < bz + 32; z += 5) { for (const o of [-1.5, 1.5]) sbox(bx + 30 + o, 0, z, .3, 6, .3, MAT.galv, false); sbox(bx + 30, 6, z, 3.4, .3, .3, MAT.galv, false); }
   for (const [o, r, m] of [[-.9, .45, MAT.galv], [0, .35, MAT.yellow], [.9, .55, MAT.offwhite]]) sgeo(new THREE.CylinderGeometry(r, r, 62, 10), m, bx + 30 + o, 6.5 + r, bz + 1, Math.PI / 2);
   for (const [x, z] of [[bx + 12, bz - 26], [bx + 21, bz - 26]]) { sgeo(new THREE.CylinderGeometry(4, 4, 9, 22), MAT.offwhite, x, 4.5, z); sgeo(new THREE.SphereGeometry(4, 22, 8, 0, TAU, 0, Math.PI / 2), MAT.offwhite, x, 9, z, 0, 0, 0, 1, .3, 1); solid(x - 4, 0, z - 4, x + 4, 9, z + 4); }
@@ -1013,7 +1028,7 @@ function reactorBlock(bx, bz) {
   for (let k = 0; k < 6; k++) sgeo(new THREE.TorusGeometry(15.05, .12, 4, 48), MAT.offwhite, dx, 4 + k * 4, dz, Math.PI / 2);
   solid(dx - 14, 0, dz - 14, dx + 14, 34, dz + 14);
   building(bx + 12, bz - 30, bx + 32, bz + 4, 24, MAT.f4); building(bx + 12, bz + 10, bx + 32, bz + 30, 12, MAT.f1);
-  sbox(bx + 8, 0, bz + 20, 3, 10, 3, MAT.precast, true, 2); sign('AUTHORIZED PERSONNEL ONLY', dx, 3, dz + 15.2, 0, 6, .6, '#c0302a', '#fff');
+  sbox(bx + 8, 0, bz + 20, 3, 10, 3, MAT.precast, true, 2); sign('AUTHORIZED PERSONNEL ONLY', dx, 3.4, dz + 15.2, 0, 6, .6, '#c0302a', '#fff'); lockedDoor(dx, dz + 14.95, 0, 2.4, 2.8); /* the containment building's airlock door: locked */
   fenceRing(bx, bz);
   MAPR.push([bx - 35, bz - 35, bx + 35, bz + 35, '#4a4f55']);
 }

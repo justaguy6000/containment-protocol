@@ -370,5 +370,9 @@ class Path {
     const dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
     return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, dx, dz, h: Math.atan2(dx, dz) };
   }
+  atTo(s, o) { /* at(), written into o (x, z, h): no new object per call */
+    if (this.closed) { s %= this.len; if (s < 0) s += this.len; } else s = clamp(s, 0, this.len - .001);
+    let lo = 0, hi = this.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (this.cum[m] <= s) lo = m; else hi = m; }
+    const a = this.p[lo], b = this.p[hi], L = (this.cum[hi] - this.cum[lo]) || 1e-6, t = (s - this.cum[lo]) / L; o.x = a[0] + (b[0] - a[0]) * t; o.z = a[1] + (b[1] - a[1]) * t; o.h = Math.atan2((b[0] - a[0]) / L, (b[1] - a[1]) / L); return o; }
   curv(s) { const a = this.at(s - 7), b = this.at(s + 7); return Math.abs(angWrap(b.h - a.h)); }
 }

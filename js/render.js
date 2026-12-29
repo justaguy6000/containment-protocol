@@ -13,6 +13,7 @@ function gpuTier() {
   QUALITY.gpu = r;
   if (/swiftshader|llvmpipe|softpipe|software/i.test(r)) return 'low';
   if (/HD Graphics( [2-5]\d{3})?(?! [6-9]\d{2})|SNB|IVB|HSW|Sandy ?bridge|Ivy ?bridge|Haswell|NVS|GF1\d\d|GT2\d\d|GeForce (G|GT )?[1-7]\d\dM|Mali-[GT][2-7]\d|Adreno \(TM\) [2-5]\d\d|PowerVR|G41|GMA/i.test(r)) return 'low';
+  if (/\bArc\b|Arc\(TM\)|Xe Graphics|Xe-LPG|Radeon\(TM\) 7[6-9]0M|Radeon 8[0-9]0M/i.test(r)) return 'high'; /* Intel Arc / Core Ultra and recent big iGPUs handle High */
   if (/Intel|UHD|Iris|Vega [3-8]\b|Radeon\(TM\) Graphics|Adreno|Mali|Apple GPU/i.test(r)) return 'mid';
   return 'high';
 }

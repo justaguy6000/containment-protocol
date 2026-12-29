@@ -1,9 +1,11 @@
 <script>
 window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c);
 const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabled){setTimeout(__go,300);return;}
- try{ if(/low=1/.test(location.search)){ QUALITY.tier='low'; console.log('OK view forcing low tier'); } if(/novtf/.test(location.search)&&renderer){ renderer.capabilities.floatVertexTextures=false; console.log('DIAG bone texture OFF'); } const v=location.hash.slice(1); if(!/watch/.test(location.search)) { const qq=(location.search.match(/[?&]q=(\w+)/)||[])[1]||'mid'; document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q===qq)); }
+ try{ if(/low=1/.test(location.search)){ QUALITY.tier='low'; console.log('OK view forcing low tier'); } if(/novtf/.test(location.search)&&renderer){ console.log('DIAG bone texture OFF (chosen at boot) '+!renderer.capabilities.floatVertexTextures); } const v=location.hash.slice(1); if(!/watch/.test(location.search)) { const qq=(location.search.match(/[?&]q=(\w+)/)||[])[1]||'mid'; document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q===qq)); }
   const eng=['ctrl','panel','hall','hallfloor','turb'].includes(v); document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.r===(eng?'engineer':'guard')));
   VIDEO.render=+(new URLSearchParams(location.search).get('rd')||4); VIDEO.builder='threaded';
+  VIDEO.crowd=+(new URLSearchParams(location.search).get('crowd')||0); /* crowds only when a view asks: the software renderer is slow with thousands of them */
+  if(/nohud/.test(location.search)){ const st=document.createElement('style'); st.textContent='body>*:not(canvas){visibility:hidden!important}'; document.head.appendChild(st); }
   $('pname').value='Alex'; startGame(); G.paused=false; INPUT.locked=true; damagePlayer=()=>{};
   const run=n=>{for(let i=0;i<n;i++)step(1/30);};
   const at=(x,z,y,tx,tz,p)=>{P.x=x;P.z=z;P.y=y;P.yaw=Math.atan2(-(tx-x),-(tz-z));P.pitch=p||0;};
@@ -47,6 +49,25 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='vmPistol'){ G.side='g17'; switchWeapon('side'); at(5,17.4,0,5,10,0); run(40); }
   if(v==='semiTest'){ at(0,48,0,0,70,.05); new THREE.GLTFLoader().load('assets/vehicles/semi.glb',g=>{ const P_=prepSemi(g.scene); const grp=new THREE.Group(); for(const p of P_){ const m=new THREE.Mesh(p.geo,p.mat); grp.add(m);} const m2=new THREE.Mesh(P_[0].geo,new THREE.MeshBasicMaterial({map:P_[0].mat.map})); m2.position.x=6; grp.add(m2); grp.position.set(-3,0,64); grp.rotation.y=Math.PI/2; scene.add(grp); console.log('OK semi '+P_[0].mat.type+' map '+(P_[0].mat.map&&P_[0].mat.map.image&&P_[0].mat.map.image.width)); run(10); }); }
   if(v==='libStores'){ goD(600,-5); at(570,-46,0,640,-40,.06); run(20); }
+  if(v==='labSt1'){ goD(-135,-90); at(-131,-60,0,-160,-95,.06); run(20); }
+  if(v==='labSt2'){ goD(225,-120); at(229,-150,0,250,-115,.06); run(20); }
+  if(v==='labRing'){ goD(-180,-315); at(-200,-312,0,-170,-335,.08); run(20); }
+  if(v==='hwyShot'){ goD(1010,560); at(1040,610,12,1008,500,-.08); run(60); }
+  if(v==='bankExt'){ goD(90,585); at(118,548,0,90,585,.12); run(30); }
+  if(v==='pcar'){ goD(PCAR.x,PCAR.z); run(10); const h=PCAR.h; at(PCAR.x+Math.cos(h)*6+Math.sin(h)*2, PCAR.z-Math.sin(h)*6+Math.cos(h)*2,0,PCAR.x,PCAR.z,-.1); run(10); console.log('OK view pcar '+PCAR.type+' model '+(PCAR.model&&PCAR.model.name)+' children '+PCAR.g.children.map(o=>(o.name||o.type)+(o.geometry?'/'+o.geometry.attributes.position.count:'')).join(',')); }
+  if(v==='pcarDrive'){ goD(PCAR.x,PCAR.z); run(10); takeCar(PCAR,false,true); P.inCar=PCAR; KEYS.KeyW=true; run(90); KEYS.KeyW=false; run(30); const h=PCAR.h; P.inCar=null; at(PCAR.x+Math.cos(h)*6+Math.sin(h)*2, PCAR.z-Math.sin(h)*6+Math.cos(h)*2,0,PCAR.x,PCAR.z,-.1); run(3); }
+  if(v==='labCrowd'){ goD(-135,-90); for(let i=0;i<60&&!(AMB.state>=3);i++) run(10); run(60); at(-131,-120,0,-140,-60,.04); run(5); console.log('OK view labCrowd amb '+AMB.state+' cars '+AMB.cars.length+' peds '+AMB.peds.length); }
+  if(v==='beh'){ goD(675,90); run(20); at(690,38,0,675,62,.12); run(10); }
+  if(v==='behIn'){ goD(675,90); run(20); shopTick.t=0; shopTick(1); run(40); at(667.5,66.5,0,667.5,92,.05); run(10); }
+  if(v==='behFresh'){ goD(675,90); run(20); shopTick.t=0; shopTick(1); run(40); at(683,64,0,694,76,.08); run(10); }
+  if(v==='behCarts'){ goD(675,90); run(20); at(684,60.5,0,692,59.5,.25); run(10); }
+  if(v==='npcdiag'){ goD(-6,60); run(20); const names=Object.keys(ASSETS.avatars||{}).slice(0,4).concat(Object.keys(ASSETS.people||{}).slice(0,4)); const made=[];
+    names.forEach((n,i)=>{ try{ const a=spawnActor({look:'civilian',name:'D'+i,team:'civ',role:'idle',x:-9+i*1.2,z:54,h:0,app:{model:n}}); a.home=null; made.push([n,a]); }catch(e){ console.log('DIAG spawn fail '+n+' '+e.message); } });
+    { const n=Object.keys(ASSETS.avatars)[0]; const raw=THREE.SkeletonUtils.clone(ASSETS.avatars[n].scene); raw.position.set(-1,0,54); scene.add(raw); /* untouched model, never animated */
+      const bx=new THREE.Mesh(new THREE.BoxGeometry(.5,1.8,.5),new THREE.MeshStandardMaterial({color:0xff2020})); bx.position.set(-11,.9,54); scene.add(bx);
+      made.slice(0,2).forEach(([n,a])=>a.m.g.traverse(o=>{ if(o.isMesh) o.frustumCulled=false; })); /* first two: never culled */ }
+    at(-5,60,0,-5,54,0); run(30);
+    setTimeout(()=>{ const gl=renderer.getContext(); for(const [n,a] of made){ let info=[]; a.m.g.traverse(o=>{ if(!o.isMesh) return; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ const pr=renderer.properties.get(m); const prog=pr&&(pr.currentProgram||pr.program); let link='none'; if(prog&&prog.program) link=gl.getProgramParameter(prog.program,gl.LINK_STATUS)?'ok':'FAIL '+gl.getProgramInfoLog(prog.program).slice(0,120); info.push((o.isSkinnedMesh?'skin':'mesh')+':'+(o.skeleton?o.skeleton.bones.length+'b':'')+':'+m.type+':'+link+':vis'+o.visible+':op'+(m.opacity).toFixed(2)); } }); console.log('DIAG npc '+n+' model '+(a.m.name||'')+' fem '+!!a.m.fem+' | '+info.slice(0,4).join(' | ')); } console.log('DIAG maxVU '+gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS)+' floatVTex '+renderer.capabilities.floatVertexTextures+' tier '+QUALITY.tier); },4000); }
   if(v==='libLab'){ goD(180,90); at(140,52,0,200,60,.08); run(20); }
   if(v==='crowd'||v==='crowdX'||v==='crowdNight'){ VIDEO.crowd=1; if(v==='crowdNight'&&typeof SKY!=='undefined'){ SKY.h=21.5; } goD(621,600); if(v==='crowdX') at(621,622.5,0,660,640,.04); else at(621,560,0,629,700,.03);
     const w=(n)=>{ run(2); if(AMB.state<3&&n<300){ setTimeout(()=>w(n+1),80); return; } run(240); if(v==='crowdNight') SKY.h=21.5; run(2); fixUI(); }; w(0); }
@@ -61,6 +82,8 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='towerEnt'){ goD(495,440); const fz=TOWER_DEF_FRONT[0]||469; at(492,fz-16,0,495,fz,.18); run(20); }
   if(v==='skyline'){ goD(630,396); at(630,396,0,640,760,.34); run(30); }
   { const ce=console.error; console.error=(...a)=>{ const t=a.map(String).join(' '); const nm=(t.match(/SHADER_NAME \S+/)||[''])[0], er=(t.match(/ERROR:[^\n]*/g)||[]).slice(0,3).join(' ¦ '); console.log('ERR ce '+nm+' '+er+' '+t.replace(/\n/g,' ¦ ').slice(0,300)); ce.apply(console,a); }; }
+  if(v==='crumple'){ goD(600,-5); run(60); const C=VEH.filter(q=>q.model&&!q.gone&&q!==PCAR&&q.g.visible).sort((a,b)=>Math.hypot(a.x-600,a.z+5)-Math.hypot(b.x-600,b.z+5))[0]||PCAR; C.traffic=false; C.v=0; C.cur=0; C.parkedTest=true;
+    const fx=Math.sin(C.h), fz=Math.cos(C.h); deformCar(C,fx,fz,27.8); deformCar(C,fx,fz,41.7); const c=Math.cos(C.h), s_=Math.sin(C.h); const ex=C.x+fx*5.5+c*3.2, ez=C.z+fz*5.5-s_*3.2; at(ex,ez,0,C.x,C.z,-.15); run(6); console.log('OK view crumple on '+C.type+' crush '+JSON.stringify(C.crush)); window.step=()=>{}; }
   if(v==='dents'){ goD(600,-5); run(60); const C=VEH.filter(q=>q.model&&!q.gone&&q!==PCAR&&q.g.visible).sort((a,b)=>Math.hypot(a.x-600,a.z+5)-Math.hypot(b.x-600,b.z+5))[0]||PCAR; C.traffic=false; C.v=0; C.cur=0; C.parkedTest=true;
     deformCar(C,1,0,16); deformCar(C,-.3,1,22); carShot(C,C.x+.2,1.4,C.z+.5); const c=Math.cos(C.h), s_=Math.sin(C.h); const ex=C.x+(4.5*c+3*s_), ez=C.z+(-4.5*s_+3*c); at(ex,ez,0,C.x,C.z,-.12); run(6); console.log('OK view dents on '+C.type+' dmg '+C.dmg.toFixed(0)+' glass '+(C.glassLv||0)); window.step=()=>{}; }
   if(v==='ragdoll'){ if(/norag/.test(location.search)) window.ragdollStep=()=>false; goD(1700,1700); run(30);

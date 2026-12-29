@@ -8,7 +8,19 @@
 //  "Music On Foot" on); pauses with the game.
 // ======================================================================
 const MUSIC_TRACKS = [['assets/music/track0.ogg', 'Midnight Cruiser — Zane Little'], ['assets/music/track1.ogg', 'Lofi Loop — omfgdude'], ['assets/music/track2.ogg', 'Chill Lofi — omfgdude']];
-const MUS = { on: true, station: 0, i: 0, el: null, frame: null, frameUrl: '' };
+const MUS = { on: true, station: 1, i: 0, el: null, frame: null, frameUrl: '', mood: 'cruise', moodT: 0 };
+/* three stations that follow what you're doing: cruising around, committing crimes, running from the police */
+const MOODS = [['cruise', 'Cruising'], ['crime', 'Crime'], ['chase', 'Chase']];
+const MOOD_DEFAULT = { cruise: 'https://music.youtube.com/playlist?list=PLPw6o4Kt07uE', crime: 'https://music.youtube.com/playlist?list=PLbq0UAar-mnU', chase: 'https://music.youtube.com/playlist?list=PLU6BKp6LFocg' };
+function moodUrl(m) { const v = VIDEO['pl_' + m]; return v != null ? v : (m === 'cruise' && VIDEO.playlist) || MOOD_DEFAULT[m]; }
+function moodNow() {
+  const st = typeof WANTED !== 'undefined' ? WANTED.stars : 0, recent = t => t && G.time - t < 45;
+  if (st >= 3 || (typeof VEH !== 'undefined' && VEH.some(V => V.pursuer && !V.gone))) return 'chase';
+  if (st >= 1 || recent(G.robT) || (typeof BANK !== 'undefined' && BANK.heist && !BANK.opened && BANK.drill)) return 'crime';
+  return 'cruise';
+}
+function moodTick(dt) { const want = moodNow(); if (want === MUS.mood) { MUS.moodT = 0; return; } MUS.moodT += dt; /* a few seconds before switching, so one flicker of a star doesn't change the song */
+  if (MUS.moodT > (want === 'chase' ? 1.5 : MUS.mood === 'chase' ? 10 : 4)) { MUS.mood = want; MUS.moodT = 0; if (MUS.station === 1 && musicWanted() && musicEmbed(moodUrl(want) || '')) toast('♪ ' + MOODS.find(m => m[0] === want)[1] + ' station', 2.2); } }
 function musicEmbed(url) {
   try { const u = new URL(url.trim()); const h = u.hostname.replace(/^www\./, '');
     if (/youtube\.com$|youtu\.be$/.test(h)) { const list = u.searchParams.get('list'), v = u.searchParams.get('v') || (h === 'youtu.be' ? u.pathname.slice(1) : null);
@@ -19,7 +31,8 @@ function musicEmbed(url) {
 }
 function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot); }
 function musicTick() {
-  const want = musicWanted(), ext = MUS.station === 1 && VIDEO.playlist && musicEmbed(VIDEO.playlist);
+  if (G && !G.paused) moodTick(1 / 60);
+  const want = musicWanted(), u = moodUrl(MUS.mood), ext = MUS.station === 1 && u && musicEmbed(u);
   /* built-in radio */
   if (!MUS.el) { MUS.el = new Audio(); MUS.el.preload = 'none'; MUS.el.addEventListener('ended', () => musicNext(true)); }
   MUS.el.volume = clamp(VIDEO.music, 0, 1) * (P.inCar ? 1 : .7);
@@ -31,14 +44,18 @@ function musicTick() {
 }
 function musicFrameClose() { if (MUS.frame) { MUS.frame.remove(); MUS.frame = null; MUS.frameUrl = ''; } }
 function musicNext(auto) {
-  if (!auto && VIDEO.playlist && musicEmbed(VIDEO.playlist)) { MUS.station = 1 - MUS.station; toast(MUS.station ? '♪ Your playlist' : '♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5); return; }
+  if (!auto && musicEmbed(moodUrl(MUS.mood) || '')) { MUS.station = 1 - MUS.station; toast(MUS.station ? '♪ Your playlists — ' + MOODS.find(m => m[0] === MUS.mood)[1] : '♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5); return; }
   MUS.i = (MUS.i + 1) % MUSIC_TRACKS.length; if (MUS.el) { MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (musicWanted()) MUS.el.play().catch(() => {}); } if (!auto) toast('♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5);
 }
 addEventListener('keydown', e => { if (!G || G.ended || G.ui || G.paused || e.repeat || (e.target && e.target.tagName === 'INPUT')) return; if (e.code !== 'KeyN') return;
   if (e.shiftKey) { MUS.on = !MUS.on; toast(MUS.on ? '♪ Radio on' : 'Radio off', 1.5); } else { if (!MUS.on) { MUS.on = true; } musicNext(false); } });
-/* the playlist box under the video settings */
+/* three playlist boxes under the video settings: one per station */
 { const _do = drawOptions; drawOptions = function (tab) { _do(tab); if (tab !== 'video') return; const body = $('obody'); if (!body) return;
-  const row = document.createElement('div'); row.style.cssText = 'grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:8px';
-  row.innerHTML = '<span style="white-space:nowrap">Your playlist (YouTube / Spotify / SoundCloud link):</span><input id="plurl" style="flex:1;min-width:0;padding:8px;background:#11161b;color:#e8eef2;border:1px solid #3a4652;border-radius:6px" placeholder="https://www.youtube.com/playlist?list=…"><button id="plsave">Use it</button>';
-  body.appendChild(row); $('plurl').value = VIDEO.playlist || '';
-  $('plsave').onclick = () => { const v = $('plurl').value.trim(); if (v && !musicEmbed(v)) { $('otip').textContent = 'That link isn\'t a YouTube, Spotify or SoundCloud playlist/track link.'; return; } VIDEO.playlist = v; if (typeof saveVideo === 'function') saveVideo(); MUS.station = v ? 1 : 0; $('otip').textContent = v ? 'Saved. In the car, N switches between your playlist and Helix FM.' : 'Cleared — back to Helix FM.'; }; }; }
+  const box = document.createElement('div'); box.style.cssText = 'grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px';
+  box.innerHTML = '<div style="grid-column:1/-1;opacity:.8">Your stations (YouTube / Spotify / SoundCloud links). The radio switches between them by what you\'re doing; N swaps to Helix FM.</div>' +
+    MOODS.map(([m, n]) => `<span>${n}</span><input data-mood="${m}" style="min-width:0;padding:7px;background:#11161b;color:#e8eef2;border:1px solid #3a4652;border-radius:6px" placeholder="https://www.youtube.com/playlist?list=…">`).join('') + '<span></span><button id="plsave">Save stations</button>';
+  body.appendChild(box); box.querySelectorAll('input[data-mood]').forEach(el => { el.value = moodUrl(el.dataset.mood) || ''; });
+  $('plsave').onclick = () => { let bad = null; box.querySelectorAll('input[data-mood]').forEach(el => { const v = el.value.trim(); if (v && !musicEmbed(v)) bad = el.dataset.mood; });
+    if (bad) { $('otip').textContent = `The ${bad} link isn't a YouTube, Spotify or SoundCloud playlist or track link.`; return; }
+    box.querySelectorAll('input[data-mood]').forEach(el => { VIDEO['pl_' + el.dataset.mood] = el.value.trim(); }); if (typeof saveVideo === 'function') saveVideo(); MUS.station = 1; MUS.frameUrl = '';
+    $('otip').textContent = 'Saved. Cruising at 0 stars, Crime when you rob or have 1–2 stars, Chase at 3+ or with police on your tail.'; }; }; }

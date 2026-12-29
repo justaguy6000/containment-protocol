@@ -198,7 +198,11 @@ function animateAvatar(a, dt) {
   const spd = a.moveSpd; let st = 'idle', ts = 1;
   if (a.sitK > .5) st = 'sit'; else if (a.crouch > .5 || a.pose === 'cower') st = 'crouch';
   else if (spd > 2.7) { st = 'run'; ts = clamp(spd / 3.9, .6, 1.6); } else if (spd > .15) { st = 'walk'; ts = clamp(spd / 1.35, .5, 1.9); } else if (a.pose === 'talk') st = 'talk';
-  setAvState(m, st, ts); m.mixer.update(dt);
+  setAvState(m, st, ts);
+  { /* animation level of detail: people far away or behind you step their animation less often (catching up the time), which no one can see */
+    const dx = a.x - camera.position.x, dz = a.z - camera.position.z, d2 = dx * dx + dz * dz; let every = 0;
+    if (d2 > 900) { const e = camera.matrixWorld.elements, fwd = -(dx * e[8] + dz * e[10]); /* the camera's own facing, on foot or in a car */ every = fwd < -5 ? .2 : d2 > 3600 ? .1 : .05; }
+    a.animAcc = (a.animAcc || 0) + dt; if (a.animAcc >= every) { m.mixer.update(a.animAcc); a.animAcc = 0; } }
   if (typeof woundPose === 'function') woundPose(a, dt);
   m.inner.position.y = st === 'sit' ? -.04 : 0;
   m.spine.position.y = st === 'crouch' ? .72 : st === 'sit' ? .62 : 1.03; m.spine.rotation.x = a.aiming ? .06 : 0;
@@ -358,21 +362,50 @@ function deformCar(V, dx, dz, k, hy) {
   if (!V.deform) { V.deform = true; V.g.traverse(o => { if (o.isMesh && o.parent === V.g && o.position.lengthSq() < 1e-6 && Math.abs(o.rotation.y) < 1e-6 && o.geometry && o.geometry.attributes.position && !o.userData.glass) { o.geometry = o.geometry.clone(); o.userData.dg = true; o.userData.acc = new Float32Array(o.geometry.attributes.position.count); } }); }
   const c = Math.cos(V.h), sn = Math.sin(V.h), lx = dx * c - dz * sn, lz = dx * sn + dz * c, L = Math.hypot(lx, lz) || 1;
   const ux = lx / L, uz = lz / L, t = Math.min((V.w / 2) / Math.max(1e-3, Math.abs(ux)), (V.l / 2) / Math.max(1e-3, Math.abs(uz)));
-  const px = ux * t, pz = uz * t, py = hy != null ? hy : .7, depth = Math.min(.42, .015 + k * .022), R = hy != null ? .35 + k * .04 : .9 + Math.min(1.1, k * .045);
+  const px = ux * t, pz = uz * t, py = hy != null ? hy : .7, depth = Math.min(.6, .02 + k * .03), R = hy != null ? .35 + k * .045 : 1 + Math.min(1.4, k * .055);
   V.g.traverse(o => {
     if (!o.userData || !o.userData.dg) return; const pa = o.geometry.attributes.position, A = pa.array, N = o.geometry.attributes.normal, NA = N && N.array, acc = o.userData.acc;
     for (let i = 0; i < pa.count; i++) {
       const vx = A[i * 3], vy = A[i * 3 + 1], vz = A[i * 3 + 2], d = Math.hypot(vx - px, (vy - py) * .8, vz - pz); if (d > R) continue;
       const ripple = .85 + .15 * Math.sin(vx * 9.1 + vy * 7.3 + vz * 5.7); /* the same for every copy of a shared corner */
-      let f = (1 - d / R) ** 2 * ripple * depth; f = Math.min(f, Math.max(0, .45 - acc[i])); if (f <= 0) continue; acc[i] += f;
+      let f = (1 - d / R) ** 2 * ripple * depth; f = Math.min(f, Math.max(0, .6 - acc[i])); if (f <= 0) continue; acc[i] += f;
       A[i * 3] -= ux * f; A[i * 3 + 2] -= uz * f; A[i * 3 + 1] -= f * .25;
       if (NA) { const w = Math.min(.6, f * 2.5), ax = NA[i * 3] + ux * w * Math.sign(vx - px || 1), ay = NA[i * 3 + 1], az = NA[i * 3 + 2] + uz * w * Math.sign(vz - pz || 1), l = Math.hypot(ax, ay, az) || 1; NA[i * 3] = ax / l; NA[i * 3 + 1] = ay / l; NA[i * 3 + 2] = az / l; }
     }
     pa.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere();
   });
+  if (hy == null && k > 10) crumpleCar(V, ux, uz, k);
   V.dmg = (V.dmg || 0) + k;
   if (hy == null && k > 9) carGlass(V, k > 16 ? 2 : 1, px * .6, pz * .6); /* a hard hit cracks, then bursts, the glass on that side */
   if (V.dmg > 14) for (const w of V.wheels) if (Math.random() < .3) w.rotation.z = rand(-.12, .12);
+}
+/* a hard crash: the whole end of the car folds up (bonnet buckles, wings crush back, bumper pushed in), not just one dent.
+   Movement depends only on each vertex's position, so the skin never tears; capped per car so it can't fold inside out. */
+function crumpleCar(V, ux, uz, k) {
+  const now = performance.now(), lng = Math.abs(uz) >= Math.abs(ux), sg = Math.sign(lng ? uz : ux) || 1, half = (lng ? V.l : V.w) / 2;
+  let want = Math.min(lng ? .3 * V.l : .32 * V.w, (k - 9) * (lng ? .045 : .03)); const key = lng ? (sg > 0 ? 'cf' : 'cr') : (sg > 0 ? 'cl' : 'cR');
+  V.crush = V.crush || {}; if (V.crushT && now - V.crushT < 400 && V.crushK === key) want = Math.max(0, want - (V.crushLast || 0)); /* the same crash reported twice */ else V.crushLast = 0;
+  const cap = lng ? .3 * V.l : .32 * V.w, have = V.crush[key] || 0, c = Math.min(want, cap - have); if (c < .02) return;
+  V.crush[key] = have + c; V.crushT = now; V.crushK = key; V.crushLast = (V.crushLast || 0) + c;
+  const zone = Math.min(half * .9, .6 + (have + c) * 2.4), zc = half - zone; /* how far back the folding reaches */
+  V.g.traverse(o => {
+    if (!o.userData || !o.userData.dg) return; const pa = o.geometry.attributes.position, A = pa.array, N = o.geometry.attributes.normal, NA = N && N.array;
+    for (let i = 0; i < pa.count; i++) {
+      const vx = A[i * 3], vy = A[i * 3 + 1], vz = A[i * 3 + 2], s_ = (lng ? vz : vx) * sg; if (s_ <= zc) continue;
+      const fr = Math.min(1, (s_ - zc) / zone), push = c * fr ** 1.4, h1 = Math.sin(vx * 5.3 + vz * 3.1 + vy * 2.2), h2 = Math.sin(vx * 2.7 - vz * 6.1 + vy * 4.4);
+      if (lng) { A[i * 3 + 2] -= sg * push; A[i * 3] -= Math.sign(vx) * push * .12 * fr; } else { A[i * 3] -= sg * push; A[i * 3 + 2] -= Math.sign(vz) * push * .08 * fr; }
+      A[i * 3 + 1] += (vy > .75 ? Math.sin(fr * Math.PI) * c * .32 * (.6 + .4 * h1) : -push * .08) + h2 * c * .05 * fr; /* the bonnet buckles up, the bumper sags */
+      if (NA) { const w = Math.min(.7, c * 1.4 * fr), ax = NA[i * 3] + h1 * w, ay = NA[i * 3 + 1] + h2 * w * .6, az = NA[i * 3 + 2] + h2 * w, l = Math.hypot(ax, ay, az) || 1; NA[i * 3] = ax / l; NA[i * 3 + 1] = ay / l; NA[i * 3 + 2] = az / l; } /* creased metal catches the light */
+    }
+    pa.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere();
+  });
+  /* glass in the folded part bursts (it can't bend with the metal) */
+  if (V.crush[key] > .25) { let hit = false; V.g.traverse(o => { if (o.isMesh && o.userData.gc && o.visible && (lng ? o.userData.gc.z : o.userData.gc.x) * sg > zc - .2) { o.visible = false; o.userData.lv = 2; hit = true; } }); if (hit) { V.glassLv = 2; V.glassHits = (V.glassHits || 0) + 1; for (let i = 0; i < 10; i++) puff(V.x + rand(-1, 1), 1.2, V.z + rand(-1, 1), 0xcfe6f2, 1, 3.5); } }
+  /* lamps and grille on that end smash; a front wheel knocked out of line */
+  /* loose parts (wheels, plates, lamps, mirrors) on that end move back with the metal, as if attached to it */
+  const pushAt = q => { const s_ = (lng ? q.z : q.x) * sg; if (s_ <= zc) return 0; return c * Math.min(1, (s_ - zc) / zone) ** 1.4; };
+  for (const o of V.g.children) { if (o.userData && (o.userData.dg || o.userData.gc)) continue; if (o === (V.driver && V.driver.m && V.driver.m.g)) continue; const d = pushAt(o.position); if (d <= 0) continue; if (lng) o.position.z -= sg * d; else o.position.x -= sg * d; }
+  if (lng && c > .15 && V.wheels) for (const w of V.wheels) if (Math.sign(w.position.z) === sg && Math.random() < .6) w.rotation.y = rand(-.25, .25); /* knocked out of line */
 }
 /* car glass: first a crack (a spider-web texture), then it bursts into pieces */
 let _crackTex = null;
@@ -440,7 +473,7 @@ function makeVehicle(type, color) {
     part(g, w * .82, .09, .28, 0, roofY + .045, bz, 0x111214);
     const r = part(g, w * .38, .1, .26, -w * .2, roofY + .12, bz, MAT.redglow), b = part(g, w * .38, .1, .26, w * .2, roofY + .12, bz, MAT.blueglow); bar.push(r, b);
     const rd = part(g, w * .38, .1, .26, -w * .2, roofY + .12, bz, 0x4a1010), bd = part(g, w * .38, .1, .26, w * .2, roofY + .12, bz, 0x10204a); rd.scale.multiplyScalar(.98); bd.scale.multiplyScalar(.98);
-    if (type !== 'swat') part(g, w * .7, .16, .12, 0, base + .2, l / 2 + .14, 0x0c0c0c); // push bar
+    if (type !== 'swat') part(g, w * .7, .16, .12, 0, base + .2, l / 2 + .14, 0x0c0c0c).userData.pushBar = true; // push bar (the built-in car only)
     for (let i = nBody; i < g.children.length; i++) g.children[i].userData.barPart = true;
   }
   const wg = wheelGeos(), wr = S.wr;
@@ -454,6 +487,7 @@ function makeVehicle(type, color) {
   scene.add(g);
   const V = { type, g, wheels, bar, tires, w, l, x: 0, z: 0, h: 0, v: 0, s: 0, alive: true, slowed: false, wheelRot: 0 };
   if (typeof attachVehicleModel === 'function' && ASSETS.veh) attachVehicleModel(V, type, pc, g.children.filter(o => !o.userData.barPart));
+  if (V.model) for (const o of g.children) if (o.userData.pushBar) { o.visible = false; o.userData.hi = false; o.userData.keepHidden = true; } /* it was sized for the built-in car; on a real model it hung off the bumper like a kerb */
   return V;
 }
 function placeVehicle(V) { V.g.position.set(V.x, V.y || 0, V.z); if (V.pitch || V.g.rotation.x) { V.g.rotation.order = 'YXZ'; V.g.rotation.set(-(V.pitch || 0), V.h, 0); } else V.g.rotation.y = V.h; }
