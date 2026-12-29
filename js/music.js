@@ -26,8 +26,12 @@ musLoadLocal();
 const MOODS = [['cruise', 'Cruising'], ['crime', 'Crime'], ['chase', 'Chase'], ['indoor', 'Indoors (24% volume)']];
 const MOOD_DEFAULT = { cruise: 'https://music.youtube.com/playlist?list=PLPw6o4Kt07uE', crime: 'https://music.youtube.com/playlist?list=PLbq0UAar-mnU', chase: 'https://music.youtube.com/playlist?list=PLU6BKp6LFocg' };
 function moodUrl(m) { if (m === 'indoor') return VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT; const v = VIDEO['pl_' + m]; return v != null ? v : (m === 'cruise' && VIDEO.playlist) || MOOD_DEFAULT[m]; }
+/* a gunfight with the robbers (the raid, the chase, the safehouse, a hold-up at your register): the Chase station, on foot too */
+function musicFight() { if (!G) return false; if (['assault', 'suv', 'escape', 'raid'].includes(G.phase)) return true; if (typeof JOB !== 'undefined' && JOB.cur && JOB.cur.rob) return true;
+  return typeof ACTORS !== 'undefined' && ACTORS.some(a => a.team === 'robber' && a.alive && !a.gone && !a.downed && Math.hypot(a.x - P.x, a.z - P.z) < 60); }
 function moodNow() {
   const st = typeof WANTED !== 'undefined' ? WANTED.stars : 0, recent = t => t && G.time - t < 45;
+  if (musicFight()) return 'chase';
   if (st >= 3 || (typeof VEH !== 'undefined' && VEH.some(V => V.pursuer && !V.gone))) return 'chase';
   if (st >= 1 || recent(G.robT) || (typeof BANK !== 'undefined' && BANK.heist && !BANK.opened && BANK.drill)) return 'crime';
   return 'cruise';
@@ -43,7 +47,7 @@ function musicEmbed(url) {
     if (/soundcloud\.com$/.test(h)) return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.trim())}&auto_play=true`;
   } catch (e) {} return null;
 }
-function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot || musicIndoors()); }
+function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot || musicIndoors() || musicFight()); }
 /* inside buildings: the indoor playlist, quietly (24%) */
 const INDOOR_DEFAULT = 'https://music.youtube.com/playlist?list=PLA2XCIn1OV44'; /* Sunset Chill & Dance Remixes — plays at 24% indoors */
 if (typeof VIDEO !== 'undefined' && VIDEO.pl_indoor && /345eEKyGNyluygzMsS1n1H/.test(VIDEO.pl_indoor)) VIDEO.pl_indoor = null; /* the old Spotify default, if it got saved */
@@ -52,7 +56,7 @@ function musicInside() { if (typeof INTERIOR !== 'undefined' && INTERIOR.on) ret
 function musicIndoors() { return musicInside() && !!(VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT || (MUS.local.indoor && MUS.local.indoor.length)); }
 function musicTick() {
   if (G && !G.paused) moodTick(1 / 60);
-  const indoor = musicIndoors(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(MUS.mood);
+  const indoor = musicIndoors() && !musicFight(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(MUS.mood);
   const mk = indoor ? 'indoor' : MUS.mood, loc = MUS.station === 1 || indoor ? (MUS.local[mk] && MUS.local[mk].length ? MUS.local[mk] : null) : null;
   if (loc) { if (MUS.frame) musicFrameClose(); if (!MUS.el) { MUS.el = new Audio(); MUS.el.addEventListener('ended', () => musicNext(true)); }
     MUS.el.volume = clamp(VIDEO.music * (indoor ? .24 : P.inCar ? 1 : .7), 0, 1);
