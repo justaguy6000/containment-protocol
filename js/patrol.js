@@ -19,10 +19,10 @@ function sigLight(axis, off) {
   if (axis === 'x') return t < 16 ? 0 : t < 18.5 ? 1 : 2;
   return t >= 19.5 && t < 35.5 ? 0 : t >= 35.5 && t < 38 ? 1 : 2;
 }
-const SIG_DISTRICTS = ['stores', 'commerce', 'downtown'];
+const SIG_DISTRICTS = ['stores', 'commerce', 'downtown', 'lab'];
 function sigJunction(x, z) { // the signalled junction containing (x, z), or null
-  const d = districtAt(x, z); if (!SIG_DISTRICTS.includes(d)) return null; const D = DISTRICTS[d];
-  const rx = nearestLine(D.xr, x), rz = nearestLine(D.zr, z);
+  const d = districtAt(x, z); if (!SIG_DISTRICTS.includes(d)) return null; const D = d === 'lab' ? { xr: ROADS, zr: ROADS } : DISTRICTS[d];
+  const rx = nearestLine(D.xr, x), rz = nearestLine(D.zr, z); if (d === 'lab' && (Math.abs(rx) > 300 || Math.abs(rz) > 300)) return null; /* the Helix District's lights are on its inner junctions */
   return Math.abs(x - rx) < 8.2 && Math.abs(z - rz) < 8.2 ? { x: rx, z: rz, d } : null;
 }
 // should this (non-ambient) car stop for a light? looks 9 m ahead for a junction it is not yet inside

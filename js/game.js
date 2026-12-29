@@ -1063,6 +1063,8 @@ function updateVehicles(dt) {
       if (!block && typeof ambCarsNear === 'function') for (const c of ambCarsNear(V.x, V.z)) { if (chk(c.x, c.z, 8)) break; } /* highway cars only brake for their own lane; nothing brakes for a car on another level */
       for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
       if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */ }
+    /* stuck behind you (or your car): a honk, then a longer one */
+    if (block && !pan && Math.hypot((P.inCar && PCAR ? PCAR.x : P.x) - V.x, (P.inCar && PCAR ? PCAR.z : P.z) - V.z) < 13 && !(typeof trafficRed === 'function' && trafficRed(V))) { V.hornT = (V.hornT || 0) + dt; if (V.hornT > 2.2 && !(V.hornCd > G.time)) { V.hornCd = G.time + rand(2.5, 5); carHorn(V.x, V.z, V.hornT > 6 ? rand(.9, 1.6) : rand(.2, .45)); } } else V.hornT = 0;
     V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (pan ? 2.3 : 1) * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : pan ? 2 : 1.2)));
     V.s += V.cur * dt; const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.v = V.cur; if (V.elev) vehHeightAt(V, dt); placeVehicle(V); spinWheels(V, dt);
   }
@@ -2042,6 +2044,7 @@ function loop() {
   if (VIDEO.fps > 0) { loop.acc = (loop.acc || 0) + raw0; if (loop.acc < 1 / VIDEO.fps - .002) return; } // Max framerate: skip this display frame
   const raw = VIDEO.fps > 0 ? loop.acc : raw0, dt = Math.min(raw, .05); loop.acc = 0;
   if (typeof musicTick === 'function') musicTick(); /* every frame, paused or not, so the radio stops with the game */
+  if (typeof jailTick === 'function' && jailTick(dt)) return; /* the jail-release scene */
   if (CUT.on) { updateCut(dt); renderCut(); return; }
   debugHUD(raw);
   if (G && !G.ended && !G.paused && !G.ui && worldTick(raw)) { renderFrame(false); return; }

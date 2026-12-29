@@ -1,0 +1,69 @@
+'use strict';
+// ======================================================================
+//  Dying or getting arrested doesn't end the game any more (outside the Aftermath, which has its own checkpoints):
+//  - Dead: fade out, wake up outside Mercy General, patched up — and handed the hospital bill.
+//  - Arrested: a short non-playable scene of you walking out of the county jail's release gate days later,
+//    90% of your money gone (fines, bail, a lawyer) and everything you were carrying confiscated.
+//  Either way the police stop looking for you.
+// ======================================================================
+const RESPAWN = { hospital: [180, 456.5, 0], jail: [-14, 456.5, 0] };
+function respawnable(o) { return o && ((o.mode === 'dead' && !P.alive) || o.mode === 'arrested') && !(typeof AFTER !== 'undefined' && AFTER.phase); }
+{ const _eg = endGame; endGame = function (kind, o, delay) {
+  if (kind === 'lose' && respawnable(o) && G && !G.ended) { if (G.respawning) return; G.respawning = true; G.pendingEnd = null; later(delay || 0, () => o.mode === 'dead' ? hospitalRespawn(o) : jailRelease(o)); return; }
+  return _eg(kind, o, delay); }; }
+function respawnReset() {
+  if (P.inCar) { P.inCar = null; AU.engineSet(false); AU.sirenSet(false); } if (typeof FLY !== 'undefined' && FLY.on) { FLY.on = false; FLY.P = null; if (typeof flyHud === 'function') flyHud(false); }
+  if (typeof INTERIOR !== 'undefined' && INTERIOR.on && typeof exitInteriorNow === 'function') try { exitInteriorNow(); } catch (e) {}
+  P.alive = true; P.hp = 100; P.legInjured = false; P.stunT = 0; P.crouch = 0; P.ads = 0; P.pitch = 0; P.y = 0; P.vy = 0; if (P.wounds) for (const z in P.wounds) P.wounds[z] = [];
+  G.arrest = null; G.surrendered = false; G.graceT = 4; if (typeof HANDSUP !== 'undefined' && HANDSUP) HANDSUP.visible = false; if (typeof CUFFS !== 'undefined' && CUFFS) CUFFS.visible = false; $('qte') && $('qte').classList.remove('on');
+  Object.assign(WANTED, { stars: 0, hot: false, cold: false }); G.firedOnCops = null; G.copKilled = false;
+  for (const a of ACTORS) if (a.alive && !a.gone && (a.team === 'police') && a.role === 'hunt') a.role = 'patrol';
+  for (const V of VEH) if (V.pursuer) { V.pursuer = false; V.lightsOn = false; }
+  camera.fov = VIDEO.fov; camera.updateProjectionMatrix(); camera.rotation.set(0, 0, 0, 'YXZ'); G.respawning = false;
+}
+function respawnCard(title, sub) { let d = $('respawnCard'); if (!d) { d = document.createElement('div'); d.id = 'respawnCard'; d.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;font:800 clamp(30px,5vw,64px) "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 3px 20px #000;opacity:0;transition:opacity .8s'; document.body.appendChild(d); }
+  d.innerHTML = `<div>${title}</div><div style="font:500 clamp(14px,1.6vw,20px) Barlow,sans-serif;letter-spacing:.12em;opacity:.85;margin-top:8px">${sub}</div>`; d.style.opacity = 1; later(3.2, () => { d.style.opacity = 0; }); }
+function hospitalRespawn(o) {
+  $('fade').style.opacity = 1;
+  later(1.4, () => { respawnReset(); const [x, z, yaw] = RESPAWN.hospital; P.x = x; P.z = z; P.yaw = yaw;
+    const bill = Math.min(G.money, Math.round(450 + G.money * .08)); G.money -= bill; G.hospitalBills = (G.hospitalBills || 0) + bill;
+    respawnCard('Mercy General Hospital', 'later that day'); later(2.2, () => { $('fade').style.opacity = 0; say('Nurse', 'Take it easy out there, okay? You were lucky.', false, 3.5); toast(`You were patched up at Mercy General. Hospital bill: ${money(bill)}.`, 5); }); });
+}
+/* ---------------------------------------------------------------- the jail release scene (its own little stage) */
+const JAIL = { on: false };
+function jailRelease(o) {
+  $('fade').style.opacity = 1;
+  later(1.2, () => {
+    const lost = Math.round(G.money * .9); G.money -= lost; G.jailFines = (G.jailFines || 0) + lost;
+    let n = 0; if (typeof INV !== 'undefined') for (let i = 0; i < INV.slots.length; i++) if (INV.slots[i]) { INV.slots[i] = null; n++; }
+    const guns = (G.prim ? 1 : 0) + (G.side ? 1 : 0); G.prim = null; G.side = null; G.cur = 'none'; if (G.owned) G.owned.clear(); G.armor = 'none'; G.helmet = 'none'; G.ifak = 0; setViewWeapon(null);
+    respawnReset(); jailStage(); JAIL.lost = lost; JAIL.items = n + guns;
+    respawnCard('Helix County Jail', 'three days later'); later(1.6, () => { $('fade').style.opacity = 0; });
+  });
+}
+function jailStage() {
+  const S = new THREE.Scene(); S.background = new THREE.Color(0x9aa3ab); S.fog = new THREE.Fog(0x9aa3ab, 20, 70);
+  S.add(new THREE.HemisphereLight(0xdfe6ee, 0x4a4540, 1.0)); const sun = new THREE.DirectionalLight(0xfff0dd, 1.2); sun.position.set(6, 12, 8); S.add(sun);
+  const conc = new THREE.MeshStandardMaterial({ color: 0x8c8c88, roughness: .95 }), wall = new THREE.MeshStandardMaterial({ color: 0xb9b4a8, roughness: .9 }), steel = new THREE.MeshStandardMaterial({ color: 0x55595e, metalness: .7, roughness: .4 }), wire = new THREE.MeshStandardMaterial({ color: 0x8b9096, metalness: .8, roughness: .5 });
+  const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y + h / 2, z); S.add(b); return b; };
+  box(60, .1, 60, conc, 0, -.1, 0); box(40, 7, 1, wall, 0, 0, -8); /* the jail wall */
+  for (let x = -18; x <= 18; x += 3) box(.12, 4, .12, steel, x, 0, -3); box(36, .08, .08, wire, 0, 4, -3); box(36, .08, .08, wire, 0, 2, -3); /* fence */
+  const coil = new THREE.Mesh(new THREE.TorusGeometry(.35, .03, 6, 24), wire); for (let x = -17; x <= 17; x += .7) { const c = coil.clone(); c.position.set(x, 4.3, -3); c.rotation.y = Math.PI / 2; S.add(c); }
+  const gate = box(3, 3.6, .08, steel, 0, 0, -3); /* the gate slides open */
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(4, .7), new THREE.MeshBasicMaterial({ map: signTex('COUNTY JAIL · RELEASE', '#1e2a38', '#ffffff', 512, 90) })); sg.position.set(0, 5.4, -7.45); S.add(sg);
+  let me = null; try { me = makeAvatar(P.outfitAvatar || 'Male_Adult_05', LOOKS.civilian); S.add(me.g); me.g.position.set(0, 0, -6.5); if (me.acts && me.acts.walk) me.acts.walk.play(); } catch (e) {}
+  const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 200); cam.position.set(3.5, 1.7, 6);
+  Object.assign(JAIL, { on: true, t: 0, S, cam, gate, me });
+}
+function jailTick(dt) {
+  if (!JAIL.on) return false; const J = JAIL; J.t += dt;
+  J.gate.position.x = Math.min(3.2, Math.max(0, (J.t - 1) * 1.6)); /* gate slides open */
+  if (J.me) { if (J.t > 2) J.me.g.position.z = Math.min(4, -6.5 + (J.t - 2) * 1.25); J.me.g.rotation.y = 0; J.me.mixer.update(J.t > 2 && J.me.g.position.z < 4 ? dt : 0); }
+  J.cam.position.x = 3.5 - J.t * .2; J.cam.lookAt(0, 1.3, J.me ? J.me.g.position.z - 1 : 0);
+  if (J.t > 1 && !J.sp) { J.sp = 1; say('Guard', 'Go on. Try not to come back.', false, 3); AU.tone(110, .4, 'square', .05); }
+  renderer.render(J.S, J.cam);
+  if (J.t > 9.5) { J.on = false; $('fade').style.opacity = 1; later(.9, () => { const [x, z, yaw] = RESPAWN.jail; P.x = x; P.z = z; P.yaw = yaw; $('fade').style.opacity = 0;
+      toast(`Released. Fines, bail and a lawyer cost you ${money(J.lost)} (90%), and ${J.items ? J.items + ' confiscated item' + (J.items > 1 ? 's' : '') : 'nothing was left to confiscate'}.`, 6);
+      J.S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }); }
+  return true;
+}

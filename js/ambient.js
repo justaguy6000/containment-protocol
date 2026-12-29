@@ -72,7 +72,7 @@ function ambBuild() {
       const cross = kind === 'x' ? D.xr : D.zr;
       cross.forEach((q, i) => {
         if (!(kind === 'x' ? D.sig(q, c) : D.sig(c, q))) return; /* no signal at this junction */
-        const I = kind === 'x' ? [i, j] : [j, i], off = ((I[0] + I[1]) * 4.1) % AMB_CYCLE;
+        const I = kind === 'x' ? [i, j] : [j, i], off = typeof sigOff === 'function' ? (kind === 'x' ? sigOff(q, c) : sigOff(c, q)) : ((I[0] + I[1]) * 4.1) % AMB_CYCLE; /* the same clock as every other light */
         const id = di * 256 + I[0] * 16 + I[1];
         if (q - 11.5 > a + 2) L.stops.push({ s: q - 11.5 - a, off, axis: kind, id });
         if (q + 11.5 < b - 2) L.stops.push({ s: Ls + arc + (b - (q + 11.5)), off, axis: kind, id });
@@ -157,7 +157,7 @@ function ambBlobMesh(cap) {
 function ambBuildSignals(SP) {
   const g = new THREE.BoxGeometry(.2, .2, .06), list = [];
   SP.forEach((D, di) => { for (let i = 0; i < D.xr.length; i++) for (let j = 0; j < D.zr.length; j++) {
-    const x = D.xr[i], z = D.zr[j], off = ((i + j) * 4.1) % AMB_CYCLE; if (!D.sig(x, z)) continue;
+    const x = D.xr[i], z = D.zr[j], off = typeof sigOff === 'function' ? sigOff(x, z) : ((i + j) * 4.1) % AMB_CYCLE; if (!D.sig(x, z)) continue;
     for (const [sx, sz] of [[1, 1], [-1, -1]]) { const px = x + sx * 9.2, pz = z + sz * 9.2;
       if (D.lab) { /* the Helix District's lights hang off mast arms: light the lens of each head */
         for (const [hx, hz, ry, axis] of [[px - sx * 4.4, pz, sz > 0 ? 0 : Math.PI, 'z'], [px - sx * 6.2, pz, sz > 0 ? 0 : Math.PI, 'z'], [px, pz - sz * 4.4, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 'x']]) list.push({ x: hx + Math.sin(ry) * .2, y: 5.52, z: hz + Math.cos(ry) * .2, ry, axis, off });
@@ -246,7 +246,7 @@ function ambientTick(dt) {
   ambObstacles(px, pz);
   for (const D of AMB.specs) D.near = ambNearD(D, px, pz, R + 60); /* a district out of range stands still */
   ambOccupancy(); for (const L of AMB.loops) if (L.D.near) ambLoopTick(L, dt);
-  ambGridBuild(px, pz);
+  ambGridBuild(px, pz); ambHorns(dt);
   ambPedTick(dt);
   AMB.promoT = (AMB.promoT || 0) - dt; if (AMB.promoT <= 0) { AMB.promoT = .25; ambPromote(px, pz); }
   ambDrivePromoted(dt);
@@ -267,6 +267,7 @@ function ambObstacles(px, pz) {
     }
   };
   if (!P.inCar && P.alive) add(P.x, P.z, .4);
+  AMB.youBlock = { x: P.inCar && PCAR ? PCAR.x : P.x, z: P.inCar && PCAR ? PCAR.z : P.z };
   for (const V of VEH) { if (V.amb || V.gone || !V.g.visible) continue; if (Math.abs(V.x - px) > 120 || Math.abs(V.z - pz) > 120) continue; add(V.x, V.z, (V.l || 4.6) / 2); }
   for (const a of ACTORS) { if (!a.alive && !a.downed && a.gone) continue; if (a.gone || Math.abs(a.x - px) > 70 || Math.abs(a.z - pz) > 70) continue; add(a.x, a.z, .35); }
 }
@@ -424,3 +425,7 @@ function ambDraw(px, pz, R) {
 const _ambGrid = new Map(), _ambNear = [];
 function ambGridBuild(px, pz) { _ambGrid.clear(); for (const c of AMB.cars) { if (c.dead || c.V || !c.L.D.near) continue; if (Math.abs(c.x - px) > 300 || Math.abs(c.z - pz) > 300) continue; ambPos(c.L, c.s, c); const k = (Math.floor(c.x / 16) * 4096) + Math.floor(c.z / 16); let a = _ambGrid.get(k); if (!a) _ambGrid.set(k, a = []); a.push(c); } }
 function ambCarsNear(x, z) { _ambNear.length = 0; if (!_ambGrid.size) return _ambNear; const ix = Math.floor(x / 16), iz = Math.floor(z / 16); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = _ambGrid.get((ix + a) * 4096 + iz + b); if (L) for (const c of L) _ambNear.push(c); } return _ambNear; }
+
+/* crowd cars stopped behind you lean on the horn */
+function ambHorns(dt) { const B = AMB.youBlock; if (!B) return; for (const c of ambCarsNear(B.x, B.z)) { const dx = B.x - c.x, dz = B.z - c.z, d = Math.hypot(dx, dz); if (d > 12 || c.v > .8 || c.crashed) { c.hornT = 0; continue; }
+  const ahead = (dx * Math.sin(c.h) + dz * Math.cos(c.h)) / (d || 1); if (ahead < .8) { c.hornT = 0; continue; } c.hornT = (c.hornT || 0) + dt; if (c.hornT > 2 && !(c.hornCd > G.time)) { c.hornCd = G.time + rand(2.5, 5.5); carHorn(c.x, c.z, c.hornT > 6 ? rand(.9, 1.5) : rand(.2, .45)); } } }

@@ -55,3 +55,12 @@ function voiceLine(a, cat, opts) {
 }
 /* a civilian screams (a real recorded scream, theirs to match) */
 function scream(a, vol) { if (!a || (a.screamT || 0) > performance.now()) return; a.screamT = performance.now() + 6000; sfx(a.m && a.m.fem ? 'scream_f' : 'scream_m', a.x, a.z, vol || .9, 55); }
+
+/* a car horn: two detuned square tones through a speaker-ish filter, placed in the world */
+function carHorn(x, z, dur) {
+  if (!AU.ctx) return; const c = AU.ctx, p = sndPlace(x, z, .55, 90); if (!(p.g > .01)) return; const t = c.currentTime, g = c.createGain(), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .7;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p.g, t + .02); g.gain.setValueAtTime(p.g, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .05);
+  let last = g; if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
+  for (const fr of [415 + Math.random() * 30, 520 + Math.random() * 30]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = fr; o.connect(f); o.start(t); o.stop(t + dur + .1); }
+  f.connect(g); last.connect(AU.master);
+}
