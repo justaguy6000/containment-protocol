@@ -358,8 +358,8 @@ function updateDoors(dt) {
 }
 function tryDoor(d) {
   if (d.locked) { return false; }
-  if (d.level <= D.clear || G.breached) { openDoor(d, P.x, P.z, 4); AU.ok(); return true; }
-  d.denied = .8; AU.no(); toast(`Access denied — ${d.name} requires clearance level ${d.level}. You are level ${D.clear}.`); return false;
+  if (d.level <= D.clear + (G.clearBonus || 0) || G.breached) { openDoor(d, P.x, P.z, 4); AU.ok(); return true; }
+  d.denied = .8; AU.no(); toast(`Access denied — ${d.name} requires clearance level ${d.level}. You are level ${D.clear + (G.clearBonus || 0)}.`); return false;
 }
 
 // ---------------------------------------------------------------- interaction
@@ -1224,9 +1224,9 @@ function updatePlayerCar(dt) {
   }
   if (impact > 22) { const kmh = impact * 3.6; deformCar(V, idx, idz, impact * 1.5);
     /* a chance, not a sentence: none below 80 km/h, 40% at 96, 50% at 110, 60% at 130 (and on up to 95%) */
-    const pDie = kmh < 130 ? 0 : Math.min(.5, .15 + (kmh - 130) * .0125); /* only a big crash can kill you: from 15% at 130 km/h up to 50% at 158+ */
+    const arm = V.upg && V.upg.armor ? .5 : 1, pDie = (kmh < 130 ? 0 : Math.min(.5, .15 + (kmh - 130) * .0125)) * arm; /* armor plating halves it */ /* only a big crash can kill you: from 15% at 130 km/h up to 50% at 158+ */
     if (!CHEAT.god && Math.random() < pDie) { P.hp = 0; killPlayer(`You crashed at ${Math.round(kmh)} km/h. The car folded around you.`); }
-    else if (!CHEAT.god) { const hurt = Math.min(P.hp - 8, 18 + Math.max(0, kmh - 79) * .6); P.hp -= Math.max(0, hurt); /* smaller crashes hurt, they don't kill */ addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
+    else if (!CHEAT.god) { const hurt = Math.min(P.hp - 8, (18 + Math.max(0, kmh - 79) * .6) * arm); P.hp -= Math.max(0, hurt); /* smaller crashes hurt, they don't kill */ addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
   if ((V.dmg || 0) > 25) { V.smT = (V.smT || 0) - dt; if (V.smT <= 0) { V.smT = V.dmg > 55 ? .08 : .2; smokePuff(V.x + Math.sin(V.h) * (V.l / 2 - .8), 1.2, V.z + Math.cos(V.h) * (V.l / 2 - .8), V.dmg > 55); } }
   placeVehicle(V); spinWheels(V, dt);
   P.x = V.x; P.z = V.z; P.moving = Math.abs(V.v) > 1; P.crouch = 0;
@@ -2016,7 +2016,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (typeof FLY !== 'undefined' && FLY.on) flightTick(dt); else if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
-  if (typeof flyWrecksTick === 'function') flyWrecksTick(dt); if (typeof lockedTick === 'function') lockedTick(dt); if (typeof behTick === 'function') behTick(dt);
+  if (typeof flyWrecksTick === 'function') flyWrecksTick(dt); if (typeof lockedTick === 'function') lockedTick(dt); if (typeof behTick === 'function') behTick(dt); if (typeof jobsTick === 'function') jobsTick(dt);
   updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
@@ -2045,6 +2045,7 @@ function loop() {
   const raw = VIDEO.fps > 0 ? loop.acc : raw0, dt = Math.min(raw, .05); loop.acc = 0;
   if (typeof musicTick === 'function') musicTick(); /* every frame, paused or not, so the radio stops with the game */
   if (typeof jailTick === 'function' && jailTick(dt)) return; /* the jail-release scene */
+  if (typeof winCutTick === 'function' && WINCUT.on) { winCutTick(dt); if (typeof worldTick === 'function') worldTick(dt); flashBars(dt); renderFrame(false); return; } /* the win scene */
   if (CUT.on) { updateCut(dt); renderCut(); return; }
   debugHUD(raw);
   if (G && !G.ended && !G.paused && !G.ui && worldTick(raw)) { renderFrame(false); return; }

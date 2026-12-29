@@ -166,7 +166,7 @@ function makeStyledDoor(axis, x, z, w, o) {
   DOORS.push(d); updateDoorMesh(d); return d;
 }
 // ---------- the street entrance ----------
-const _awnMats = {};
+const _awnMats = {}, ENTRANCES = []; /* every street door, for delivery and taxi destinations */
 function makeEntrance(b, f, uid, sec) {
   const kind = b.glass ? 'offices' : (Math.random() < .2 && b.h > 18 ? 'offices' : 'apartments');
   const name = kind === 'offices' ? pick(OFFICE_NAMES) : pick(APT_NAMES), num = 2 * (6 + Math.floor(Math.random() * 400)), street = pick(STREET_NAMES);
@@ -215,7 +215,7 @@ function makeEntrance(b, f, uid, sec) {
   const [ox, oz] = W(0, 1.7);
   const T = { i: 'b' + Math.round((b.x0 + b.x1) / 2) + '_' + Math.round((b.z0 + b.z1) / 2) + (sec ? '_' + (f.nx * 2 + f.nz + 3) : ''), name: office ? name : `${name}, ${num} ${street}`, short: name, h: b.h, kind, floors: Math.min(floors, 90), door: W(0, .5), out: [ox, oz], outYaw: Math.atan2(-f.nx, -f.nz), w: f.len, generic: true, entrance: E };
   const [ix, iz] = W(0, .75);
-  E.T = T; addInteract(ix, 1.3, iz, '', () => (E.openA || 0) < -1 ? enterBuilding(T, true) : openEntrance(E), { r: 2.4, dyn: () => (E.openA || 0) < -1 ? `Walk in — ${name}` : `Open the door — ${name}` });
+  E.T = T; ENTRANCES.push({ x: W(0, 1.4)[0], z: W(0, 1.4)[1], name: T.name, short: name, uid, kind }); if (ENTRANCES.length > 3000) ENTRANCES.splice(0, 500); addInteract(ix, 1.3, iz, '', () => (E.openA || 0) < -1 ? enterBuilding(T, true) : openEntrance(E), { r: 2.4, dyn: () => (E.openA || 0) < -1 ? `Walk in — ${name}` : `Open the door — ${name}` });
 }
 // ---------- swinging the entrance door when you go in or come out ----------
 function swingEntrance(E, open, dur, cb) {

@@ -149,11 +149,13 @@ function saveGame(auto) { /* auto: 'preblast' (checkpoint before the bomb) or 'a
     after: typeof AFTER !== 'undefined' && ['hospital', 'mission'].includes(AFTER.phase) ? { phase: AFTER.phase, briefed: !!AFTER.briefed, kit: AFTER.kit, bites: AFTER.bites || 0, infected: !!AFTER.infected, infT: AFTER.infT || 0, vial: !!AFTER.vial, rubble: [...AFTER.rubble], shieldHp: AFTER.shield ? AFTER.shield.hp : null } : null };
   if (S.pre && P.inCar) { const [x, z] = playerXZ(); S.p = { x, y: 0, z, yaw: P.yaw, hp: P.hp }; } /* in a car: on the street where you are (in a building, S.p is already its door) */
   if (typeof BANK !== 'undefined') S.bank = { opened: BANK.opened, taken: [...BANK.taken], heistT: BANK.heistT };
+  if (typeof saveExtras === 'function') saveExtras(S); /* garage, car upgrades, jobs */
   try { localStorage.setItem('cp_save', JSON.stringify(S)); } catch (e) { toast('Could not save — this browser is blocking storage.', 3); return false; }
   toast(auto ? 'Checkpoint saved.' : 'Game saved.', 2); if (!auto) AU.ok(); return true;
 }
 function readSave() { try { return JSON.parse(localStorage.getItem('cp_save') || 'null'); } catch (e) { return null; } }
 function applySave(S) {
+  if (typeof loadExtras === 'function') later(.5, () => loadExtras(S));
   Object.assign(G, { time: S.time, phase: S.phase, raidDone: S.raidDone, raidAt: S.raidAt, money: S.money, spent: S.spent || 0, armor: S.armor, helmet: S.helmet, prim: S.prim, side: S.side, ammo: S.ammo, ifak: S.ifak, kills: S.kills || 0, shots: S.shots || 0, hits: S.hits || 0 });
   G.owned = new Set(S.owned); G.ownedArmor = new Set(S.ownedArmor); G.ownedHelm = new Set(S.ownedHelm);
   Object.assign(P, { x: S.p.x, y: S.p.y, z: S.p.z, yaw: S.p.yaw, hp: S.p.hp });
