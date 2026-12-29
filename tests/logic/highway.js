@@ -6,6 +6,13 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   const log=m=>console.log('T '+m), frame=()=>{ worldTick(1/30); step(1/30); }, run=n=>{for(let i=0;i<n;i++)frame();};
   run(60); log('highway built '+HWY.built+' cars '+(HWY.cars||[]).length+' airport '+AIRPORT.built);
   const hc=(HWY.cars||[])[0]; if(hc) log('deck car at '+hc.x.toFixed(0)+','+hc.z.toFixed(0)+' y '+(hc.y||0).toFixed(2)+' v '+hc.v.toFixed(1));
+  // highway traffic uses the ramps: follow every car for 60 s (sim range moved with it)
+  { const cs=(HWY.cars||[]).slice(), lo=cs.map(()=>99), hi=cs.map(()=>-1), exitB=cs.map(()=>false); for(let i=0;i<30*60;i++){ const k=Math.floor(i/90)%cs.length; P.x=cs[k].x+30; P.z=cs[k].z; frame(); cs.forEach((v,j)=>{ lo[j]=Math.min(lo[j],v.y||0); hi[j]=Math.max(hi[j],v.y||0); if(v.x>1019&&(v.y||0)<4) exitB[j]=true; }); }
+    log('highway cars: y ranges '+cs.map((v,j)=>lo[j].toFixed(0)+'-'+hi[j].toFixed(0)).join(' ')+' took exit 4 '+exitB.filter(Boolean).length+' at '+cs.map(v=>v.x.toFixed(0)+','+v.z.toFixed(0)+'/'+(v.y||0).toFixed(1)).join(' '));
+    if(!cs.some((v,j)=>lo[j]<.5&&hi[j]>8.5)) log('ERR no highway car went both down and up a ramp');
+    if(!exitB.some(Boolean)) log('ERR no car took the exit');
+    if(cs.some(v=>{ const f=floorY(v.x,v.z,v.y||0); return Math.abs(f-(v.y||0))>.6; })) log('ERR a highway car is floating or sunk'); }
+  P.x=1010; P.z=-440;
   // drive up the south ramp
   P.inCar=PCAR; PCAR.x=1010; PCAR.z=-440; PCAR.h=0; PCAR.y=0; PCAR.v=18; placeVehicle(PCAR); KEYS.KeyW=true; let maxY=0;
   for(let i=0;i<30*9;i++){ frame(); maxY=Math.max(maxY,PCAR.y||0); }

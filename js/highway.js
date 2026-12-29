@@ -5,7 +5,7 @@
 //  with barriers and markings, long ramps down to the ground at both ends,
 //  and an interchange at the airport road (z 450): an off-ramp down to the
 //  road on the east side, an on-ramp up from it on the west, the road passing
-//  under the deck. Its own traffic loops the deck. Cars and people use the
+//  under the deck. Its own traffic drives the ramps, the exit and the on-ramp. Cars and people use the
 //  floor system (LEVELS/RAMPS), so you can drive or walk up.
 // ======================================================================
 const HWY = { x0: 1003, x1: 1017, z0: -330, z1: 880, y: 9, built: false, g: null };
@@ -39,10 +39,16 @@ function buildHighway() {
   } finally { scene = prev; }
   scene.add(g); HWY.g = g;
   if (typeof MAPR !== 'undefined') MAPR.push([HWY.x0, HWY.z0, HWY.x1, HWY.z1, '#3a4048']);
-  /* its own traffic: two lanes, turning round on the deck ends */
-  const lane = [[1006.5, HWY.z0 + 12], [1006.5, HWY.z1 - 12], [1013.5, HWY.z1 - 12], [1013.5, HWY.z0 + 12]]; /* northbound on the west lane, southbound on the east */
-  for (let i = 0; i < 6; i++) { try { const V = makeVehicle(pick(['sedan', 'sedan', 'suv', 'van']), pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0xe8e8e6])); V.path = new Path(lane, 10, true); V.s = i * V.path.len / 6; V.spd = rand(22, 28); V.cur = V.spd; V.traffic = true; V.elev = true; V.y = HWY.y;
-    const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; placeVehicle(V); VEH.push(V); TRAFFIC.push(V); HWY.cars = (HWY.cars || []).concat(V); } catch (e) { console.warn('hwy car', e); } }
+  /* its own traffic. Loop A: up the south ramp, the length of the deck, down the north ramp, round on the ground and back the other way.
+     Loop B: the same, but southbound it takes exit 4 down to the airport road, passes under the deck and climbs the on-ramp back up. */
+  const loopA = [[1006.5, -440], [1006.5, 1000], [1004, 1035], [1016, 1035], [1013.5, 1000], [1013.5, -440], [1016, -480], [1004, -480]];
+  const loopB = [[1006.5, 565], [1006.5, 1000], [1004, 1035], [1016, 1035], [1013.5, 1000], [1013.5, 568], [1021.5, 540], [1021.5, 450], [998.5, 450], [998.5, 535]];
+  const plan = [[loopA, 5], [loopB, 3]];
+  for (const [pts, n] of plan) { const path = new Path(pts, 10, true);
+    for (let i = 0; i < n; i++) { try { const V = makeVehicle(pick(['sedan', 'sedan', 'suv', 'van']), pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0xe8e8e6])); V.path = path; V.s = (i + .3) * path.len / n; V.spd = rand(22, 28); V.cur = V.spd; V.traffic = true; V.elev = true;
+      const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.y = hwyStartY(V.x, V.z); placeVehicle(V); VEH.push(V); TRAFFIC.push(V); HWY.cars = (HWY.cars || []).concat(V); } catch (e) { console.warn('hwy car', e); } } }
 }
+/* the road height at a spot, for a car placed there from nothing (on a ramp, the ramp; on the deck, the deck; else the ground) */
+function hwyStartY(x, z) { for (const [x0, x1, zA, zB, yA, yB] of RAMPS) if (x > x0 && x < x1 && z > Math.min(zA, zB) && z < Math.max(zA, zB)) return lerp(yA, yB, clamp((z - zA) / (zB - zA), 0, 1)); return floorY(x, z, 20); }
 function highwayTick() { if (!HWY.built) { if (G && MAT.road && ASSETS.veh && Object.keys(ASSETS.veh).length) buildHighway(); return; } const [px, pz] = playerXZ(); const on = Math.hypot(px - 1010, pz - 275) < 1100 && !(typeof INTERIOR !== 'undefined' && INTERIOR.on); if (HWY.cars) HWY.cars = HWY.cars.filter(V => !V.owned && V !== PCAR && !V.gone); if (HWY.g.visible !== on) { HWY.g.visible = on; for (const V of HWY.cars || []) V.g.visible = on; }
   if (typeof AFTER !== 'undefined' && AFTER.dead) for (const V of HWY.cars || []) if (!V.crashed) { V.crashed = true; V.cur = 0; V.v = 0; } /* the dead city: abandoned where they stopped */ }
