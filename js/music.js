@@ -3,12 +3,25 @@
 //  Music: the car radio. "Helix FM" plays the built-in royalty-free tracks
 //  (assets/music, CC0); "Your playlist" plays a link you paste in Video
 //  Settings — YouTube (playlist or video), Spotify or SoundCloud — through
+//  (or your own music files, added per station and kept in this browser; those play first and also work on claude.ai)
 //  that service's own embedded player. N = next track / station,
 //  Shift+N = radio on/off. Plays in the car (and on foot if you turn
 //  "Music On Foot" on); pauses with the game.
 // ======================================================================
 const MUSIC_TRACKS = [['assets/music/track0.ogg', 'Midnight Cruiser — Zane Little'], ['assets/music/track1.ogg', 'Lofi Loop — omfgdude'], ['assets/music/track2.ogg', 'Chill Lofi — omfgdude']];
-const MUS = { on: true, failed: {}, station: 1, i: 0, el: null, frame: null, frameUrl: '', mood: 'cruise', moodT: 0 };
+const MUS = { on: true, failed: {}, station: 1, i: 0, el: null, frame: null, frameUrl: '', mood: 'cruise', moodT: 0, local: {} };
+/* on claude.ai the game runs in a frame that may not show other sites' players: there, your own music files are the way */
+try { MUS.noEmbed = window.top !== window.self && !/github\.io$|^localhost$|^127\./.test(location.hostname); } catch (e) { MUS.noEmbed = true; }
+/* your own music files, per station, kept in this browser (IndexedDB) — they never leave your computer */
+const MUSDB = { db: null };
+function musDb() { return MUSDB.db || (MUSDB.db = new Promise((res, rej) => { try { const r = indexedDB.open('cp_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } })); }
+function musLoadLocal() { musDb().then(db => { const q = db.transaction('files').objectStore('files').getAll(); q.onsuccess = () => { for (const k in MUS.local) for (const f of MUS.local[k]) URL.revokeObjectURL(f.url); MUS.local = {}; for (const r of q.result) (MUS.local[r.mood] = MUS.local[r.mood] || []).push({ id: r.id, name: r.name.replace(/\.[a-z0-9]+$/i, ''), url: URL.createObjectURL(r.blob) }); MUS.locKey = null; if (typeof musLocalDraw === 'function') musLocalDraw(); }; }).catch(() => {}); }
+function musAddFiles(mood, files) { const list = [...files].filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|ogg|wav|flac|aac|opus|webm)$/i.test(f.name)); if (!list.length) return;
+  for (const f of list) (MUS.local[mood] = MUS.local[mood] || []).push({ name: f.name.replace(/\.[a-z0-9]+$/i, ''), url: URL.createObjectURL(f) }); MUS.locKey = null; MUS.station = 1;
+  musDb().then(db => { const st = db.transaction('files', 'readwrite').objectStore('files'); for (const f of list) st.add({ mood, name: f.name, blob: f }); }).catch(() => toast('♪ Added for this session (your browser won\'t keep them).', 3)); }
+function musClear(mood) { for (const f of MUS.local[mood] || []) URL.revokeObjectURL(f.url); MUS.local[mood] = []; MUS.locKey = null;
+  musDb().then(db => { const st = db.transaction('files', 'readwrite').objectStore('files'), q = st.getAll(); q.onsuccess = () => { for (const r of q.result) if (r.mood === mood) st.delete(r.id); }; }).catch(() => {}); }
+musLoadLocal();
 /* three stations that follow what you're doing: cruising around, committing crimes, running from the police */
 const MOODS = [['cruise', 'Cruising'], ['crime', 'Crime'], ['chase', 'Chase'], ['indoor', 'Indoors (24% volume)']];
 const MOOD_DEFAULT = { cruise: 'https://music.youtube.com/playlist?list=PLPw6o4Kt07uE', crime: 'https://music.youtube.com/playlist?list=PLbq0UAar-mnU', chase: 'https://music.youtube.com/playlist?list=PLU6BKp6LFocg' };
@@ -38,7 +51,14 @@ function musicIndoors() { return typeof INTERIOR !== 'undefined' && INTERIOR.on 
 function musicTick() {
   if (G && !G.paused) moodTick(1 / 60);
   const indoor = musicIndoors(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(MUS.mood);
-  const ext = (indoor || MUS.station === 1) && u && !MUS.failed[u] && musicEmbed(u), vol = clamp(VIDEO.music, 0, 1) * (indoor ? .24 : 1);
+  const mk = indoor ? 'indoor' : MUS.mood, loc = MUS.station === 1 || indoor ? (MUS.local[mk] && MUS.local[mk].length ? MUS.local[mk] : null) : null;
+  if (loc) { if (MUS.frame) musicFrameClose(); if (!MUS.el) { MUS.el = new Audio(); MUS.el.addEventListener('ended', () => musicNext(true)); }
+    MUS.el.volume = clamp(VIDEO.music * (indoor ? .24 : P.inCar ? 1 : .7), 0, 1);
+    if (want) { if (MUS.locKey !== mk || !MUS.el.src) { MUS.locKey = mk; MUS.locI = Math.floor(Math.random() * loc.length); MUS.el.src = loc[MUS.locI].url; toast('♪ ' + loc[MUS.locI].name, 2.2); } if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause();
+    return; }
+  if (MUS.locKey) { MUS.locKey = null; if (MUS.el) MUS.el.src = MUSIC_TRACKS[MUS.i][0]; }
+  if (MUS.noEmbed && want && u && musicEmbed(u) && !MUS.toldEmbed) { MUS.toldEmbed = true; toast('♪ Playlists from YouTube/Spotify can\'t play inside claude.ai. Add your own music files in Options → Video → Your stations. Playing Helix FM.', 6); }
+  const ext = !MUS.noEmbed && (indoor || MUS.station === 1) && u && !MUS.failed[u] && musicEmbed(u), vol = clamp(VIDEO.music, 0, 1) * (indoor ? .24 : 1);
   /* built-in radio (also the fallback when an outside player can't start) */
   if (!MUS.el) { MUS.el = new Audio(); MUS.el.preload = 'none'; MUS.el.addEventListener('ended', () => musicNext(true)); }
   MUS.el.volume = clamp(indoor ? .24 : VIDEO.music * (P.inCar ? 1 : .7), 0, 1);
@@ -71,6 +91,7 @@ function ytShow(on) { const f = MUS.frame; MUS.shown = on && !!f; let tip = docu
 /* any click or key in the game is a chance to start a stalled player */
 addEventListener('pointerdown', () => { if (MUS.frame && MUS.api && !MUS.playing) ytSend('playVideo'); }, true);
 function musicNext(auto) {
+  if (MUS.locKey && MUS.local[MUS.locKey] && MUS.local[MUS.locKey].length && (auto || MUS.station === 1)) { const L = MUS.local[MUS.locKey]; MUS.locI = (MUS.locI + 1) % L.length; MUS.el.src = L[MUS.locI].url; if (musicWanted()) MUS.el.play().catch(() => {}); toast('♪ ' + L[MUS.locI].name, 2.2); return; }
   if (!auto && musicEmbed(moodUrl(MUS.mood) || '')) { MUS.station = 1 - MUS.station; toast(MUS.station ? '♪ Your playlists — ' + MOODS.find(m => m[0] === MUS.mood)[1] : '♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5); return; }
   MUS.i = (MUS.i + 1) % MUSIC_TRACKS.length; if (MUS.el) { MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (musicWanted()) MUS.el.play().catch(() => {}); } if (!auto) toast('♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5);
 }
@@ -81,6 +102,12 @@ addEventListener('keydown', e => { if (!G || G.ended || G.ui || G.paused || e.re
   const box = document.createElement('div'); box.style.cssText = 'grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px';
   box.innerHTML = '<div style="grid-column:1/-1;opacity:.8">Your stations (YouTube / Spotify / SoundCloud links). The radio switches between them by what you\'re doing; N swaps to Helix FM.</div>' +
     MOODS.map(([m, n]) => `<span>${n}</span><input data-mood="${m}" style="min-width:0;padding:7px;background:#11161b;color:#e8eef2;border:1px solid #3a4652;border-radius:6px" placeholder="https://www.youtube.com/playlist?list=…">`).join('') + '<span></span><button id="plsave">Save stations</button>';
+  const fb = document.createElement('div'); fb.style.cssText = 'grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:10px';
+  fb.innerHTML = '<div style="grid-column:1/-1;opacity:.8">Your own music files (MP3, M4A, OGG, WAV…). These play first, and work everywhere — including inside claude.ai, where YouTube and Spotify players are blocked. They stay on this computer.</div>' +
+    MOODS.map(([m, n]) => `<span>${n}</span><span id="mcount_${m}" style="opacity:.75"></span><span><label style="cursor:pointer;padding:6px 10px;border:1px solid #3a4652;border-radius:6px;display:inline-block">Add files<input type="file" accept="audio/*" multiple data-fmood="${m}" hidden></label> <button data-cmood="${m}">Clear</button></span>`).join('');
+  body.appendChild(fb); window.musLocalDraw = () => { for (const [m] of MOODS) { const e = $('mcount_' + m); if (e) { const L = MUS.local[m] || []; e.textContent = L.length ? `${L.length} song${L.length > 1 ? 's' : ''}: ` + L.slice(0, 3).map(f => f.name).join(', ') + (L.length > 3 ? '…' : '') : 'none'; } } }; musLocalDraw();
+  fb.querySelectorAll('input[data-fmood]').forEach(el => { el.onchange = () => { musAddFiles(el.dataset.fmood, el.files); el.value = ''; musLocalDraw(); }; });
+  fb.querySelectorAll('button[data-cmood]').forEach(el => { el.onclick = () => { musClear(el.dataset.cmood); musLocalDraw(); }; });
   body.appendChild(box); box.querySelectorAll('input[data-mood]').forEach(el => { el.value = moodUrl(el.dataset.mood) || ''; });
   $('plsave').onclick = () => { let bad = null; box.querySelectorAll('input[data-mood]').forEach(el => { const v = el.value.trim(); if (v && !musicEmbed(v)) bad = el.dataset.mood; });
     if (bad) { $('otip').textContent = `The ${bad} link isn't a YouTube, Spotify or SoundCloud playlist or track link.`; return; }
