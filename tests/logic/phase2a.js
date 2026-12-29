@@ -16,7 +16,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
       if(!tg||!(tg.hp<th)) log('ERR punch did not land'); }
     // rob a person
     Object.assign(WANTED,{stars:0,hot:false,cold:false}); const v=ACTORS.find(a=>a.alive&&!a.gone&&a.team==='civ'&&!a.clerk&&a!==civ);
-    if(v){ G.money=100; INV.add&&0; equip(G.side||'g17'); G.cur='side'; P.x=v.x; P.z=v.z+2.5; G.aimAt=v; const t=robTarget(); log('rob target '+!!t); robNow(); run(30*2); log('robbed person: money 100 -> '+G.money+' hands up '+v.scaredPose); if(!(G.money>100)) log('ERR robbery paid nothing'); }
+    if(v){ G.money=100; INV.add&&0; equip(G.side||'g17'); G.cur='side'; P.x=v.x; P.z=v.z+2.5; G.aimAt=v; P.ads=1; const t=robTarget(); log('rob target '+!!t); robNow(); run(30*2); log('robbed person: money 100 -> '+G.money+' hands up '+v.scaredPose); if(!(G.money>100)) log('ERR robbery paid nothing'); }
     // climb a low wall: build one in front of the player
     P.x=1000; P.z=1000; P.y=0; P.yaw=0; const b=solid(999,0,999.0,1001,1.2,999.35,{}); const ok=tryClimb(); for(let i=0;i<60;i++){ climbTick(1/30); } log('climb started '+ok+' now at z '+P.z.toFixed(2)+' (wall at 999.2) y '+P.y.toFixed(2));
     if(!(P.z<999.0)) log('ERR did not climb over');

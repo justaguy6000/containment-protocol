@@ -316,7 +316,7 @@ function ambPromote(px, pz) {
   for (let i = AMB.released.length - 1; i >= 0; i--) { const a = AMB.released[i]; if (a.gone || Math.abs(a.x - px) + Math.abs(a.z - pz) > 260) { if (!a.gone) removeActor(a); AMB.released.splice(i, 1); } }
 }
 function ambPromoteCar(c) {
-  if (typeof pickVehicleModel === 'function') pickVehicleModel.force = c.model;
+  if (typeof pickVehicleModel === 'function') pickVehicleModel.force = (AMB_TYPE[c.model] === 'sedan' || AMB_TYPE[c.model] === 'suv') && c.model !== 'taxi' && Math.random() < .4 ? null : c.model; /* some nearby traffic becomes the newer cars */
   const V = makeVehicle(AMB_TYPE[c.model] || 'sedan', c.hex != null ? c.hex : undefined); pickVehicleModel.force = null;
   if (c.model === 'cop') { V.patrol = true; V.lightsOn = false; }
   V.amb = c; V.traffic = true; V.cur = c.v; V.v = c.v; V.x = c.x; V.z = c.z; V.h = c.h; placeVehicle(V); VEH.push(V); c.V = V; AMB.carProm.add(c);

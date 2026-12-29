@@ -18,7 +18,7 @@ const PROP_FILES = { hydrant: ['fire_hydrant', .82], trash: ['metal_trash_can', 
   chemset: ['chemistry_set', 0], crate: ['plastic_crate_01', 0], box: ['cardboard_box_01', 0], ammo: ['ammo_box', 0], milcrate: ['wooden_military_crate', 0], clipboard: ['clipboard', 0],
   plant3: ['potted_plant_02', 0], projector: ['projector_screen', 0], microwave: ['vintage_microwave', .32], stool: ['metal_stool_01', .7], seclight: ['security_light', 0],
   ubox1: ['utility_box_01', 0], ubox2: ['utility_box_02', 0], aircon: ['exterior_aircon_unit', 0], manhole: ['water_manhole_cover', 0], carcover: ['covered_car', 0], tyre: ['old_tyre', 0],
-  shutter: ['rollershutter_door', 0], barrier2: ['concrete_road_barrier_02', 0], hedge: ['shrub_02', 0], treeM: ['linden_tree', 7.5] };
+  shutter: ['rollershutter_door', 0], barrier2: ['concrete_road_barrier_02', 0], hedge: ['shrub_02', 0], treeM: ['linden_tree', 7.5], scooter: ['scooter', 1.15], bicycle: ['bicycle', 1.05] };
 const TEX_FILES = ['asphalt_02', 'concrete_pavement', 'concrete_tile_facade', 'brick_wall_001', 'painted_plaster_wall', 'floor_tiles_04', 'sparse_grass', 'metal_plate', 'rectangular_facade_tiles', 'concrete', 'asphalt_04',
   // building fronts baked from Poly Haven's modular facade kits (real 3D window modules rendered to textures)
   'kit_apt_double', 'kit_brick_grid', 'kit_apt_large', 'kit_brick_double',

@@ -8,13 +8,16 @@
 //  real ones too.
 // ======================================================================
 const VEHICLE_FILES = ['fairheaven', 'cop', 'negotiator', 'lct95', 'shvan', 'armored', 'taxi', 'ambulance', 'riverside', 'kiri'];
-const VEHICLE_MODELS = { sedan: ['fairheaven', 'negotiator', 'riverside', 'kiri', 'fairheaven', 'taxi'], police: ['cop'], interceptor: ['negotiator'], suv: ['shvan'], van: ['lct95', 'shvan', 'ambulance'], swat: ['armored'] };
+/* newer real-world cars (Sketchfab, CC-BY / CC-BY-NC-SA): fronts on +z in the files, so turned a quarter and scaled to their real length */
+const VEHICLE_EXTRA = { x_model3: { len: 4.69 }, x_corolla: { len: 4.55 }, x_smart: { len: 2.7 }, x_cybertruck: { len: 5.68, oneOfTwo: true }, x_escalade: { len: 5.7 } };
+const VEHICLE_MODELS = { sedan: ['fairheaven', 'negotiator', 'riverside', 'kiri', 'fairheaven', 'taxi', 'x_model3', 'x_corolla', 'x_smart', 'x_model3'], police: ['cop'], interceptor: ['negotiator'], suv: ['shvan', 'x_cybertruck', 'x_escalade', 'x_escalade'], van: ['lct95', 'shvan', 'ambulance'], swat: ['armored'] };
 const NO_TINT = new Set(['cop', 'taxi', 'ambulance', 'armored']);
 const VEH_NEAR = 45, _vfr = new THREE.Frustum(), _vpm = new THREE.Matrix4(), _vsp = new THREE.Sphere();
 function loadVehicleModels(gl, start, done, prog) {
   ASSETS.veh = {};
   setTimeout(() => gl.load('assets/vehicles/semi.glb', g => { try { ASSETS.semi = prepSemi(g.scene); } catch (e) { console.warn(e); } }), 12000); // only the ending needs it
   for (const n of VEHICLE_FILES) { start(); gl.load('assets/vehicles/' + n + '.glb', g => { try { ASSETS.veh[n] = prepVehicle(g.scene, n); } catch (e) { console.warn('vehicle prep', n, e); } done(); }, prog && prog('veh_' + n), () => done()); }
+  for (const n in VEHICLE_EXTRA) { start(); gl.load('assets/vehicles/' + n + '.glb', g => { try { const M = prepVehicle(normExtraVehicle(g.scene, VEHICLE_EXTRA[n]), n); M.sizeFromModel = true; ASSETS.veh[n] = M; } catch (e) { console.warn('vehicle prep', n, e); } done(); }, prog && prog('veh_' + n), () => done()); }
 }
 function prepVehicle(root, name) {
   root.updateMatrixWorld(true);
@@ -50,8 +53,14 @@ function prepVehicle(root, name) {
 }
 function pickVehicleModel(type) { const L = VEHICLE_MODELS[type]; if (!L || !ASSETS.veh) return null; if (pickVehicleModel.force && ASSETS.veh[pickVehicleModel.force]) return ASSETS.veh[pickVehicleModel.force]; /* a crowd car becoming real keeps its model */ const n = pick(L); return ASSETS.veh[n] || null; }
 // called by makeVehicle once the light procedural car exists: add the real model alongside it
+/* a downloaded car in its own frame → the game's: front +x, real length; keep only one if the file holds a pair */
+function normExtraVehicle(root, cfg) {
+  root.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(root);
+  if (cfg.oneOfTwo) { const mid = (b.min.x + b.max.x) / 2, kill = []; root.traverse(o => { if (o.isMesh) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (c.x > mid) kill.push(o); } }); for (const o of kill) o.parent.remove(o); root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); }
+  const s = cfg.len / Math.max(b.max.z - b.min.z, .001), w = new THREE.Group(); w.add(root); root.scale.multiplyScalar(s); w.rotation.y = Math.PI / 2; /* +z (front) → +x */ w.updateMatrixWorld(true); return w;
+}
 function attachVehicleModel(V, type, color, loList) {
-  const M = pickVehicleModel(type); if (!M) return;
+  const M = pickVehicleModel(type); if (!M) return; if (M.sizeFromModel) { V.l = M.len; V.w = M.wid; } /* collision box from the real car */
   const hi = [];
   for (const p of M.parts) {
     let mat = p.mat;

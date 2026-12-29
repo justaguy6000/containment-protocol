@@ -32,7 +32,7 @@ function sndBuf(buf, x, z, vol, range, rate) {
 }
 /* play one of a family of samples (glass_break → any glass_break_N) */
 function sfx(name, x, z, vol = 1, range = 60, rate) {
-  const keys = SND.buf[name] ? [name] : SFX_FILES.filter(n => n.startsWith(name + '_') && SND.buf[n]); if (!keys.length) return false;
+  const keys = SND.buf[name] ? [name] : SFX_FILES.filter(n => n.startsWith(name) && /^_?\d+$/.test(n.slice(name.length)) && SND.buf[n]); if (!keys.length) return false;
   return sndBuf(SND.buf[pick(keys)], x, z, vol, range, rate || rand(.94, 1.06));
 }
 /* a person says something out loud: a voiced line from the category, matching their voice, with a subtitle */
@@ -41,7 +41,7 @@ function voiceLine(a, cat, opts) {
   if (now - SND.lastVoice < (opts.force ? 300 : 1100)) return false; if (a && a.voiceT && now < a.voiceT && !opts.force) return false;
   const x = a ? a.x : null, z = a ? a.z : null; if (a && Math.hypot(x - camera.position.x, z - camera.position.z) > (opts.range || 30)) return false;
   const want = cat === 'police' ? null : a && a.m && a.m.fem ? 'f' : 'm';
-  let list = SND.voices[cat].filter(v => !want || v.g === want); if (!list.length) list = SND.voices[cat];
+  let list = SND.voices[cat].filter(v => (!want || v.g === want) && (!opts.filter || opts.filter(v.t))); if (!list.length) list = SND.voices[cat].filter(v => !opts.filter || opts.filter(v.t)); if (!list.length) return false;
   if (a && a.voiceIdx == null) a.voiceIdx = Math.floor(Math.random() * 97);
   const v = list.length > 1 && a ? list[(a.voiceIdx + Math.floor(Math.random() * list.length)) % list.length] : pick(list);
   const play = b => { sndBuf(b, x, z, opts.vol || 1, opts.range || 30); };

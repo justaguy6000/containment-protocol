@@ -46,9 +46,9 @@ function ragApply(a, R) {
 /* called from animateAvatar for the dead; returns false to fall back to the old fall */
 function ragdollStep(a, dt) {
   if (a.ragFail) return false;
-  if (!a.rag) { a.rag = ragInit(a); if (!a.rag) { a.ragFail = true; return false; } a.m.mixer.stopAllAction(); if (!a.bled && typeof bloodPool === 'function') { a.bled = true; bloodPool(a.x, a.z, a.y); } }
-  const R = a.rag; if (!R.sleep) { R.t += dt; ragSim(R, Math.min(dt, 1 / 20)); if (R.t > 4) R.sleep = true; }
-  ragApply(a, R); return true;
+  if (!a.rag) { a.rag = ragInit(a); if (!a.rag) { a.ragFail = true; return false; } a.m.mixer.stopAllAction(); if (a.m.gun) a.m.gun.visible = false; if (!a.bled && typeof bloodPool === 'function') { a.bled = true; bloodPool(a.x, a.z, a.y); } }
+  const R = a.rag; if (R.done) return true; if (!R.sleep) { R.t += dt; ragSim(R, Math.min(dt, 1 / 20)); if (R.t > 4) R.sleep = true; }
+  ragApply(a, R); if (R.sleep) { R.done = true; a.x = R.pts.pelvis.p.x; a.z = R.pts.pelvis.p.z; } return true; /* settled: last pose kept, no more per-frame work */
 }
 /* remember which way the killing blow came from */
 { const _da = damageActor; damageActor = function (a, dmg, src) { if (a && a.alive) { let dx = a.x - (P.inCar && PCAR ? PCAR.x : P.x), dz = a.z - (P.inCar && PCAR ? PCAR.z : P.z); if (src === 'car' && PCAR) { dx = Math.sin(PCAR.h); dz = Math.cos(PCAR.h); }
