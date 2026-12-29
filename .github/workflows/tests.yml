@@ -6,6 +6,9 @@ on:
       shots:
         description: 'Screenshot views to render (space separated; see tests/shots/views.js)'
         default: 'storesSt downtownSt entrOpen flatL flatK office liftOut nightSt rainSt vmGun cut8 cut17'
+      qs:
+        description: 'Extra URL params for the shots (e.g. &nohud=1&crowd=0.5)'
+        default: ''
 jobs:
   logic:
     runs-on: ubuntu-latest
@@ -28,14 +31,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3]
+        part: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-      - name: Render screenshots (part ${{ matrix.part }} of 4)
+      - name: Render screenshots (part ${{ matrix.part }} of 6)
         run: |
           V="${{ github.event.inputs.shots || 'storesSt downtownSt entrOpen flatL flatK office liftOut nightSt rainSt vmGun cut8 cut17' }}"
-          set -- $V; mine=""; i=0; for v in "$@"; do [ $((i % 4)) = ${{ matrix.part }} ] && mine="$mine $v"; i=$((i+1)); done
-          [ -n "$mine" ] && NICE= tests/run-shots.sh $mine || echo nothing to render
+          set -- $V; mine=""; i=0; for v in "$@"; do [ $((i % 6)) = ${{ matrix.part }} ] && mine="$mine $v"; i=$((i+1)); done
+          [ -n "$mine" ] && QS="${{ github.event.inputs.qs }}" NICE= tests/run-shots.sh $mine || echo nothing to render
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.part }}', path: 'out/shots/*.png' }
