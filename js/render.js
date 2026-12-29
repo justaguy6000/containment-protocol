@@ -16,6 +16,14 @@ function gpuTier() {
   if (/Intel|UHD|Iris|Vega [3-8]\b|Radeon\(TM\) Graphics|Adreno|Mali|Apple GPU/i.test(r)) return 'mid';
   return 'high';
 }
+/* the GPU gave up (driver reset, usually an overloaded old GPU): say so, and when the browser hands the context back, come back lighter */
+function watchContext() {
+  if (!renderer || watchContext.on) return; watchContext.on = true; const cv = renderer.domElement;
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); let el = $('gpulost'); if (!el) { el = document.createElement('div'); el.id = 'gpulost'; el.style.cssText = 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0c0f12;color:#e8eef2;font:600 20px Barlow,Arial;text-align:center;padding:2em'; document.body.appendChild(el); }
+    el.innerHTML = 'Your graphics card reset (too much on screen for it).<br><span style="font-weight:400;font-size:16px;opacity:.8">Waiting for it to come back — the game will continue on lighter settings. If nothing happens in ~10 s, press Esc and lower Render distance / Infected in Video settings, or reload.</span>'; el.hidden = false; });
+  cv.addEventListener('webglcontextrestored', () => { const el = $('gpulost'); if (el) el.hidden = true;
+    try { VIDEO.render = Math.max(3, (VIDEO.render || 6) - 2); VIDEO.infected = Math.min(VIDEO.infected != null ? VIDEO.infected : 24, 8); setQuality('low', 'gpu reset'); } catch (e) {} if (typeof toast === 'function') toast('Graphics restored on lighter settings.', 4); });
+}
 function setQuality(q, why) {
   if (!renderer || !scene) return; QUALITY.cur = q;
   const recompile = () => { scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); if (vmScene) vmScene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); };

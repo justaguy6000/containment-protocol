@@ -1,7 +1,7 @@
 <script>
 window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c);
 const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabled){setTimeout(__go,300);return;}
- try{ const v=location.hash.slice(1); document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q==='mid'));
+ try{ if(/low=1/.test(location.search)){ QUALITY.tier='low'; console.log('OK view forcing low tier'); } if(/novtf/.test(location.search)&&renderer){ renderer.capabilities.floatVertexTextures=false; console.log('DIAG bone texture OFF'); } const v=location.hash.slice(1); if(!/watch/.test(location.search)) document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q==='mid'));
   const eng=['ctrl','panel','hall','hallfloor','turb'].includes(v); document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.r===(eng?'engineer':'guard')));
   VIDEO.render=+(new URLSearchParams(location.search).get('rd')||4); VIDEO.builder='threaded';
   $('pname').value='Alex'; startGame(); G.paused=false; INPUT.locked=true; damagePlayer=()=>{};
@@ -76,6 +76,20 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='afterBlast'){ goD(150,330); at(150,330,0,630,630,.2); run(5); aftermathStart(); run(80); window.step=()=>{}; }
   if(v==='afterCollapse'){ goD(450,410); at(450,410,0,640,640,.3); run(5); shockwaveHitsPlayer=()=>{}; aftermathStart(); for(let i=0;i<26;i++) run(30); AFTER.shake=null; window.step=()=>{}; }
   const afterReady=(cb,n=0)=>{ for(let i=0;i<3;i++) step(1/30); if(INTERIOR.on&&AFTER.phase==='hospital'&&ASSETS.inf&&Object.keys(ASSETS.inf).length>=6) cb(); else if(n<300) setTimeout(()=>afterReady(cb,n+1),60); };
+  if(v==='zpose'||v==='zpose2'){ AFTER.phase='blast'; aftermathWake(); const ready=(n=0)=>{ if(INTERIOR.on&&AFTER.phase==='hospital'&&ASSETS.inf&&Object.keys(ASSETS.inf).length>=6&&ASSETS.inf.zr4&&('run' in ASSETS.inf.zr4.def||n>200)){ go(); } else setTimeout(()=>ready(n+1),80); };
+    const go=()=>{ for(let i=0;i<3;i++) step(1/30); closeUI(); exitInteriorNow(); goD(560,-92); AFTER.lying=0; AFTER.spawnT=99; at(560,-92,0,560,-80,.04); run(150); for(const V of VEH) if(Math.hypot(V.x-560,V.z-86)<14) V.g.visible=false; console.log('OK view sky h='+SKY.h.toFixed(1)+' after='+SKY.after+' rain='+SKY.rain.toFixed(2)+' sun='+SUN.intensity.toFixed(2)+' hemi='+HEMI.intensity.toFixed(2)+' fires='+(AFTER.fires||[]).length+' grimed='+!!AFTER.grimed+' dead='+AFTER.dead); P.pitch=.04; camera.rotation.set(0,0,0);
+      const list=[['zr1','normal'],['zr2','axe'],['zr3','runner'],['zr4','weak'],['zr5','normal'],['zhaz','shield']]; const T0=v==='zpose'?.35:.9;
+      list.forEach(([m,t],i)=>{ const keep=INF_TYPES[t].models; INF_TYPES[t].models=[m]; const z=spawnInfected(t,560-6.2+i*2.5,-86.5,0); INF_TYPES[t].models=keep; if(!z) return; z.h=Math.PI/2; z.g.position.set(z.x,0,z.z); z.g.rotation.y=z.h; z.state='frozen'; playInf(z,'run'); z.mixer.update(T0); z.g.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(z.g); console.log('OK view zpose '+m+' clip '+(z.cur&&z.cur.getClip().name)+' inScene '+(z.g.parent===scene)+' vis '+z.g.visible+' box '+bb.min.toArray().map(q=>q.toFixed(1))+' / '+bb.max.toArray().map(q=>q.toFixed(1))); });
+      window.step=()=>{}; };
+    ready(); }
+  if(v==='zdiag'||v==='grab'){ AFTER.phase='blast'; aftermathWake(); const ready=(n=0)=>{ if(INTERIOR.on&&AFTER.phase==='hospital'&&ASSETS.inf&&Object.keys(ASSETS.inf).length>=6&&ASSETS.infRunMixamo!==undefined&&ASSETS.inf.zr4&&('run' in ASSETS.inf.zr4.def||n>200)){ go(); } else setTimeout(()=>ready(n+1),80); };
+    const go=()=>{ for(let i=0;i<3;i++) step(1/30); closeUI(); AFTER.briefed=true; exitInteriorNow(); giveKit('akm','g17',6,{}); goD(560,-92); AFTER.lying=0; at(560,-92,0,560,-60,.05); run(20); P.pitch=.02; camera.rotation.set(0,0,0); AFTER.spawnT=99;
+      const types=['normal','runner','axe','weak','shield','pistol']; for(let k=0;k<6;k++) spawnInfected(types[k],548+k*4.5,-68,0); for(const z of AFTER.inf){ z.state='chase'; z.alerted=9; }
+      const d0=AFTER.inf.map(z=>Math.hypot(z.x-P.x,z.z-P.z));
+      if(v==='grab'){ run(10); const z=AFTER.inf[0]; z.x=P.x; z.z=P.z+1.2; startGrab(z); run(15); console.log('OK view grab: grabbed '+!!AFTER.grabbed+' cam '+camera.position.toArray().map(q=>q.toFixed(2))+' near '+camera.near+' hitflash '+getComputedStyle($('hitflash')).opacity+' fade '+$('fade').style.opacity+' crack '+($('aftcrack')?$('aftcrack').style.opacity:'-')+' vign '+getComputedStyle($('vign')).opacity+' flash '+(typeof SKY!=='undefined'?SKY.flash:'')); window.step=()=>{}; return; }
+      run(24); AFTER.inf.forEach((z,i)=>{ const c=z.cur&&z.cur.getClip(); console.log('OK view zdiag '+z.model+'/'+z.type+' state '+z.state+' clip '+(c&&c.name)+' runIs '+(z.act.run&&z.act.run.getClip().name)+' fake '+z.fakeRun+' moved '+(d0[i]-Math.hypot(z.x-P.x,z.z-P.z)).toFixed(2)+' m in 0.8 s, ts '+(z.cur&&z.cur.getEffectiveTimeScale().toFixed(2))+' w '+(z.cur&&z.cur.getEffectiveWeight().toFixed(2))); });
+      console.log('OK view zdiag defs '+Object.keys(ASSETS.inf).map(n=>n+':'+(ASSETS.inf[n].def.run||'-')).join(' ')); window.step=()=>{}; };
+    ready(); }
   if(v==='ward'||v==='checkpoint'||v==='deadSt'){ AFTER.phase='blast'; aftermathWake(); afterReady(()=>{
     if(v==='ward'){ for(let i=0;i<150;i++) step(1/30); closeUI(); const d=AFTER.doc; at(P.x,P.z,0,d.x,d.z,.12); AFTER.lying=0; for(let i=0;i<5;i++) step(1/30); window.step=()=>{}; return; }
     closeUI(); AFTER.briefed=true; exitInteriorNow(); giveKit('akm','g17',6,{});

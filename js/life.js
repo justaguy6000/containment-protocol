@@ -16,7 +16,8 @@ function todStr(h) { h = h == null ? SKY.h : h; const H = Math.floor(h), M = Mat
 function dayK() { const el = Math.sin((SKY.h - 6) / 12 * Math.PI); return clamp((el + .08) / .3, 0, 1); }
 const _skyC = new THREE.Color(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
 function skyTick(dt) {
-  SKY.h = (SKY.h + dt / 60) % 24; // one game hour per real minute
+  if (SKY.after) { SKY.h = 22.4; SKY.tc = 1; SKY.tr = .85; SKY.next = 99; } /* the dead city: always night, always raining */
+  else SKY.h = (SKY.h + dt / 60) % 24; // one game hour per real minute
   SKY.next -= dt / 60;
   if (SKY.next <= 0) { SKY.next = rand(2, 5); const r = Math.random(); SKY.tc = r < .5 ? rand(0, .25) : r < .8 ? rand(.45, .8) : 1; SKY.tr = SKY.tc > .95 ? rand(.45, 1) : 0; }
   SKY.cloud += clamp(SKY.tc - SKY.cloud, -dt * .012, dt * .012); SKY.rain += clamp(SKY.tr - SKY.rain, -dt * .025, dt * .025);
@@ -47,7 +48,7 @@ function applySky(dt) {
   // image-based light follows the daylight; lamps, headlights and windows glow at night
   SKY.envT -= dt; if (SKY.envT <= 0 && (Math.abs(k - (SKY.envK || -1)) > .03 || Math.abs(cl - (SKY.envC || -1)) > .05)) { SKY.envT = 4; SKY.envK = k; SKY.envC = cl; const seen = new Set(); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) if (m && m.isMeshStandardMaterial && !seen.has(m)) { seen.add(m); if (m.userData.env0 == null) m.userData.env0 = m.envMapIntensity; m.envMapIntensity = m.userData.env0 * (.1 + .9 * k) * (1 - .3 * cl); } }); }
   const night = 1 - k;
-  if (MAT.lamp) { if (!MAT.lamp.userData.c0) MAT.lamp.userData.c0 = MAT.lamp.color.clone(); MAT.lamp.color.copy(MAT.lamp.userData.c0).multiplyScalar(.5 + night * 2.2); }
+  if (MAT.lamp) { if (!MAT.lamp.userData.c0) MAT.lamp.userData.c0 = MAT.lamp.color.clone(); MAT.lamp.color.copy(MAT.lamp.userData.c0).multiplyScalar(SKY.after ? .25 : .5 + night * 2.2); } /* the power is out after the bomb */
   if (KM.emit) KM.emit.color.setScalar(3 + night * 6);
   // wet streets
   if (!SKY.wet) SKY.wet = ['road', 'asphalt', 'sidewalk', 'lot', 'inter'].filter(n => MAT[n]).map(n => [MAT[n], MAT[n].roughness, MAT[n].color.clone()]);
@@ -86,6 +87,7 @@ function rainTick(dt) {
 }
 // at night outdoors the light pool hangs under the nearest street lamps
 function nightLamps(cx, cz) {
+  if (SKY.after && typeof fireLights === 'function') return fireLights(cx, cz); /* no street lamps after the bomb: the light pool hangs at the nearest fires */
   const night = 1 - dayK(); if (night < .2 || !WORLD.propReg.lamp) return false;
   const L = []; for (const [id, list] of WORLD.propReg.lamp) { const rec = DIST.built[id]; if (!rec || !rec.group.visible) continue; for (const e of list) { const d = (e[0] - cx) ** 2 + (e[2] - cz) ** 2; if (d < 1600) L.push([d, e]); } }
   L.sort((a, b) => a[0] - b[0]);

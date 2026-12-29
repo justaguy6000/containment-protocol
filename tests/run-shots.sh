@@ -11,6 +11,6 @@ open('out/shots.html','w').write(src)
 PY
 CHROME=${CHROME:-google-chrome}; NICE=${NICE:-nice}
 for v in "$@"; do
-  timeout ${TIMEOUT:-900} $NICE $CHROME --headless=new --no-sandbox --user-data-dir=$PWD/out/prof_shot_$v --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --enable-logging=stderr --v=0 --window-size=1280,720 --virtual-time-budget=${VT:-40000} --screenshot=$PWD/out/shots/$v.png "file://$PWD/out/shots.html?rd=${RD:-4}#$v" 2>&1 | grep -oE '"(OK view|ERR).*' | sed 's/", source.*//'
+  timeout ${TIMEOUT:-900} $NICE $CHROME --headless=new --no-sandbox --user-data-dir=$PWD/out/prof_shot_$v --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --enable-logging=stderr --v=0 --window-size=1280,720 --virtual-time-budget=${VT:-40000} --screenshot=$PWD/out/shots/$v.png "file://$PWD/out/shots.html?rd=${RD:-4}${QS}#$v" 2>&1 | grep -oE '"(OK view|ERR).*' | sed 's/", source.*//'
   [ -f out/shots/$v.png ] && echo "saved out/shots/$v.png" || echo "!! no screenshot for $v"
 done

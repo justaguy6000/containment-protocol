@@ -45,22 +45,58 @@ function loadAftermath() {
   const one = (url, fn) => new Promise(res => gl.load(url, g => { try { fn(g); } catch (e) { console.warn('aftermath asset', url, e); } res(); }, undefined, () => res()));
   return AFT_LOADING = Promise.all([
     ...Object.keys(INF_DEF).map(n => one('assets/infected/' + n + '.glb', g => { ASSETS.inf[n] = prepInfected(n, g); })),
-    ...Object.keys(AFT_PROPS).map(n => one('assets/after/' + n + '.glb', g => { ASSETS.aft[n] = g.scene; if (n === 'revolver' && typeof prepGunModel === 'function') ASSETS.guns.r357 = prepGunModel(g.scene); })),
-    one('assets/infected/anim_run_mixamo.glb', g => { ASSETS.infRunMixamo = g.animations[0]; }),
-  ]).then(() => { try { buildRunClips(); } catch (e) { console.warn('run clips', e); } });
+    ...Object.keys(AFT_PROPS).map(n => one('assets/after/' + n + '.glb', g => { ASSETS.aft[n] = n === 'shield' ? oneShield(g.scene) : g.scene; if (n === 'revolver' && typeof prepGunModel === 'function') ASSETS.guns.r357 = prepGunModel(g.scene); })),
+    one('assets/infected/anim_run_mixamo.glb', g => { ASSETS.infRunMixamo = g.animations[0]; ASSETS.infRunRoot = g.scene; }),
+  ]).then(() => { try { buildRunClips(); } catch (e) { console.warn('run clips', e); } try { warmInfected(); } catch (e) { console.warn('warm infected', e); } });
+}
+/* the shield file holds three variants on top of each other, lying flat: keep one, stand it up (long side vertical, face forward), centred */
+function oneShield(root) {
+  let m = null; root.traverse(o => { if (o.isMesh && !m && /riot1/.test(o.name)) m = o; }); if (!m) root.traverse(o => { if (o.isMesh && !m) m = o; }); if (!m) return root;
+  const geo = m.geometry.clone(); geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z); geo.rotateX(Math.PI / 2);
+  const g = new THREE.Group(); g.add(new THREE.Mesh(geo, m.material)); return g;
+}
+/* compile the infected materials once, behind the loading/ward, so the first spawn doesn't stall the GPU */
+function warmInfected() {
+  if (!renderer || !ASSETS.inf) return; const g = new THREE.Group(); g.position.set(camera.position.x, -50, camera.position.z);
+  for (const n in ASSETS.inf) { const c = THREE.SkeletonUtils.clone(ASSETS.inf[n].scene); c.traverse(o => { o.frustumCulled = false; }); g.add(c); }
+  scene.add(g); try { renderer.compile(scene, camera); } finally { scene.remove(g); }
 }
 /* a run for every infected: Mixamo-rigged ones (zr4, the hazmat one) share a Mixamo sprint; zr2 borrows zr3's biped run.
    Bones are matched by name (minus the 'mixamorig' prefix and the exporter's _NN suffix); rotations only. */
-function retargetClip(clip, root, name) {
-  const key = s => String(s).replace(/^mixamorig[:_]?/i, '').replace(/_\d+$/, '').toLowerCase(), bones = {};
-  root.traverse(o => { if (o.isBone) { const k = key(o.name); if (k && !(k in bones)) bones[k] = o.name; } });
-  const tracks = []; for (const t of clip.tracks) { const i = t.name.lastIndexOf('.'), node = t.name.slice(0, i), prop = t.name.slice(i + 1); if (prop !== 'quaternion') continue; const tg = bones[key(node)]; if (!tg) continue; const c = t.clone(); c.name = tg + '.quaternion'; tracks.push(c); }
-  return tracks.length > 8 ? new THREE.AnimationClip(name, clip.duration, tracks) : null;
+/* Auto-Rig Pro bone names (zr1) → Mixamo names, after three.js strips the dots */
+const RIG_ALIAS = { rootx: 'hips', spine_01x: 'spine', spine_02x: 'spine1', spine_03x: 'spine2', neckx: 'neck', headx: 'head',
+  shoulderl: 'leftshoulder', arm_stretchl: 'leftarm', forearm_stretchl: 'leftforearm', handl: 'lefthand', shoulderr: 'rightshoulder', arm_stretchr: 'rightarm', forearm_stretchr: 'rightforearm', handr: 'righthand',
+  thigh_stretchl: 'leftupleg', leg_stretchl: 'leftleg', footl: 'leftfoot', toes_01l: 'lefttoebase', thigh_stretchr: 'rightupleg', leg_stretchr: 'rightleg', footr: 'rightfoot', toes_01r: 'righttoebase' };
+function retargetClip(clip, srcRoot, tgtRoot, name) {
+  /* world-space retarget: each mapped bone gets the source bone's rotation relative to its rest pose, applied on top of the
+     target's own rest pose, then converted back to a local rotation under the (animated) target parent. Works across rigs
+     whose bones point different ways at rest, as long as both stand in a similar pose. Rotations only. */
+  const key = s => { const k = String(s).replace(/^mixamorig[:_]?/i, '').replace(/_\d+$/, '').toLowerCase(); return RIG_ALIAS[k] || k; };
+  const used = new Set(clip.tracks.map(t => t.name.slice(0, t.name.lastIndexOf('.'))));
+  const src = {}; srcRoot.traverse(o => { if (used.has(o.name)) { const k = key(o.name); if (k && !(k in src)) src[k] = o; } });
+  const bones = []; tgtRoot.traverse(o => { if (o.isBone) bones.push(o); });
+  const map = new Map(); for (const b of bones) { const o = src[key(b.name)]; if (o) map.set(b, o); }
+  if (map.size < 10) return null;
+  const save = new Map(); srcRoot.traverse(o => save.set(o, o.quaternion.clone()));
+  srcRoot.updateMatrixWorld(true); tgtRoot.updateMatrixWorld(true);
+  const wq = o => o.getWorldQuaternion(new THREE.Quaternion());
+  const restS = new Map(), restT = new Map(), restL = new Map(), outer = new Map();
+  for (const [b, o] of map) restS.set(b, wq(o).invert());
+  for (const b of bones) { restT.set(b, wq(b)); restL.set(b, b.quaternion.clone()); if (!b.parent || !b.parent.isBone) outer.set(b, b.parent ? wq(b.parent) : new THREE.Quaternion()); }
+  const mixer = new THREE.AnimationMixer(srcRoot), act = mixer.clipAction(clip); act.play();
+  const fps = 30, n = Math.max(2, Math.round(clip.duration * fps) + 1), times = [], vals = new Map([...map.keys()].map(b => [b, []]));
+  for (let i = 0; i < n; i++) { const t = Math.min(clip.duration, i / fps); times.push(t); mixer.setTime(t); srcRoot.updateMatrixWorld(true);
+    const cur = new Map();
+    for (const b of bones) { const pW = outer.has(b) ? outer.get(b) : cur.get(b.parent); const o = map.get(b);
+      const w = o ? wq(o).multiply(restS.get(b)).multiply(restT.get(b)) : pW.clone().multiply(restL.get(b)); cur.set(b, w);
+      if (o) { const l = pW.clone().invert().multiply(w); vals.get(b).push(l.x, l.y, l.z, l.w); } } }
+  act.stop(); mixer.uncacheRoot(srcRoot); for (const [o, q] of save) o.quaternion.copy(q); srcRoot.updateMatrixWorld(true);
+  return new THREE.AnimationClip(name, clip.duration, [...map.keys()].map(b => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, vals.get(b))));
 }
 function buildRunClips() {
   const I = ASSETS.inf || {};
-  for (const n of ['zr4', 'zhaz']) { const M = I[n]; if (!M || !ASSETS.infRunMixamo || M.def.run) continue; const c = retargetClip(ASSETS.infRunMixamo, M.scene, 'run_rt'); if (c) { M.clips.run_rt = c; M.def = Object.assign({}, M.def, { run: 'run_rt' }); } }
-  const src = I.zr3 && I.zr3.clips[I.zr3.def.run], M2 = I.zr2; if (src && M2 && !M2.def.run) { const c = retargetClip(src, M2.scene, 'run_rt'); if (c) { M2.clips.run_rt = c; M2.def = Object.assign({}, M2.def, { run: 'run_rt' }); } }
+  if (ASSETS.infRunMixamo && ASSETS.infRunRoot) for (const n of ['zr4', 'zhaz', 'zr1']) { const M = I[n]; if (!M || M.def.run) continue; const c = retargetClip(ASSETS.infRunMixamo, ASSETS.infRunRoot, M.scene, 'run_rt'); if (c) { M.clips.run_rt = c; M.def = Object.assign({}, M.def, { run: 'run_rt' }); } }
+  const Z3 = I.zr3, src = Z3 && Z3.clips[Z3.def.run], M2 = I.zr2; if (src && M2 && !M2.def.run) { const c = retargetClip(src, Z3.scene, M2.scene, 'run_rt'); if (c) { M2.clips.run_rt = c; M2.def = Object.assign({}, M2.def, { run: 'run_rt' }); } }
 }
 // a rigged infected: normalised to 1.78 m, feet on the ground, facing +z; root motion locked so the AI does the moving
 function prepInfected(n, g) {
@@ -69,7 +105,12 @@ function prepInfected(n, g) {
   const bones = []; root.traverse(o => { if (o.isBone) bones.push(o); });
   if (bones.length > 8) { const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const o of bones) bb.expandByPoint(o.getWorldPosition(v)); const hb = bb.max.y - bb.min.y; if (hb > 1e-4) { bb.max.y += hb * .07; bb.min.y -= hb * .02; b = bb; } }
   const h = b.max.y - b.min.y || 1, k = 1.78 / h;
-  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { const m = o.material; if (m.metalness != null) { m.metalness = Math.min(m.metalness, .2); m.roughness = Math.max(m.roughness, .5); } if (m.transparent && m.opacity > .9) { m.transparent = false; m.alphaTest = .4; } } } });
+  const light = typeof QUALITY !== 'undefined' && QUALITY.tier === 'low'; /* old GPUs (the HD 3000) choke on skinned + normal-mapped PBR: a plain textured material instead */
+  root.traverse(o => { if (!o.isMesh) return; o.castShadow = !light;
+    if (o.geometry) { o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere; if (bs) bs.radius *= 1.6; } o.frustumCulled = true; /* off-screen infected aren't drawn (the sphere is padded for the animation) */
+    const fix = m => { if (!m) return m; if (light) { const L = new THREE.MeshLambertMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, skinning: !!o.isSkinnedMesh, side: m.side, alphaTest: m.alphaTest || (m.transparent ? .4 : 0) }); L.name = m.name; return L; }
+      if (m.metalness != null) { m.metalness = Math.min(m.metalness, .2); m.roughness = Math.max(m.roughness, .5); } if (m.transparent && m.opacity > .9) { m.transparent = false; m.alphaTest = .4; } return m; };
+    o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); });
   const clips = {}; for (const c of g.animations) { for (const t of c.tracks) if (/\.position$/.test(t.name) && /root|hips|bip01(_|$)|pelvis|armature/i.test(t.name)) { const v = t.values; for (let i = 3; i < v.length; i += 3) { v[i] = v[0]; v[i + 2] = v[2]; } } clips[c.name] = c; }
   return { scene: root, clips, k, y0: -b.min.y * k, cx: -(b.min.x + b.max.x) / 2 * k, cz: -(b.min.z + b.max.z) / 2 * k, def: INF_DEF[n] };
 }
@@ -374,9 +415,55 @@ function deadCitySwitch() {
   VEH.length = 0; TRAFFIC.length = 0; PURSUERS.length = 0; if (PCAR) { scene.remove(PCAR.g); PCAR = null; }
   if (typeof AMB !== 'undefined' && AMB.group) { AMB.group.visible = false; }
   for (const id of Object.keys(DIST.built)) if (id !== 'interior') unloadDistrict(id); // everything rebuilds as the dead city
-  if (typeof SKY !== 'undefined') SKY.after = true;
+  if (typeof SKY !== 'undefined') { SKY.after = true; SKY.h = 22.4; SKY.cloud = 1; SKY.rain = .85; }
+  grimeCity(); AFTER.fires = [];
   if (scene.fog) scene.fog.color.setHex(0x8a7a66);
   buildCheckpoint();
+}
+// ---------------------------------------------------------------- the city falling apart
+/* everything is dirtier and darker after the bomb: soot, dust, no maintenance */
+function grimeCity() {
+  if (AFTER.grimed) return; AFTER.grimed = true; const seen = new Set(), tint = new THREE.Color(.6, .56, .5);
+  const dirty = m => { if (!m || seen.has(m) || !m.color || m.emissiveIntensity > 1 || m === MAT.lamp) return; seen.add(m); m.userData.cClean = m.color.clone(); m.color.multiply(tint); };
+  for (const v of Object.values(MAT)) (Array.isArray(v) ? v : [v]).forEach(dirty);
+  if (typeof BLIB !== 'undefined') for (const e of BLIB.all) for (const p of e.parts) dirty(p.mat);
+}
+const _aftTex = {};
+function sootTex() { return _aftTex.soot || (_aftTex.soot = ctex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 70, 6, 64, 64, 62); g.addColorStop(0, 'rgba(8,6,5,.95)'); g.addColorStop(.5, 'rgba(14,11,9,.7)'); g.addColorStop(1, 'rgba(20,16,12,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * .25})`; x.beginPath(); x.arc(rand(10, 118), rand(0, 80), rand(3, 14), 0, TAU); x.fill(); } })); }
+const _aftMat = {};
+function sootMat() { return _aftMat.soot || (_aftMat.soot = new THREE.MeshBasicMaterial({ map: sootTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide })); }
+function holeMat() { return _aftMat.hole || (_aftMat.hole = new THREE.MeshBasicMaterial({ color: 0x070605, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide })); }
+function glowMat() { return _aftMat.glow || (_aftMat.glow = new THREE.SpriteMaterial({ map: smokeTex('fire'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: 0xffa040 })); }
+function fumeMat() { return _aftMat.fume || (_aftMat.fume = new THREE.SpriteMaterial({ map: smokeTex('smoke'), transparent: true, depthWrite: false, fog: true, color: 0x3a3430, opacity: .8 })); }
+/* soot on the walls, blown-out windows, rubble at the foot of the walls; some buildings burn, some smoke from the roof */
+function damageBuilding(R, r) {
+  const [x0, z0, x1, z1] = R.fp, H = Math.min(R.h, 60), faces = [[x0, z0, x1, z0, 0, -1], [x0, z1, x1, z1, 0, 1], [x0, z0, x0, z1, -1, 0], [x1, z0, x1, z1, 1, 0]];
+  for (const [ax, az, bx, bz, nx, nz] of faces) { const L = Math.hypot(bx - ax, bz - az); if (L < 4) continue; const ry = Math.atan2(nx, nz);
+    const at = (t, y, w, h, m, o) => sgeo(new THREE.PlaneGeometry(w, h), m, ax + (bx - ax) * t + nx * o, y, az + (bz - az) * t + nz * o, 0, ry, 0);
+    for (let i = 0, n = Math.round(L / 9); i < n; i++) at(r(.05, .95), r(1.5, H * .8), r(3, 9), r(3, 10), sootMat(), .18); // soot streaks
+    for (let i = 0, n = Math.round(L / 6); i < n; i++) { const t = r(.1, .9), y = r(3.5, H * .9); at(t, y, r(1, 1.6), r(1.3, 1.9), holeMat(), .16); if (Math.random() < .5) at(t, y + 1.4, r(2, 3), r(2, 3.5), sootMat(), .2); } // windows blown out, soot above
+    for (let i = 0, n = Math.round(L / 7); i < n; i++) { const t = r(.05, .95), px = ax + (bx - ax) * t + nx * r(.6, 2.2), pz = az + (bz - az) * t + nz * r(.6, 2.2); sbox(px, 0, pz, r(.5, 2.2), r(.15, .7), r(.5, 1.8), MAT.concrete, false, 2, r(0, 3)); } // rubble at the foot of the wall
+  }
+  const burn = Math.random() < .25, roof = Math.random() < .33; if (!burn && !roof) return;
+  const f = pick(faces), t = r(.2, .8), y = burn ? r(4, Math.min(H * .7, 30)) : R.h, fx = burn ? f[0] + (f[2] - f[0]) * t + f[4] * .4 : (x0 + x1) / 2, fz = burn ? f[1] + (f[3] - f[1]) * t + f[5] * .4 : (z0 + z1) / 2;
+  const F = { x: fx, y, z: fz, glow: null, fumes: [], burn, t: r(0, 10) };
+  if (burn) { const g = new THREE.Sprite(glowMat()); g.position.set(fx, y, fz); g.scale.setScalar(5); scene.add(g); F.glow = g; }
+  for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(fumeMat()); s.userData = { k: i / 6 }; s.position.set(fx, y, fz); scene.add(s); F.fumes.push(s); }
+  (AFTER.fires = AFTER.fires || []).push(F);
+}
+/* the fires flicker and their smoke climbs and leans with the wind; far ones are left alone */
+function firesTick(dt) {
+  if (!AFTER.fires || !AFTER.fires.length) return; const [px, pz] = playerXZ();
+  AFTER.fires = AFTER.fires.filter(F => (F.glow || F.fumes[0]).parent); // unloaded with their unit
+  for (const F of AFTER.fires) { const d = Math.hypot(F.x - px, F.z - pz), on = d < 160; if (F.glow) F.glow.visible = on; for (const q of F.fumes) q.visible = on && (q.userData.k < .67 || QUALITY.tier !== 'low'); if (!on) continue; F.t += dt;
+    if (F.glow) { F.glow.scale.setScalar(4.5 + Math.sin(F.t * 9) * .6 + Math.sin(F.t * 23) * .4); F.glow.material.opacity = .85; }
+    for (const s of F.fumes) { const k = (s.userData.k + F.t * .05) % 1, h = k * 55; s.position.set(F.x + h * .35 + Math.sin(F.t + k * 6) * 1.5, F.y + h, F.z + h * .12); s.scale.setScalar(4 + k * 13); } }
+}
+/* the light pool (no street lamps any more) hangs at the nearest fires, flickering orange */
+function fireLights(cx, cz) {
+  const L = (AFTER.fires || []).filter(F => F.burn).map(F => [(F.x - cx) ** 2 + (F.z - cz) ** 2, F]).filter(a => a[0] < 6400).sort((a, b) => a[0] - b[0]);
+  LPOOL.forEach((l, i) => { const e = L[i]; if (e) { const F = e[1]; l.position.set(F.x, F.y, F.z); l.intensity = 2.2 + Math.sin(F.t * 11) * .5 + Math.sin(F.t * 29) * .3; l.distance = 26; l.color.setRGB(1, .55, .22); } else l.intensity = 0; });
+  return true;
 }
 // the units' own dressing in the dead city (called from spawnDistrictLife and every block)
 function deadUnitDressing(u, rec) {
@@ -391,6 +478,7 @@ function deadUnitDressing(u, rec) {
     for (let i = 0; i < 40; i++) { const alongX = Math.random() < .5, line = pick(alongX ? D.zr : D.xr), t = r(alongX ? D.x0 : D.z0, alongX ? D.x1 : D.z1), x = alongX ? t : line + r(-7, 7), z = alongX ? line + r(-7, 7) : t; if (AFTER_SAFE(x, z)) continue;
       sgeo(new THREE.PlaneGeometry(r(3, 9), r(.3, 1.2)), crackMat(), x, -.038, z, -Math.PI / 2, 0, r(0, 3)); }
   }
+  if (u.kind !== 'base') for (const R of AFTER.reg) if (R.uid === u.id && !R.down && !AFTER.rubble.has(rubbleKey(R.x, R.z))) damageBuilding(R, r);
   if (u.kind === 'block' || u.kind === 'gap') { const cx = (u.x0 + u.x1) / 2, cz = (u.z0 + u.z1) / 2; if (AFTER_SAFE(cx, cz)) return;
     for (let i = 0; i < 6; i++) { const x = r(u.x0, u.x1), z = r(u.z0, u.z1); if (pointSolid(x, .5, z)) continue; if (Math.random() < .5) placeProp(pick(['bricks', 'trash', 'barrier']), x, 0, z, r(0, 3)); else sbox(x, 0, z, r(.6, 2.4), r(.2, .7), r(.6, 2.4), MAT.concrete, false, 2, r(0, 3)); }
     for (let i = 0; i < 5; i++) { const x = r(u.x0, u.x1), z = r(u.z0, u.z1); if (!pointSolid(x, .5, z)) sgeo(new THREE.PlaneGeometry(r(.8, 2.6), r(.8, 2.6)), bloodMat(), x, -.03, z, -Math.PI / 2, 0, r(0, 3)); }
@@ -436,7 +524,7 @@ function giveKit(id, side, mags, o) {
   if (o.shield) { AFTER.shield = { hp: 20, cd: 0 }; buildShieldVM(); }
   aftHazmatOverlay(true);
   if (o.restore) { setObj(AFTER.vial ? 'Carry the vial back to the army checkpoint at the edge of downtown.' : 'Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time; return; }
-  AU.ok && AU.ok(); toast('Hazmat suit on (−20% stamina, +10 armour). Radio on. Medkits: H to use.', 5);
+  AU.ok && AU.ok(); toast('Hazmat suit on (−20% stamina, +10 armour). Radio on. Medkits: H to use. L: flashlight — it\'s dark out there.', 6);
   say('Sgt. Okafor', '"Gate\'s open. The Helix building is south-west — through downtown and past the market. Bring that vial back here. Good luck."', false, 5);
   setObj('Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time;
   if (!o.restore) later(1, () => { if (AFTER.phase === 'mission' && !G.ended) saveGame('auto'); }); /* checkpoint: kitted out */
@@ -460,7 +548,7 @@ function shieldBlock(fromX, fromZ) {
 }
 
 // ---------------------------------------------------------------- the infected
-function infectedCap() { return Math.round(clamp(VIDEO.infected != null ? VIDEO.infected : (QUALITY.tier === 'low' ? 14 : 24), 0, 60)); }
+function infectedCap() { const c = VIDEO.infected != null ? VIDEO.infected : 24; return Math.round(clamp(QUALITY.tier === 'low' ? Math.min(c, 10) : c, 0, 60)); } /* the HD 3000 can't take more than ~10 animated infected */
 function pickInfType(lab) { const L = Object.entries(INF_TYPES); let s = 0; for (const [, T] of L) s += T.w; let r = Math.random() * s; for (const [k, T] of L) { r -= T.w; if (r <= 0) return k; } return 'normal'; }
 function spawnInfected(type, x, z, y) {
   const T = INF_TYPES[type], names = T.models.filter(n => ASSETS.inf && ASSETS.inf[n]); if (!names.length) return null; const n = pick(names), M = ASSETS.inf[n];
@@ -475,7 +563,7 @@ function attachHeld(z_, what) {
   let hand = null; z_.g.traverse(o => { if (o.isBone && !hand && /(right|r)[_ ]?hand|hand[_.]?r\b|R_Hand|RightHand/i.test(o.name)) hand = o; }); if (!hand) return;
   let obj = null;
   if (what === 'axe' && ASSETS.aft.axe) { obj = ASSETS.aft.axe.clone(); fitObj(obj, 0, .85); }
-  if (what === 'shield' && ASSETS.aft.shield) { obj = ASSETS.aft.shield.clone(); fitObj(obj, 0, 1.1); let lh = null; z_.g.traverse(o => { if (o.isBone && !lh && /(left|l)[_ ]?hand|LeftHand|L_Hand/i.test(o.name)) lh = o; }); if (lh) hand = lh; }
+  if (what === 'shield' && ASSETS.aft.shield) { obj = ASSETS.aft.shield.clone(); fitObj(obj, 0, 1.15); const w = new THREE.Group(); w.add(obj); w.position.set(-.12, .3, .5); z_.g.add(w); z_.held = w; return; } /* held steady in front of the body */
   if (what === 'pistol' && typeof gunModel === 'function') { obj = gunModel('g17'); if (obj) obj.scale.multiplyScalar(1); }
   if (!obj) return; const wrap = new THREE.Group(); wrap.add(obj); const ws = new THREE.Vector3(); hand.getWorldScale(ws); wrap.scale.setScalar(1 / (ws.x || 1)); hand.add(wrap); z_.held = wrap;
 }
@@ -619,7 +707,7 @@ function missionTick() {
 // ---------------------------------------------------------------- per frame
 function aftermathTick(dt) {
   if (!AFTER.phase) return; AFTER.t += dt;
-  blastTick(dt); fallTick(dt); aftTrappedTick(); escapeTick(dt); squeezeTick(dt); infectedTick(dt); infectionTick(dt); missionTick();
+  blastTick(dt); fallTick(dt); aftTrappedTick(); escapeTick(dt); if (AFTER.dead) firesTick(dt); squeezeTick(dt); infectedTick(dt); infectionTick(dt); missionTick();
   if (AFTER.lying > 0) { AFTER.lying -= dt; P.pitch = Math.max(P.pitch, .2 + AFTER.lying * .17); camera.position.y = .95 - Math.min(1, AFTER.lying / 4) * .2; }
   if (AFTER.shieldVM) AFTER.shieldVM.visible = !!(AFTER.shield && AFTER.shield.hp > 0) && !P.inCar && (G.cur === 'prim' && G.prim === 'r870');
   if (AFTER.dead && scene.fog) scene.fog.color.lerp(_aftFog, .02);

@@ -1,0 +1,12 @@
+<script>
+window.addEventListener('error',e=>console.log('DIAG error '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno));
+(()=>{ const ce=console.error, cw=console.warn; console.error=(...a)=>{ console.log('DIAG console.error '+a.map(x=>x&&x.stack||String(x)).join(' ').replace(/\n/g,' | ').slice(0,500)); ce.apply(console,a); }; console.warn=(...a)=>{ console.log('DIAG console.warn '+a.map(String).join(' ').replace(/\n/g,' | ').slice(0,300)); cw.apply(console,a); }; })();
+const __diag=()=>{ if(typeof renderer==='undefined'||!renderer){ setTimeout(__diag,500); return; } const cv=renderer.domElement, gl=renderer.getContext();
+  cv.addEventListener('webglcontextlost',e=>console.log('DIAG CONTEXT LOST'),false); cv.addEventListener('webglcontextrestored',()=>console.log('DIAG context restored'),false);
+  const dbg=gl.getExtension('WEBGL_debug_renderer_info'); console.log('DIAG gpu '+(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'?')+' webgl2 '+renderer.capabilities.isWebGL2+' floatVTex '+renderer.capabilities.floatVertexTextures+' maxVU '+renderer.capabilities.maxVertexUniforms);
+  let last=performance.now(), fr=0; const cnt=()=>{ fr++; requestAnimationFrame(cnt); }; requestAnimationFrame(cnt);
+  setInterval(()=>{ const now=performance.now(), fps=fr*1000/(now-last); fr=0; last=now; const px=new Uint8Array(4); let pix='?';
+    try{ const c=document.createElement('canvas'); c.width=c.height=1; const x=c.getContext('2d'); x.drawImage(cv,cv.width/2,cv.height*.4,1,1,0,0,1,1); pix=Array.from(x.getImageData(0,0,1,1).data).join(','); }catch(e){ pix='err'; }
+    const cam=camera.position; console.log('DIAG t='+(G?G.time.toFixed(1):'-')+' fps='+fps.toFixed(1)+' lost='+gl.isContextLost()+' q='+(typeof QUALITY!=='undefined'?QUALITY.cur:'')+' composer='+(typeof COMPOSER!=='undefined'&&!!COMPOSER)+' cam='+[cam.x,cam.y,cam.z].map(v=>v.toFixed(1))+' rot='+[camera.rotation.x,camera.rotation.y].map(v=>v.toFixed(2))+' pixel='+pix+' calls='+renderer.info.render.calls+' tris='+renderer.info.render.triangles+' progs='+(renderer.info.programs||[]).length+' inf='+(typeof AFTER!=='undefined'?AFTER.inf.filter(z=>z.alive).length:'')+' grabbed='+!!(typeof AFTER!=='undefined'&&AFTER.grabbed)+' kick='+(P.kick||0).toFixed(2)+' flash='+(typeof SKY!=='undefined'?SKY.flash.toFixed(2):'')+' exp='+renderer.toneMappingExposure.toFixed(2)); },2000); };
+setTimeout(__diag,1000);
+</script>

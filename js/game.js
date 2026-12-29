@@ -1363,7 +1363,7 @@ function updateArrest(dt) {
     FIST.position.set(fx, fy, fz); FIST.rotation.set(rx, ry, rz);
     if (!A.hit && st > .53) {
       A.hit = 1; AU.tone(60, .25, 'square', .32); AU.tone(140, .08, 'sawtooth', .2); AU.tone(900, .03, 'square', .08); P.kick += .14; A.shake = .35;
-      const hf = $('hitflash'); if (hf) { hf.style.transition = 'none'; hf.style.opacity = 1; requestAnimationFrame(() => { hf.style.transition = 'opacity .45s'; hf.style.opacity = 0; }); }
+      const hf = $('hitflash'); if (hf && !(G.time - (G.hfT || -9) < .25)) { G.hfT = G.time; hf.style.transition = 'none'; hf.style.opacity = 1; requestAnimationFrame(() => { hf.style.transition = 'opacity .45s'; hf.style.opacity = 0; }); }
       crime(4, 'assaulting an officer'); if (cop) { cop.ko = true; cop.bled = true; cop.fallDir = 1; cop.kb = .7; cop.kbH = Math.atan2(cop.x - P.x, cop.z - P.z); cop.alive = false; cop.deadT = 0; cop.aiming = false; say(cn, pick(['Ugh—!', 'Agh!', 'Hnngh—']), false, 1.5);
         bloodBurst(cop.x, 1.62, cop.z, Math.sin(cop.kbH), .15, Math.cos(cop.kbH), .45, cop.y || 0); }
     }
@@ -2084,6 +2084,7 @@ function setupMenu() {
   const hot = window.claude && window.claude.hot && window.claude.hot.data; if (!saved && hot && hot.name) saved = hot;
   if (saved) { $('pname').value = saved.name || ''; document.querySelectorAll('.diff').forEach(b => b.classList.toggle('on', b.dataset.d === saved.dk)); if (saved.q) document.querySelectorAll('.q').forEach(b => b.classList.toggle('on', b.dataset.q === saved.q)); }
   QUALITY.tier = gpuTier(); QUALITY.rec = QUALITY.tier === 'high' ? 'high' : QUALITY.tier === 'mid' ? 'mid' : 'low';
+  if (QUALITY.tier === 'low' && renderer) renderer.capabilities.floatVertexTextures = false; /* skinning from a float bone texture hangs old Intel GPUs (HD 3000: driver reset the moment the infected appear); bone uniforms instead */
   if (!(saved && saved.q)) document.querySelectorAll('.q').forEach(b => b.classList.toggle('on', b.dataset.q === QUALITY.rec));
   const qnote = () => { const sel = document.querySelector('.q.on')?.dataset.q, n = $('qnote'); if (!n) return;
     n.textContent = (sel === 'high' && QUALITY.tier !== 'high') ? 'Warning: High (with ambient occlusion) is likely too heavy for this graphics chip (' + (QUALITY.gpu || 'unknown GPU').replace(/^ANGLE \(|\)$/g, '').slice(0, 60) + '). If it drops below 2 fps you\'ll be asked to lower it.' : 'Recommended for this computer: ' + { high: 'High', mid: 'Balanced', low: 'Performance', potato: 'Potato' }[QUALITY.rec] + '. If the game drops below 2 fps it will offer to lower the resolution.'; };
@@ -2121,7 +2122,7 @@ function setupMenu() {
 function boot() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.outputEncoding = THREE.sRGBEncoding; if (typeof watchContext === 'function') watchContext();
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.physicallyCorrectLights = false;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, .05, 1000); camera.rotation.order = 'YXZ';
