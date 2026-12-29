@@ -74,7 +74,7 @@ const SL = { greetT: 0, punchCd: 0, climb: null, lastHit: new WeakMap() };
 function streetlifeTick(dt) {
   if (!G || G.ended) return; SL.greetT -= dt; SL.punchCd -= dt;
   if (SL.climb && (!P.alive || P.inCar)) SL.climb = null;
-  callsTick(dt); brawlTick(dt);
+  callsTick(dt); brawlTick(dt); crashTalk();
   if ((SL.compactT = (SL.compactT || 0) - dt) <= 0) { SL.compactT = 5; for (let i = ACTORS.length - 1; i >= 0; i--) if (ACTORS[i].gone) ACTORS.splice(i, 1); } /* removed people leave the list */
   const inCar = !!P.inCar, sp = inCar && PCAR ? Math.abs(PCAR.v) : 0;
   for (const a of ACTORS) {
@@ -83,7 +83,7 @@ function streetlifeTick(dt) {
     if (a.team === 'police' && a.shoutT && a.shoutT !== a._shoutSeen) { a._shoutSeen = a.shoutT; if (!(SL.copT > G.time)) { SL.copT = G.time + 3.2; voiceLine(a, 'police', { force: true, range: 45, cool: 3500, sub: false, filter: t => P.inCar ? /Pull over|Stop|hands/i.test(t) : !/Pull over|Taser/i.test(t) || (/Taser/.test(t) && typeof nonLethal === 'function' && nonLethal()) }); } }
     if (a.team !== 'civ') continue;
     /* hit by a car and still alive (they're usually knocked down) */
-    if (a.carHitT && a.carHitT !== a._carSeen) { a._carSeen = a.carHitT; const A = a; later(.7, () => { if (A.alive) voiceLine(A, 'carhit', { force: true }); }); continue; }
+    if (a.carHitT && a.carHitT !== a._carSeen) { a._carSeen = a.carHitT; const A = a; later(.7, () => { if (A.alive) voiceLine(A, 'carhit', { force: true }); else bystanderGasp(A.x, A.z, A); }); continue; }
     if (a.downed) continue;
     const sees = a.seeP || (a.role === 'ped' && d < 4.5);
     if (G.aimAt === a && a.role === 'ped') { a.slAim = (a.slAim || 0) + dt; if (a.slAim > .5 && !a.aimReacted) { a.aimReacted = true; pedToCiv(a); a.scaredT = 5; a.scaredPose = 'handsup'; } } else if (a.role === 'ped') { a.slAim = 0; if (!a.scaredT) a.aimReacted = false; }
@@ -245,3 +245,14 @@ if (typeof startKick === 'function') { const _sk = startKick; startKick = functi
 
 /* a background pedestrian who gets robbed, punched or held at gunpoint becomes a full civilian (they react, flee, cower) */
 function pedToCiv(a) { if (a && a.role === 'ped') { a.role = 'civ'; a.home = [a.x, a.z, a.h]; a.path.length = 0; } }
+
+/* crashes always get a reaction: the driver you hit yells at you, and someone nearby gasps */
+function crashTalk() {
+  if (!(P.inCar && PCAR)) { SL.lastDmg = null; return; } const d = PCAR.dmg || 0;
+  if (SL.lastDmg != null && d - SL.lastDmg > 3 && !(SL.crashTalkT > G.time)) { SL.crashTalkT = G.time + 2.5;
+    let V = null, bd = 8; for (const U of VEH) { if (U === PCAR || U.gone || !U.g.visible) continue; const e = Math.hypot(U.x - PCAR.x, U.z - PCAR.z); if (e < bd) { bd = e; V = U; } }
+    if (V && !V.owned) { const who = V.driver && V.driver.m ? { x: V.x, z: V.z, m: V.driver.m } : { x: V.x, z: V.z, m: { fem: Math.random() < .45 } }; later(.6, () => voiceLine(who, 'crashed', { force: true, range: 45 })); }
+    later(1.3, () => bystanderGasp(PCAR.x, PCAR.z)); }
+  SL.lastDmg = d;
+}
+function bystanderGasp(x, z, not) { let w = null, bd = 28; for (const a of ACTORS) { if (a === not || !a.alive || a.gone || a.team !== 'civ' || a.downed) continue; const e = Math.hypot(a.x - x, a.z - z); if (e < bd) { bd = e; w = a; } } if (w) voiceLine(w, 'crashwitness', { force: true, range: 45 }); }

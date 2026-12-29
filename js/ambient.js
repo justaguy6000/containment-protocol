@@ -246,6 +246,7 @@ function ambientTick(dt) {
   ambObstacles(px, pz);
   for (const D of AMB.specs) D.near = ambNearD(D, px, pz, R + 60); /* a district out of range stands still */
   ambOccupancy(); for (const L of AMB.loops) if (L.D.near) ambLoopTick(L, dt);
+  ambGridBuild(px, pz);
   ambPedTick(dt);
   AMB.promoT = (AMB.promoT || 0) - dt; if (AMB.promoT <= 0) { AMB.promoT = .25; ambPromote(px, pz); }
   ambDrivePromoted(dt);
@@ -396,7 +397,7 @@ function ambDraw(px, pz, R) {
     for (const im of E.parts) { im.setMatrixAt(E.n, _am4); if (im.instanceColor) { const a = im.instanceColor.array; a[E.n * 3] = c.col.r; a[E.n * 3 + 1] = c.col.g; a[E.n * 3 + 2] = c.col.b; } }
     E.n++;
     if (night > .35 && d < R * .8) { ambRS(c.h, c.wid, c.len, c.x, 0, c.z); L_.setMatrixAt(nl++, _am4); }
-    if (d < 90 && nd < Dm.instanceMatrix.count) { const sh = AMB_TYPE[c.model] === 'van' ? .35 : AMB_TYPE[c.model] === 'suv' ? .18 : -.12, sx = c.wid * .22, sz = c.len * .04, cs = Math.cos(c.h), sn = Math.sin(c.h); ambRS(c.h, 1, 1, c.x + cs * sx + sn * sz, sh, c.z - sn * sx + cs * sz); Dm.setMatrixAt(nd++, _am4); } /* the driver's seat: front left */
+    if (d < 90 && nd < Dm.instanceMatrix.count) { const sh = AMB_TYPE[c.model] === 'van' ? .22 : AMB_TYPE[c.model] === 'suv' ? .02 : -.3, sx = c.wid * .22, sz = c.len * .04, cs = Math.cos(c.h), sn = Math.sin(c.h); ambRS(c.h, 1, 1, c.x + cs * sx + sn * sz, sh, c.z - sn * sx + cs * sz); Dm.setMatrixAt(nd++, _am4); } /* the driver's seat: front left */
     if (d < 90 && nb < B_.instanceMatrix.count) { ambRS(c.h, c.wid * 1.5, c.len * 1.25, c.x, -.02, c.z); B_.setMatrixAt(nb++, _am4); }
   }
   for (const k in AMB.meshes) { const E = AMB.meshes[k]; for (const im of E.parts) { im.count = E.n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
@@ -418,3 +419,8 @@ function ambDraw(px, pz, R) {
   }
   B_.count = Math.min(nb, B_.instanceMatrix.count); B_.instanceMatrix.needsUpdate = true;
 }
+
+/* a coarse grid of the crowd cars near you, rebuilt each frame, so full cars can brake for them cheaply */
+const _ambGrid = new Map(), _ambNear = [];
+function ambGridBuild(px, pz) { _ambGrid.clear(); for (const c of AMB.cars) { if (c.dead || c.V || !c.L.D.near) continue; if (Math.abs(c.x - px) > 300 || Math.abs(c.z - pz) > 300) continue; ambPos(c.L, c.s, c); const k = (Math.floor(c.x / 16) * 4096) + Math.floor(c.z / 16); let a = _ambGrid.get(k); if (!a) _ambGrid.set(k, a = []); a.push(c); } }
+function ambCarsNear(x, z) { _ambNear.length = 0; if (!_ambGrid.size) return _ambNear; const ix = Math.floor(x / 16), iz = Math.floor(z / 16); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = _ambGrid.get((ix + a) * 4096 + iz + b); if (L) for (const c of L) _ambNear.push(c); } return _ambNear; }

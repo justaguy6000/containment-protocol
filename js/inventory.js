@@ -151,7 +151,7 @@ function genericTalk(a) {
 function suvRadio() {
   if (!G || G.phase !== 'shift' || G.suvSent) return;
   const nearFront = dist2(P.x, P.z, 0, 28) < 25;
-  for (const [t, line] of [[G.raidAt - 170, 'Bishop to all posts: black SUV just rolled past the gate. Tinted windows, no front plate. Probably nothing.'], [G.raidAt - 75, 'Bishop again — that black SUV is circling back. Third time. Keep an eye on the lot.']]) {
+  for (const [t, line] of [[G.raidAt - 60, 'Bishop to all posts: black SUV just rolled past the gate. Tinted windows, no front plate. Probably nothing.'], [G.raidAt - 25, 'Bishop again — that black SUV is circling back. Third time. Keep an eye on the lot.']]) {
     const k = 'suvr' + t; if (!G[k] && G.time >= t) { G[k] = true; if (!nearFront) say('Bishop', line, true, 6); }
   }
 }

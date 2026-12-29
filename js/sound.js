@@ -41,7 +41,7 @@ function voicePack(name) { SND.vpack = SND.vpack || {}; return SND.vpack[name] |
 function voiceSlice(pk, o, d) { const sr = pk.sampleRate, s0 = Math.max(0, Math.floor(o * sr)), n = Math.max(1, Math.min(pk.length - s0, Math.ceil((d + .05) * sr))); const b = AU.ctx.createBuffer(1, n, sr); b.copyToChannel(pk.getChannelData(0).subarray(s0, s0 + n), 0); return b; }
 function voiceLine(a, cat, opts) {
   opts = opts || {}; if (!SND.voices || !SND.voices[cat] || !AU.ctx) return false; const now = performance.now();
-  if (now - SND.lastVoice < (opts.force ? 300 : 1100)) return false; if (a && a.voiceT && now < a.voiceT && !opts.force) return false;
+  if (now - SND.lastVoice < (opts.force ? 150 : 600)) return false; /* people talk over each other a bit: more lines get through */ if (a && a.voiceT && now < a.voiceT && !opts.force) return false;
   const x = a ? a.x : null, z = a ? a.z : null; if (a && Math.hypot(x - camera.position.x, z - camera.position.z) > (opts.range || 30)) return false;
   const want = cat === 'police' ? null : a && a.m && a.m.fem ? 'f' : 'm';
   let list = SND.voices[cat].filter(v => (!want || v.g === want) && (!opts.filter || opts.filter(v.t))); if (!list.length) list = SND.voices[cat].filter(v => !opts.filter || opts.filter(v.t)); if (!list.length) return false;
@@ -49,8 +49,8 @@ function voiceLine(a, cat, opts) {
   const v = list.length > 1 && a ? list[(a.voiceIdx + Math.floor(Math.random() * list.length)) % list.length] : pick(list);
   const play = b => { sndBuf(b, x, z, opts.vol || 1, opts.range || 30); };
   if (SND.vbuf[v.f]) play(SND.vbuf[v.f]); else voicePack(v.p).then(pk => { SND.vbuf[v.f] = voiceSlice(pk, v.o, v.d); play(SND.vbuf[v.f]); }).catch(() => {});
-  SND.lastVoice = now; if (a) a.voiceT = now + (opts.cool || 7000);
-  if (opts.sub !== false && typeof say === 'function') say(a ? (a.name && !/^Pedestrian$/.test(a.name) ? a.name : (a.m && a.m.fem ? 'Woman' : 'Man')) : 'Voice', v.t, false, 2.4);
+  SND.lastVoice = now; if (a) a.voiceT = now + (opts.cool || 4500);
+  if (opts.sub !== false && typeof say === 'function') { if (typeof SPEECH !== 'undefined') SPEECH.skip = true; try { say(a ? (a.name && !/^Pedestrian$/.test(a.name) ? a.name : (a.m && a.m.fem ? 'Woman' : 'Man')) : 'Voice', v.t, false, 2.4); } finally { if (typeof SPEECH !== 'undefined') SPEECH.skip = false; } } /* the clip is already playing: subtitle only */
   return true;
 }
 /* a civilian screams (a real recorded scream, theirs to match) */

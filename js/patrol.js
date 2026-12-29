@@ -194,7 +194,8 @@ function driversTick(dt) {
     for (const V of want) if (!V.driver) { const D = driverFor(!!(V.pursuer || V.patrol || /police|swat|interceptor/.test(V.type))); if (D) { D.V = V; V.driver = D; } } }
   for (const D of DRIVERS.pool) { const V = D.V; if (!V) continue; if (V.gone || !V.g.parent) { V.driver = null; D.V = null; D.m.g.visible = false; continue; }
     const e = typeof driverEye === 'function' ? driverEye(V) : { y: 1.3, z: 0 }, c = Math.cos(V.h), s_ = Math.sin(V.h), lx = .37, lz = (e.z || 0) - .05;
-    D.m.g.position.set(V.x + lx * c + lz * s_, (V.y || 0) + Math.max(.15, e.y - 1.27), V.z - lx * s_ + lz * c); D.m.g.rotation.y = V.h; D.m.g.visible = !!V.near || Math.hypot(V.x - camera.position.x, V.z - camera.position.z) < 30; D.m.mixer.update(dt); }
+    const roof = typeof vehHeight === 'function' ? vehHeight(V) : 1.45, seat = Math.min(e.y - 1.2, roof - 1.42); /* head kept a hand's width under the roof (it used to poke through on low cars) */
+    D.m.g.position.set(V.x + lx * c + lz * s_, (V.y || 0) + Math.max(-.2, seat), V.z - lx * s_ + lz * c); D.m.g.scale.setScalar(.95); D.m.g.rotation.y = V.h; D.m.g.visible = !!V.near || Math.hypot(V.x - camera.position.x, V.z - camera.position.z) < 30; D.m.mixer.update(dt); }
 }
 // ---------- street furniture that a car can take out ----------
 /* the prop instance stays in the unit's instanced batch until it's hit; then it's removed there and a loose copy flies off */

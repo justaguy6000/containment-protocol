@@ -826,7 +826,8 @@ function labBase() {
   flushBatches(scene);
   const jamSolids = [];
   for (let x = 153; x < 322; x += 6.2) for (const lane of [-6, -2, 2, 6]) {
-    if (Math.random() < .08) continue; const jx = x + rand(-1, 1), jz = -225 + lane + rand(-.3, .3), h = lane < 0 ? Math.PI / 2 : -Math.PI / 2;
+    if (Math.random() < .08) continue; const jx = x + rand(-.6, .6), jz = -225 + lane + rand(-.3, .3), h = lane < 0 ? Math.PI / 2 : -Math.PI / 2;
+    if ((lane === -2 || lane === -6) && jx > 160 && jx < 180) continue; if (lane === 6 && jx > 151 && jx < 167) continue; /* the bus and the box truck sit there */
     streetCar(jx, jz, h + rand(-.1, .1), pick(MAT.paint), false);
     jamSolids.push(solid(jx - 2.4, 0, jz - 1.1, jx + 2.4, 1.5, jz + 1.1, { off: true, car: true, cover: true }));
   }
@@ -834,7 +835,7 @@ function labBase() {
   sbox(170, .35, -229, 12, 2.85, 2.6, MAT.yellow, false); sbox(170, 1.55, -229, 11.4, .9, 2.64, MAT.dark, false); for (const wx of [165.6, 174.4]) for (const wz of [-230.1, -227.9]) sgeo(new THREE.CylinderGeometry(.5, .5, .3, 14), MAT.rubber, wx, .5, wz, Math.PI / 2); jamSolids.push(solid(164, 0, -230.3, 176, 3.2, -227.7, { off: true }));
   sbox(160, 0, -219, 8, 3.4, 2.5, MAT.white, false); jamSolids.push(solid(156, 0, -220.3, 164, 3.4, -217.7, { off: true }));
   // intersection + the sidewalk blocked on north side
-  for (let i = 0; i < 8; i++) { const jx = 225 + rand(-7, 7), jz = -225 + rand(-7, 7); streetCar(jx, jz, rand(0, TAU), pick(MAT.paint), false); jamSolids.push(solid(jx - 2, 0, jz - 2, jx + 2, 1.5, jz + 2, { off: true })); }
+  const pile = []; for (let i = 0, tries = 0; i < 8 && tries < 200; tries++) { const jx = 225 + rand(-8, 8), jz = -225 + rand(-8, 8); if (pile.some(([px, pz]) => Math.hypot(px - jx, pz - jz) < 5)) continue; /* no two wrecks inside each other */ pile.push([jx, jz]); i++; streetCar(jx, jz, rand(0, TAU), pick(MAT.paint), false); jamSolids.push(solid(jx - 2, 0, jz - 2, jx + 2, 1.5, jz + 2, { off: true })); }
   for (let x = 147; x < 222; x += 5) { sbox(x, 0, -215.4, .3, 1, .3, MAT.yellow, false); jamSolids.push(solid(x - .3, 0, -216, x + .3, 1, -214.8, { off: true })); }
   JAM_GROUP = new THREE.Group(); scene.add(JAM_GROUP);
   for (const e of BATCH.values()) JAM_GROUP.add(batchMesh(e));

@@ -89,7 +89,7 @@ function newState(name, dk) {
   TIMERS.length = 0; depotReset(); if (typeof INV !== 'undefined') INV.slots = [null, null, null, null, null, null]; P.outfit = 'uniform'; P.mask = false; for (const p of (typeof PICKUPS !== 'undefined' ? PICKUPS : [])) scene.remove(p.mesh); if (typeof PICKUPS !== 'undefined') PICKUPS.length = 0;
   Object.assign(WANTED, { stars: 0, hot: false, cold: false, lastSeen: 0, crime: '', seenT: 0, seen: false, lastPos: null });
   G = {
-    raidAt: 300, phase: 'shift', name, dk, time: 0, money: D.money, owned: new Set(['g17']), ownedArmor: new Set(['none']), ownedHelm: new Set(['none']),
+    raidAt: 90, phase: 'shift', name, dk, time: 0, money: D.money, owned: new Set(['g17']), ownedArmor: new Set(['none']), ownedHelm: new Set(['none']),
     prim: null, side: 'g17', cur: 'none', mags: { g17: 3 }, ammo: {}, armor: 'none', helmet: 'none', ifak: 0,
     awayT: 0, entranceT: 0, warned: false, cover: null, coverT: 0, coverCd: 0, patrol: false, ui: null, paused: false,
     kills: 0, shots: 0, hits: 0, spent: 0, reported: false, backupETA: null, backup2ETA: null, backupArrived: false, friendlyDeaths: 0,
@@ -951,7 +951,14 @@ function combatBehaviour(a, dt) {
     else if (G.intel && G.time - G.intel[2] < 20) goal = [G.intel[0], G.intel[1]];
     else { let r = null, rd = 1e9; for (const b of ACTORS) if (b.team === 'robber' && b.alive && !b.gone && !b.downed) { const dd = dist2(a.x, a.z, b.x, b.z); if (dd < rd) { rd = dd; r = b; } } goal = r ? [r.x, r.z] : NAV.cont; a.goalY = r ? r.y || 0 : 0; }
   }
-  if (t && t === P && (a.team === 'police' || a.team === 'guard') && nonLethal() && !P.inCar) { // ≤3 stars: run you down and tase you, no cover, no guns
+  if (t && t === P && (a.team === 'police' || a.team === 'guard') && nonLethal() && P.inCar && PCAR) { /* ≤4 stars, you're in a car: no shooting — close in, guns up, and drag you out once it stops */
+    const d = dist2(a.x, a.z, PCAR.x, PCAR.z); a.crouch = 0; a.coverPt = null; a.aiming = d < 14;
+    if (d > 3.2) { if (!a.path.length || a.repathT <= 0) { setGoal(a, PCAR.x, PCAR.z); a.repathT = .6; } followPath(a, run, dt); } else a.moveSpd = 0;
+    a.h += angWrap(Math.atan2(PCAR.x - a.x, PCAR.z - a.z) - a.h) * Math.min(1, dt * 8);
+    if (d < 3.6 && Math.abs(PCAR.v) < 1.2) { G.dragOutT = (G.dragOutT || 0) + dt; if (G.dragOutT > 2.2) { G.dragOutT = 0; exitCar(); P.stunT = Math.max(P.stunT || 0, 1.2); toast('The officers pull you out of the car.', 2.5); } } else if (d > 6) G.dragOutT = Math.max(0, (G.dragOutT || 0) - dt);
+    return;
+  }
+  if (t && t === P && (a.team === 'police' || a.team === 'guard') && nonLethal() && !P.inCar) { // ≤4 stars: run you down and tase you, no cover, no guns
     const d = dist2(a.x, a.z, P.x, P.z); a.crouch = 0; a.coverPt = null; a.aiming = d < 10;
     if (d > 6) { if (!a.path.length || a.repathT <= 0) { setGoal(a, P.x, P.z); a.repathT = .6; } followPath(a, run * 1.15, dt); } else { a.moveSpd = d > 1.6 ? run * .6 : 0; if (d > 1.6) aiMove(a, P.x, P.z, run * .6, dt); }
     a.h += angWrap(Math.atan2(P.x - a.x, P.z - a.z) - a.h) * Math.min(1, dt * 8);
@@ -1032,7 +1039,7 @@ function spawnTraffic() {
   const nT = (VIDEO.crowd || 0) > 0 ? 10 : 40; /* with crowds on, the street traffic is the instanced crowd; a few full cars stay for the story */
   for (let i = 0; i < nT; i++) {
     const [bx, bz] = i < 14 ? near[i % near.length] : blocks[Math.floor(Math.random() * blocks.length)]; const c = [[bx - 45, bz - 45], [bx + 45, bz - 45], [bx + 45, bz + 45], [bx - 45, bz + 45]];
-    const dirn = Math.random() < .5 ? c : c.slice().reverse(); const pts = laneOffset([dirn[3], ...dirn, dirn[0]], 3.4).slice(1, 5);
+    const dirn = Math.random() < .5 ? c : c.slice().reverse(); const pts = laneOffset([dirn[3], ...dirn, dirn[0]], (VIDEO.crowd || 0) > 0 ? 2.1 : 3.4).slice(1, 5); /* with crowds on, in the crowd's inner lane, not straddling two */
     const tr = Math.random(), type = tr < .12 ? 'van' : tr < .27 ? 'suv' : tr < .35 ? 'interceptor' : 'sedan';
     const V = makeVehicle(type, pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0x2e5d3b, 0xc9a227, 0x8a8d91, 0xe8e8e6, 0x111111, 0x5a2f6a, 0x3b4a5a])); V.path = new Path(pts, 10, true); V.s = (i * 37.7) % V.path.len + rand(0, 6); V.spd = rand(9, 13); V.traffic = true; V.cur = V.spd;
     const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; placeVehicle(V); VEH.push(V); TRAFFIC.push(V);
@@ -1049,7 +1056,11 @@ function updateVehicles(dt) {
     const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) { block = true; return true; } return false; };
     if (pan) { for (const U of VEH) if (U !== V && U.g.visible && !U.gone && dist2(U.x, U.z, V.x, V.z) < 6 && chk(U.x, U.z, 3.6)) hitU = U; block = false;
       if (hitU && (V.cur || 0) > 6) { V.crashed = true; V.cur = 0; V.v = 0; V.dmg = Math.max(V.dmg || 0, .6); if (hitU.traffic) { hitU.crashed = true; hitU.cur = 0; } hitU.dmg = Math.max(hitU.dmg || 0, .5); const d = Math.hypot(V.x - P.x, V.z - P.z); if (d < 140) { AU.tone(55, .5, 'square', clamp(.35 * (1 - d / 140), .03, .35)); AU.tone(140, .25, 'sawtooth', .12, .03); } continue; } }
-    else { if (Math.abs((P.y || 0) - (V.y || 0)) < 2.5) chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11) && !(V.elev && U.elev && Math.cos(U.h - V.h) < .7) && Math.abs((U.y || 0) - (V.y || 0)) < 3) chk(U.x, U.z, 9); /* highway cars only brake for their own lane; nothing brakes for a car on another level */
+    else { if (Math.abs((P.y || 0) - (V.y || 0)) < 2.5) chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11) && !(V.elev && U.elev && Math.cos(U.h - V.h) < .7) && Math.abs((U.y || 0) - (V.y || 0)) < 3) { if (chk(U.x, U.z, 9)) continue;
+        /* crossing traffic at a junction: whoever is further from the crossing point waits (no driving through the side of a car) */
+        if (Math.abs(Math.cos(U.h - V.h)) < .55 && dist2(U.x, U.z, V.x, V.z) < 13) { const dx = U.x - V.x, dz = U.z - V.z, f = dx * fx + dz * fz, myLat = Math.abs(dx * fz - dz * fx), ufx = Math.sin(U.h), ufz = Math.cos(U.h), uLat = Math.abs(-dx * ufz + dz * ufx); if (f > 0 && f < 11 && myLat < 6 && myLat < uLat) block = true; } }
+      /* the instanced crowd cars around (downtown and the Helix District) */
+      if (!block && typeof ambCarsNear === 'function') for (const c of ambCarsNear(V.x, V.z)) { if (chk(c.x, c.z, 8)) break; } /* highway cars only brake for their own lane; nothing brakes for a car on another level */
       for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
       if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */ }
     V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (pan ? 2.3 : 1) * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : pan ? 2 : 1.2)));
@@ -1211,9 +1222,9 @@ function updatePlayerCar(dt) {
   }
   if (impact > 22) { const kmh = impact * 3.6; deformCar(V, idx, idz, impact * 1.5);
     /* a chance, not a sentence: none below 80 km/h, 40% at 96, 50% at 110, 60% at 130 (and on up to 95%) */
-    const pDie = kmh < 80 ? 0 : kmh < 96 ? (kmh - 80) / 16 * .4 : kmh < 110 ? .4 + (kmh - 96) / 14 * .1 : kmh < 130 ? .5 + (kmh - 110) / 20 * .1 : Math.min(.95, .6 + (kmh - 130) * .005);
+    const pDie = kmh < 130 ? 0 : Math.min(.5, .15 + (kmh - 130) * .0125); /* only a big crash can kill you: from 15% at 130 km/h up to 50% at 158+ */
     if (!CHEAT.god && Math.random() < pDie) { P.hp = 0; killPlayer(`You crashed at ${Math.round(kmh)} km/h. The car folded around you.`); }
-    else if (!CHEAT.god) { const hurt = 22 + (kmh - 79) * .9; P.hp -= hurt; addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
+    else if (!CHEAT.god) { const hurt = Math.min(P.hp - 8, 18 + Math.max(0, kmh - 79) * .6); P.hp -= Math.max(0, hurt); /* smaller crashes hurt, they don't kill */ addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
   if ((V.dmg || 0) > 25) { V.smT = (V.smT || 0) - dt; if (V.smT <= 0) { V.smT = V.dmg > 55 ? .08 : .2; smokePuff(V.x + Math.sin(V.h) * (V.l / 2 - .8), 1.2, V.z + Math.cos(V.h) * (V.l / 2 - .8), V.dmg > 55); } }
   placeVehicle(V); spinWheels(V, dt);
   P.x = V.x; P.z = V.z; P.moving = Math.abs(V.v) > 1; P.crouch = 0;
@@ -1563,7 +1574,13 @@ function updateShift(dt) {
   if (!G.suvSent && G.time >= G.raidAt) { G.suvSent = true; startSUV(); }
 }
 function fireMe(why) {
-  if (G.firedRadio) return; G.firedRadio = true; const N = G.name;
+  /* first a warning and fifteen seconds to put it right; only if it's still going on after that, you're fired */
+  if (G.firedRadio) return; const W = G.fireWarn;
+  if (!W || W.why !== why) { G.fireWarn = { why, until: G.time + 15, last: G.time }; const N0 = G.name;
+    const warn = { chase: `${N0}, what are you doing back inside? Get after that SUV. You've got fifteen seconds, or you're done here.`, noChase: `${N0}, why aren't you in a car? Get after them. Fifteen seconds, or you're fired.` }[why] || `${N0}, this isn't what I told you to do. You have fifteen seconds to fix it, or you're fired.`;
+    say('Whitfield', warn, true, 6); toast('Warning: 15 seconds to fix it, or you\'re fired.', 4); return; }
+  W.last = G.time; if (G.time < W.until) { const left = Math.ceil(W.until - G.time); if (left !== W.shown) { W.shown = left; if (left <= 5) toast(`${left}…`, .9); } return; }
+  G.firedRadio = true; const N = G.name;
   const lines = {
     leftBuilding: `Hey, ${N}, I was checking the cameras and it seems, well, you weren't following directions. You are fired.`,
     outPass: `${N}, your thirty seconds are up and you're still outside. Don't bother coming back in. You are fired.`,
@@ -1701,6 +1718,7 @@ function updateChase(dt) {
   G.chaseT += dt;
   const inB = inBuilding(P.x, P.z, P.y);
   if (!inB) G.beenOutside = true;
+  if (G.fireWarn && G.time - G.fireWarn.last > .6 && !G.firedRadio) { say('Whitfield', 'Good. Keep at it.', true, 3); G.fireWarn = null; } /* put right in time */
   if (inB && G.beenOutside && !P.inCar) { fireMe('chase'); return; }
   if (G.inCarSince == null && G.chaseT > 40) { fireMe('noChase'); return; }
   if (P.inCar && G.inCarSince == null) G.inCarSince = G.chaseT;

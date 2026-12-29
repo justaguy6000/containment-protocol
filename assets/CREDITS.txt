@@ -171,3 +171,5 @@ props/scooter: "Old Scooter" by Nadia Ribitis — https://sketchfab.com/3d-model
 props/bicycle: "Old red bicycle" by patrakeevasveta — https://sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489 — CC BY 4.0.
 props/plane_cessna: "Cessna 172Kr (with cockpit) (ver III)" by TonyWony — https://sketchfab.com/3d-models/cessna-172kr-with-cockpit-ver-iii-e104f0a64da5499d9b8b9d60dc896cf8 — CC BY 4.0.
 props/plane_jet: "Private Jet" by bacelM — https://sketchfab.com/3d-models/private-jet-cbdd1de6ced9461e950eafaa302cc82b — CC BY 4.0.
+
+voice/* (all spoken lines, street and dialogue): generated with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, Apache-2.0) via kokoro-onnx (MIT). Earlier versions used Piper/LibriTTS-R.

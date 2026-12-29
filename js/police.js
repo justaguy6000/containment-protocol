@@ -60,7 +60,7 @@ function depotHUD() { const L = DEPOTS.lab, S = DEPOTS.station; return `Helix: $
 
 // ---------- non-lethal policing at ≤3 stars ----------
 // at ≤3 stars officers only tase, baton and chase; they draw guns only once you shoot (at or near them) — for 60 s after
-const nonLethal = () => WANTED.stars > 0 && WANTED.stars <= 3 && !G.copKilled && !(G.firedOnCops != null && G.time - G.firedOnCops < 60);
+const nonLethal = () => WANTED.stars > 0 && WANTED.stars <= 4 && !G.copKilled && !(G.firedOnCops != null && G.time - G.firedOnCops < 20); /* up to 4 stars the police want you alive: arrest and taser first (unless you've killed an officer or are shooting at them) */
 function firedNearCops() {
   for (const a of ACTORS) if (a.alive && !a.gone && !a.downed && (a.team === 'police' || a.team === 'guard') && a.role !== 'staff' && Math.hypot(a.x - P.x, a.z - P.z) < 45) {
     if (G.firedOnCops == null || G.time - G.firedOnCops > 60) { say('Dispatch', 'Shots fired at officers! Weapons free!', true, 3); }

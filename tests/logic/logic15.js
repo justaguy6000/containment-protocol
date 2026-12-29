@@ -21,7 +21,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   // talk to a pedestrian
   { const px=P.x,pz=P.z; P.x=0; P.z=40; let n=0; while(districtTick()&&n<6) n++; P.x=px; P.z=pz; } const ped=ACTORS.find(a=>a.role==='ped'); Object.assign(WANTED,{stars:0,hot:false,cold:false}); G.rogue=false; genericTalk(ped); L('ped talk dialog', G.ui, $('dname').textContent, '|', $('dtext').textContent.slice(0,60)); closeUI();
   // radio sightings
-  G.phase='shift'; P.x=-26; P.z=15; G.time=G.raidAt-171; run(2); L('radio', [...document.querySelectorAll('#subs .sub')].map(e=>e.textContent).filter(t=>t.includes('SUV')).join(' | ').slice(0,140));
+  G.phase='shift'; P.x=-26; P.z=15; G.time=G.raidAt-61; run(2); L('radio', [...document.querySelectorAll('#subs .sub')].map(e=>e.textContent).filter(t=>t.includes('SUV')).join(' | ').slice(0,140));
   // save/load
   for(const a of ACTORS) if(a.team==='robber'&&!a.gone) removeActor(a); G.phase='shift'; L('save', saveGame()); const S=readSave(); INV.slots=[null,null,null,null,null,null]; applySave(S); L('inv after load', INV.slots.filter(Boolean).map(itemName).join(' / '), 'outfit', P.outfit);
   console.log('DONE');

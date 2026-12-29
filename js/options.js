@@ -20,6 +20,7 @@ const VOPTS = [
   ['shadows', 'Shadows', 'toggle', null, 'Sun shadows (Fancy and Fabulous! graphics).'],
   ['fog', 'Fog', 'toggle', null, 'Distance haze. With it off you can see to the edge of the map.'],
   ['music', 'Music Volume', 'slider', [0, 1, .05], 'The car radio (N: next track · Shift+N: radio on/off). Paste your own playlist link below the settings.'],
+  ['speech', 'Spoken Dialogue', 'toggle', null, 'Every line of dialogue is spoken aloud (radio, conversations, people in the street). Off = subtitles only.'],
   ['musicFoot', 'Music On Foot', 'toggle', null, 'Keep the music playing when you get out of the car.'],
   ['fov', 'FOV', 'slider', [30, 110, 1], 'Field of view. Normal is 70–75.'],
   ['bright', 'Brightness', 'slider', [0, 100, 5], 'Moody to Bright.'],
