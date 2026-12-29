@@ -285,6 +285,7 @@ function buildEdgeSegment(g) {
     while (t < g.t1 - 8) {
       if (site != null && t >= site - 1 && t < site + 1) { const len = Math.min(58, g.t1 - t); const [x0, z0, x1, z1] = g.along === 'z' ? [g.p0, t, g.p1, t + len] : [t, g.p0, t + len, g.p1]; constructionSite(x0, z0, x1, z1, face[0], face[1]); t += len; continue; }
       const len = Math.min(site != null && t < site ? Math.max(9, site - t) : rand(26, 44), g.t1 - t), a = t + .4, b = t + len - .4; if (b - a < 8) { t += len; continue; }
+      if (g.side === 'e' && a < AIRPORT_ROAD_Z + 12 && b > AIRPORT_ROAD_Z - 12) { t += len; continue; } /* the airport road goes through here */
       const [x0, z0, x1, z1] = g.along === 'z' ? [g.p0, a, g.p1, b] : [a, g.p0, b, g.p1];
       building(x0, z0, x1, z1, tall ? rand(55, 150) : rand(14, 40), tall ? pick(MAT.towers && MAT.towers.length ? MAT.towers : [MAT.f3, MAT.f5]) : pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]));
       t += len;
@@ -295,6 +296,7 @@ function buildEdgeSegment(g) {
     const len = Math.min(rand(22, 42), g.t1 - t), a = t + .4, b = t + len - .4, h = tall ? rand(55, 150) : g.d === 'stores' || g.d === 'commerce' ? rand(16, 52) : rand(14, 44);
     const mat = tall ? pick(MAT.towers && MAT.towers.length ? MAT.towers : [MAT.f3, MAT.f5]) : pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]);
     const [x0, z0, x1, z1] = g.along === 'z' ? [g.p0, a, g.p1, b] : [a, g.p0, b, g.p1], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    if (g.side === 'e' && a < AIRPORT_ROAD_Z + 12 && b > AIRPORT_ROAD_Z - 12) { t += len; continue; }
     sbox(cx, 0, cz, x1 - x0, h, z1 - z0, mat, true, 8); sbox(cx, h - .2, cz, x1 - x0 + .5, .55, z1 - z0 + .5, MAT.precast, false, 2);
     if (Math.random() < .6) sbox(cx + rand(-6, 6), h + .35, cz + rand(-6, 6), rand(3, 6), rand(2, 3.5), rand(3, 6), MAT.precast, false, 2);
     t += len;

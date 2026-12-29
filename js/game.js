@@ -1816,6 +1816,8 @@ function endGame(kind, o, delay) {
   if (G.pendingEnd || G.ended) return; G.pendingEnd = { t: delay || 0, kind, o };
 }
 function showEnding(kind, o) {
+  /* fired: no TV news — the truck cutscene plays, then it's over (no Aftermath) */
+  if (kind === 'lose' && o && o.mode === 'fired' && !o.afterCut && typeof truckEnding === 'function' && !CUT.on) { G.pendingEnd = null; truckEnding({ fired: o }); return; }
   G.ended = true; AU.stopAll(); try { document.exitPointerLock(); } catch (e) {}
   $('hud').hidden = true; for (const id of ['dlg', 'radio', 'armory', 'mapov', 'cctv', 'pause']) $(id).hidden = true;
   const E = $('ending'); E.hidden = false; const T = $('endtxt');
@@ -1992,7 +1994,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;

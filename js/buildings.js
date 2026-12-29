@@ -30,12 +30,28 @@ function roadGap(px, pz, nx, nz) {
   else for (const r of ALL_X) { const d = (r - px) * nx; if (d > 0) best = Math.min(best, d - 8); }
   return best;
 }
+/* a building with no door gets plywood hoarding on its street side: posts, panels, warning signs */
+let _hoardMat = null;
+function hoardFront(b) {
+  const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, d = b.z1 - b.z0;
+  const faces = [{ nx: 0, nz: -1, px: cx, pz: b.z0, len: w }, { nx: 0, nz: 1, px: cx, pz: b.z1, len: w }, { nx: -1, nz: 0, px: b.x0, pz: cz, len: d }, { nx: 1, nz: 0, px: b.x1, pz: cz, len: d }];
+  let best = null, bs = 1e9; for (const f of faces) { const g = roadGap(f.px, f.pz, f.nx, f.nz); if (g >= -1 && g < bs) { bs = g; best = f; } } if (!best || bs > 40 || best.len < 3) return;
+  _hoardMat = _hoardMat || new THREE.MeshStandardMaterial({ map: ctex(256, 128, (x, w_, h) => { x.fillStyle = '#b89a6a'; x.fillRect(0, 0, w_, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(90,60,30,${Math.random() * .25})`; x.fillRect(Math.random() * w_, 0, 2, h); } x.fillStyle = 'rgba(60,40,20,.5)'; for (let i = 1; i < 4; i++) x.fillRect(i * w_ / 4, 0, 3, h); }), roughness: .9 });
+  const off = Math.min(1.4, Math.max(.6, bs * .4)), L = best.len + 1, ry = Math.atan2(best.nx, best.nz), x = best.px + best.nx * off, z = best.pz + best.nz * off, H2 = 2.4;
+  sgeo(new THREE.BoxGeometry(L, H2, .05), _hoardMat, x, H2 / 2, z, 0, ry, 0);
+  const ax = Math.abs(best.nx) > .5; solid(x - (ax ? .05 : L / 2), 0, z - (ax ? L / 2 : .05), x + (ax ? .05 : L / 2), H2, z + (ax ? L / 2 : .05));
+  for (let t = -L / 2; t <= L / 2 + .01; t += 2.4) sgeo(new THREE.BoxGeometry(.08, H2 + .1, .08), MAT.dsteel || MAT.dark, x + (ax ? 0 : t), (H2 + .1) / 2, z + (ax ? t : 0), 0, 0, 0);
+  const sx = x + best.nx * .04, sz = z + best.nz * .04;
+  sign('CLOSED — UNDER RENOVATION', sx, 1.65, sz, ry, Math.min(3.6, L * .5), .42, '#f2c230', '#141414');
+  if (L > 6) { const o = L * .3; sign('DANGER · CONSTRUCTION SITE · KEEP OUT', sx + (ax ? 0 : o), 1.05, sz + (ax ? o : 0), ry, 2.6, .34, '#c0392b', '#ffffff'); }
+  sgeo(new THREE.BoxGeometry(L, .1, .06), MAT.hazard || MAT.yellow, x + best.nx * .03, .35, z + best.nz * .03, 0, ry, 0); /* hazard tape */
+}
 function placeEntrances(uid) {
   const list = BLDG.pending.splice(0);
   for (const b of list) {
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, d = b.z1 - b.z0;
-    if (w < 7 || d < 7) continue;
     if (TOWERS.some(t => Math.abs(t[0] - cx) < 1 && Math.abs(t[1] - cz) < 1)) continue; // the six named towers have their own lobbies
+    if (w < 7 || d < 7) { hoardFront(b); continue; }
     const faces = [{ nx: 0, nz: -1, px: cx, pz: b.z0, len: w }, { nx: 0, nz: 1, px: cx, pz: b.z1, len: w }, { nx: -1, nz: 0, px: b.x0, pz: cz, len: d }, { nx: 1, nz: 0, px: b.x1, pz: cz, len: d }];
     let best = null, bs = 1e9;
     for (const f of faces) {
@@ -44,7 +60,7 @@ function placeEntrances(uid) {
       const gap = roadGap(f.px, f.pz, f.nx, f.nz); if (gap < -1) continue;
       if (gap < bs) { bs = gap; best = f; }
     }
-    if (!best || bs > 70) continue;
+    if (!best || bs > 70) { hoardFront(b); continue; } /* no way in: fenced off as a renovation site */
     makeEntrance(b, best, uid);
   }
 }

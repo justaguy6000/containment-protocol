@@ -72,6 +72,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
     ['x_model3','x_corolla','x_smart','x_cybertruck','x_escalade'].forEach((n,i)=>{ pickVehicleModel.force=n; const V=makeVehicle(i>2?'suv':'sedan',[0xb32d2a,0x2a4f8f,0xd9d6cf,0x8a8d91,0x1f1f22][i]); pickVehicleModel.force=null; V.x=640+i*4.2; V.z=-52; V.h=.6; placeVehicle(V); VEH.push(V); setVehicleDetail(V,true); console.log('OK view car '+n+' l '+V.l.toFixed(2)+' w '+V.w.toFixed(2)); });
     for(const n of ['scooter','bicycle']) console.log('OK view prop '+n+' '+!!ASSETS.props[n]);
     at(649,-62,0,649,-52,-.12); run(3); window.step=()=>{}; }
+  if(v==='airport'){ goD(1150,380); run(30); for(let i=0;i<40&&!AIRPORT.built;i++) run(5); console.log('OK view airport built '+AIRPORT.built+' children '+(AIRPORT.g?AIRPORT.g.children.length:0)); at(1180,395,0,1290,520,.02); P.y=0; run(3); }
   if(v==='hotelExt'){ goD(495,420); at(495,420,0,495,495,.42); run(10); }
   if(v==='towers2'){ goD(560,330); at(560,330,0,640,560,.3); run(10); }
   if(v==='afterWindow'){ goD(600,560); enterTower(1); setTimeout(()=>{ goFloor(5); setTimeout(()=>{ fixUI(); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const b of BOXES) if(b.dist==='interior'&&b.y1>2){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1);}
