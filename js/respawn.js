@@ -75,7 +75,7 @@ function jailTick(dt) {
   if (G.ended) return; G.ended = true; G.pendingEnd = null; try { AU.stopAll(); } catch (e) {} try { document.exitPointerLock(); } catch (e) {}
   const S = typeof readSave === 'function' ? readSave() : null, cp = o && o.mode === 'after' && S && (S.pre || S.after) && S.name === G.name;
   $('fade').style.opacity = 1;
-  if (typeof respawnCard === 'function') later(.6, () => respawnCard(cp ? 'Back to the last checkpoint' : 'Starting over', (o && o.reason ? String(o.reason) : '').slice(0, 140)));
+  if (typeof respawnCard === 'function') setTimeout(() => respawnCard(cp ? 'Back to the last checkpoint' : 'Starting over', (o && o.reason ? String(o.reason) : '').slice(0, 140)), 600);
   if (/\/out\//.test(location.pathname)) { console.log('T ending: ' + (o && o.mode) + ' (restart skipped under tests)'); return; }
   setTimeout(() => { try { if (cp) sessionStorage.setItem('cp_load', '1'); sessionStorage.setItem('cp_menu', JSON.stringify({ name: G.name, dk: G.dk })); } catch (e) {} location.reload(); }, 4200);
 }; }

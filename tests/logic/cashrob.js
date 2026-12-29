@@ -5,7 +5,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   setInterval(()=>{G.paused=false; $('pause').hidden=true;},40);
   const log=m=>console.log('T '+m), frame=()=>{ worldTick(1/30); step(1/30); }, run=n=>{for(let i=0;i<n;i++)frame();};
   P.x=675; P.z=70; for(let i=0;i<300 && wantedUnits(675,70).length;i++) worldTick(.3); run(30); shopTick.t=0; shopTick(1); run(30);
-  const E=()=>dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));
+  const E=()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));
   JOB.robChance=0; JOB.rudeChance=1; startCashier(); const C=JOB.cur, [lx,lz]=C.lane; P.x=lx-.9; P.z=lz+.6; run(10);
   log('stage '+C.stage+' shotgun under counter '+!!C.gunM);
   for(let i=0;i<30*20 && !(C.cust&&C.cust.arrived);i++) frame();

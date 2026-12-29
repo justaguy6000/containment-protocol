@@ -92,6 +92,7 @@ function ambBuild() {
       const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' || model === 'cop' ? null : pick(AMB_PAINT);
       const car = { L, s: i * step, v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };
       car.col = hex != null ? lin(hex).multiplyScalar(1.15) : model === 'cop' ? new THREE.Color(1, 1, 1) : ambTaxiColor(); per[model] = (per[model] || 0) + 1;
+      for (const st of L.stops) { const d = ((st.s - car.s) % L.len + L.len) % L.len - car.len / 2; if (d > -.5 && d < 12) { car.v = 0; break; } } /* placed right at a stop line: start from rest, so nobody spawns mid-run through a red */
       L.cars.push(car); AMB.cars.push(car);
     }
   }

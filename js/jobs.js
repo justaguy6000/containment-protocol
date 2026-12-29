@@ -27,7 +27,7 @@ function jobsMenu() {
   dlg('Odd jobs', C ? `Current job: ${C.label}. ${C.hint || ''}` : `Earned so far: ${money(JOB.earned)} from ${JOB.done} job${JOB.done === 1 ? '' : 's'}. Pick something:`, opts);
 }
 addEventListener('keydown', e => { if (e.code === 'KeyJ' && G && !G.ended && !G.ui && !G.paused && !(e.target && e.target.tagName === 'INPUT')) jobsMenu(); });
-function jobEnd(ok, msg, pay) { const C = JOB.cur; if (!C) return; if (C.type === 'cashier') { if (C.rob) robFinish(C, null); robGunShow(C, false); } if (C.bagSlot != null && typeof INV !== 'undefined') { const i = INV.slots.findIndex(s => s && s.jobBag); if (i >= 0) INV.slots[i] = null; }
+function jobEnd(ok, msg, pay) { const C = JOB.cur; if (!C) return; if (C.type === 'cashier') { if (C.rob) regrobFinish(C, null); regrobGunShow(C, false); } if (C.bagSlot != null && typeof INV !== 'undefined') { const i = INV.slots.findIndex(s => s && s.jobBag); if (i >= 0) INV.slots[i] = null; }
   if (C.npc && !C.npc.gone) later(6, () => { if (C.npc && !C.npc.gone && C.npc.alive) removeActor(C.npc); });
   JOB.cur = null; if (ok) { G.money += pay; JOB.earned += pay; JOB.done++; AU.tone(988, .08, 'sine', .08); later(.1, () => AU.tone(1318, .1, 'sine', .08)); } toast(msg, 4.5); setObj(''); }
 { const _om = objectiveMarks; objectiveMarks = function () { const m = _om(); const C = JOB.cur; if (C && C.mark) m.push(C.mark); if (!GARAGE.owned && Math.hypot(P.x - GARAGE.x, P.z - GARAGE.z) < 300) m.push([GARAGE.x, GARAGE.z - 30, 'Lot for sale']); else if (GARAGE.owned) m.push([GARAGE.x, GARAGE.z - 30, 'Garage']); return m; }; }
@@ -94,10 +94,10 @@ function startCashier() {
   setObj('Cashier: go to the marked checkout at BEH to start your shift.');
 }
 function cashierTick(dt) { const C = JOB.cur; if (!C || C.type !== 'cashier') return; const [lx, lz] = C.lane, at = Math.hypot(P.x - (lx - .9), P.z - (lz + .6)) < 2.2 && !P.inCar;
-  if (C.stage === 'go') { if (at) { C.stage = 'shift'; C.mark = null; C.robCheckT = G.time + 60; robGunShow(C, true); setObj('Cashier: serve 8 customers. E scans an item; then say the total.'); toast('Shift started. Customers are coming to your lane.', 3); C.nextT = G.time + 2; } return; }
-  if (C.rob) { robTick(C, dt); return; }
+  if (C.stage === 'go') { if (at) { C.stage = 'shift'; C.mark = null; C.robCheckT = G.time + 60; regrobGunShow(C, true); setObj('Cashier: serve 8 customers. E scans an item; then say the total.'); toast('Shift started. Customers are coming to your lane.', 3); C.nextT = G.time + 2; } return; }
+  if (C.rob) { regrobTick(C, dt); return; }
   if (G.time > C.robCheckT) { C.robCheckT = G.time + 60; /* once a minute: a 20% chance, never within 4 minutes of the last one */
-    if (G.time - (JOB.lastRob == null ? -1e9 : JOB.lastRob) >= 240 && !['assault', 'escape', 'raid', 'suv'].includes(G.phase) && Math.random() < (JOB.robChance != null ? JOB.robChance : .2)) { robStart(C); return; } }
+    if (G.time - (JOB.lastRob == null ? -1e9 : JOB.lastRob) >= 240 && !['assault', 'escape', 'raid', 'suv'].includes(G.phase) && Math.random() < (JOB.robChance != null ? JOB.robChance : .2)) { regrobStart(C); return; } }
   if (!at && Math.hypot(P.x - lx, P.z - lz) > 7) { jobEnd(true, `You left your register. Paid for ${C.served} customer${C.served === 1 ? '' : 's'}: ${money(C.wage)}.`, C.wage); return; }
   if (!C.cust && G.time > C.nextT) { /* a customer walks up from the aisles with a few things */
     const a = spawnActor({ look: 'civilian', name: 'Customer', team: 'civ', role: 'idle', x: lx - 2, z: lz + 7, h: Math.PI, app: {} }); a.home = null;
@@ -140,16 +140,16 @@ function custDone(C, Q) { C.served++; Q.a.extT = 0; const A = Q.a; later(1.5, ()
    points a gun at you and wants the register. Hand it over, or reach for the shotgun under the counter.
    If he gets out the door with the cash, the till comes up short and it comes out of your money.
    Stop him (dead, down or cuffed) and the manager gives you $300. */
-const ROB_LINES = {
+const regROB_LINES = {
   in: ['Nobody move! You — open the register. NOW!', 'Hands where I can see them! Empty the drawer!', 'Don\'t be a hero. Open the register and nobody gets hurt.'],
   wait: ['I\'m not asking twice!', 'Hurry up! Move!', 'Do it! Now!'],
   take: ['Don\'t follow me. Don\'t call anyone.', 'Smart. Stay right there.', 'Pleasure doing business.'],
   gun: ['Whoa — whoa! Put it down!', 'Are you crazy?! Drop it!', 'Bad idea, man. Bad idea!'],
 };
-function robGunShow(C, on) { const [lx, lz] = C.lane;
+function regrobGunShow(C, on) { const [lx, lz] = C.lane;
   if (on && !C.gunM && typeof gunModel === 'function') { try { const g = gunModel('r870').group; g.position.set(lx + .15, .62, lz - .45); g.rotation.set(0, Math.PI / 2, 0); scene.add(g); C.gunM = g; } catch (e) {} }
   if (!on && C.gunM) { scene.remove(C.gunM); C.gunM = null; } }
-function robStart(C) {
+function regrobStart(C) {
   const [lx, lz] = C.lane, s = C.s; JOB.lastRob = G.time;
   if (C.cust) { const A = C.cust.a; A.fleeing = true; A.scaredT = 6; A.extT = 0; say('Customer', 'Oh my God…', false, 1.6); later(4, () => { if (!A.gone) removeActor(A); }); C.cust = null; } /* the customer bolts */
   const ex = lx - 1.9, a = spawnActor({ look: 'robber', name: 'Masked robber', team: 'robber', role: 'hold', x: ex, z: s.z0 - 3, h: 0, weapon: 'pistol', hp: 100, speed: 3.6, storeRob: true });
@@ -158,43 +158,43 @@ function robStart(C) {
   if (typeof panicAround === 'function') panicAround(lx, lz, 25);
   toast('Someone in a mask just walked in…', 2.5);
 }
-function robMove(a, tx, tz, spd, dt) { const d = Math.hypot(tx - a.x, tz - a.z); if (d < .25) return true;
+function regrobMove(a, tx, tz, spd, dt) { const d = Math.hypot(tx - a.x, tz - a.z); if (d < .25) return true;
   a.x += (tx - a.x) / d * Math.min(d, spd * dt); a.z += (tz - a.z) / d * Math.min(d, spd * dt); a.holdPt[0] = a.x; a.holdPt[1] = a.z; a.path.length = 0; a.extSpd = spd; a.extT = G.time + .2; return false; }
-function robTick(C, dt) {
+function regrobTick(C, dt) {
   const R = C.rob, a = R.a;
-  if (!P.alive) { robFinish(C, null); return; }
-  if (!a.alive || a.downed || a.arrested || a.surrendered || a.gone) { robFinish(C, 'stopped'); return; }
+  if (!P.alive) { regrobFinish(C, null); return; }
+  if (!a.alive || a.downed || a.arrested || a.surrendered || a.gone) { regrobFinish(C, 'stopped'); return; }
   const shotAt = a.hp < R.hp0; R.hp0 = a.hp;
   if (R.st === 'enter') { a.fireCd = 99; a.aiming = true;
-    if (robMove(a, R.stop[0], R.stop[1], 2.6, dt)) { R.st = 'demand'; R.t = G.time; a.h = Math.atan2(P.x - a.x, P.z - a.z); say('Masked robber', pick(ROB_LINES.in), false, 3);
+    if (regrobMove(a, R.stop[0], R.stop[1], 2.6, dt)) { R.st = 'demand'; R.t = G.time; a.h = Math.atan2(P.x - a.x, P.z - a.z); say('Masked robber', pick(regROB_LINES.in), false, 3);
       later(.6, () => { if (!C.rob || C.rob.st !== 'demand') return; dlg('Masked robber', 'He has a pistol pointed at your chest. The register is right there — and the store keeps a shotgun under the counter.', [
         ['Open the register and hand over the cash', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; R.st = 'grab'; R.t = G.time; if (typeof handAct === 'function') handAct('reach'); AU.tone(520, .12, 'square', .08); }],
-        ['Reach under the counter for the shotgun', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; robGrabGun(C); }],
+        ['Reach under the counter for the shotgun', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; regrobGrabGun(C); }],
       ]); }); }
     else if (shotAt) { R.st = 'fight'; R.t = G.time; R.cash = Math.round(R.cash * .5); a.fireCd = rand(.3, .7); }
     return; }
   if (R.st === 'demand') { a.fireCd = 99; a.h = Math.atan2(P.x - a.x, P.z - a.z);
-    if (G.time - R.t > 9 && !G.ui) { R.t = G.time; say('Masked robber', pick(ROB_LINES.wait), false, 2); }
-    if (shotAt || (G.cur !== 'none' && curId() && G.time - R.t > .1 && P.ads > .5)) { R.st = 'fight'; R.t = G.time; R.cash = Math.round(R.cash * .5); a.fireCd = rand(.4, .8); say('Masked robber', pick(ROB_LINES.gun), false, 2); }
+    if (G.time - R.t > 9 && !G.ui) { R.t = G.time; say('Masked robber', pick(regROB_LINES.wait), false, 2); }
+    if (shotAt || (G.cur !== 'none' && curId() && G.time - R.t > .1 && P.ads > .5)) { R.st = 'fight'; R.t = G.time; R.cash = Math.round(R.cash * .5); a.fireCd = rand(.4, .8); say('Masked robber', pick(regROB_LINES.gun), false, 2); }
     return; }
-  if (R.st === 'grab') { a.fireCd = 99; if (G.time - R.t > 2.5) { R.st = 'flee'; R.t = G.time; say('Masked robber', pick(ROB_LINES.take), false, 2.5); toast(`He grabbed ${money(R.cash)} from the till. If he gets away, it comes out of your pay.`, 3.5); } return; }
+  if (R.st === 'grab') { a.fireCd = 99; if (G.time - R.t > 2.5) { R.st = 'flee'; R.t = G.time; say('Masked robber', pick(regROB_LINES.take), false, 2.5); toast(`He grabbed ${money(R.cash)} from the till. If he gets away, it comes out of your pay.`, 3.5); } return; }
   if (R.st === 'fight') { /* shoots it out for a few seconds, then runs for it with whatever he grabbed */
     a.h = Math.atan2(P.x - a.x, P.z - a.z); if (G.time - R.t > 4 + Math.random() * 2) { R.st = 'flee'; R.t = G.time; } return; }
   if (R.st === 'flee') { a.fireCd = shotAt ? rand(.3, .6) : Math.max(a.fireCd, .8); /* fires back if you shoot at him */
     const mid = [R.stop[0], C.s.z0 - 2], tgt = a.z > C.s.z0 - 1.5 ? mid : R.exit;
-    if (robMove(a, tgt[0], tgt[1], 4.4, dt) && tgt === R.exit) robFinish(C, 'escaped');
+    if (regrobMove(a, tgt[0], tgt[1], 4.4, dt) && tgt === R.exit) regrobFinish(C, 'escaped');
     else a.h = Math.atan2(tgt[0] - a.x, tgt[1] - a.z); }
 }
-function robGrabGun(C) { const R = C.rob;
+function regrobGrabGun(C) { const R = C.rob;
   C.prevGun = { prim: G.prim, cur: G.cur, mags: G.mags.r870, ammo: G.ammo.r870, owned: G.owned && G.owned.has('r870') };
   if (C.gunM) C.gunM.visible = false; G.mags.r870 = 2; equip('r870'); if (typeof handAct === 'function') handAct('reach'); AU.tone(180, .15, 'square', .1);
-  say('Masked robber', pick(ROB_LINES.gun), false, 2); toast('Shotgun in hand — 6 shells. Left click to fire.', 2.8);
+  say('Masked robber', pick(regROB_LINES.gun), false, 2); toast('Shotgun in hand — 6 shells. Left click to fire.', 2.8);
   R.st = 'fight'; R.t = G.time; R.cash = Math.round(R.cash * .5); R.a.fireCd = Math.random() < .5 ? rand(.25, .5) : rand(1.2, 2); }
-function robGunBack(C) { const g = C.prevGun; if (!g) return; C.prevGun = null;
+function regrobGunBack(C) { const g = C.prevGun; if (!g) return; C.prevGun = null;
   if (g.mags == null) delete G.mags.r870; else G.mags.r870 = g.mags; if (g.ammo == null) delete G.ammo.r870; else G.ammo.r870 = g.ammo;
   G.prim = g.prim; G.cur = g.cur === 'prim' && !g.prim ? (G.side ? 'side' : 'none') : g.cur; if (typeof setViewWeapon === 'function') setViewWeapon(curId());
   if (C.gunM) C.gunM.visible = true; }
-function robFinish(C, how) { const R = C.rob; if (!R) return; C.rob = null; JOB.lastRob = G.time; const a = R.a;
+function regrobFinish(C, how) { const R = C.rob; if (!R) return; C.rob = null; JOB.lastRob = G.time; const a = R.a;
   if (how === 'stopped') { G.money += 300; JOB.earned += 300; AU.tone(988, .08, 'sine', .08); later(.1, () => AU.tone(1318, .1, 'sine', .08));
     later(1.2, () => say('Manager', pick(['Are you okay? That was… I don\'t even know what to say. Here — three hundred, from the store. You earned it.', 'Jesus. You stopped him. Here\'s three hundred for your trouble — take a breather.']), false, 4.5));
     toast('Robber stopped. The manager gives you $300.', 4); }
@@ -203,7 +203,7 @@ function robFinish(C, how) { const R = C.rob; if (!R) return; C.rob = null; JOB.
     toast(`He got away. The till is ${money(R.cash)} short — -${money(lost)}.`, 4); if (!a.gone) removeActor(a); }
   else if (a && !a.gone && a.alive) removeActor(a);
   if (how) later(2.2, () => say('Dispatch', 'All units, armed robbery reported at the BEH supermarket, Market District. Officers en route.', true, 4));
-  later(how === 'stopped' ? 3 : .5, () => { robGunBack(C); if (how === 'stopped') toast('You put the shotgun back under the counter.', 2.4); });
+  later(how === 'stopped' ? 3 : .5, () => { regrobGunBack(C); if (how === 'stopped') toast('You put the shotgun back under the counter.', 2.4); });
   C.nextT = G.time + 6;
 }
 /* shots at a store robber are self-defence, not a crime */

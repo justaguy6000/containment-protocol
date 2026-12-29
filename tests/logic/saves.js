@@ -32,10 +32,11 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
        closeUI(); AFTER.briefed=true; exitInteriorNow(); P.x=AFTER_CP.x-6; P.z=AFTER_CP.z-8; giveKit('akm','r357',5,{shield:false}); run(60);
        const S2=readSave(); log('kit autosave: '+JSON.stringify(S2&&S2.after&&{phase:S2.after.phase,kit:S2.after.kit}));
        P.hp=41; AFTER.bites=2; P.x=AFTER_CP.x+30; P.z=AFTER_CP.z+5; G.paused=false; const ok=saveGame(); log('manual save in aftermath: '+ok);
-       // retry button on an Aftermath death
-       showEnding('lose',{mode:'after',reason:'test'}); log('retry button '+!!$('retry'));
-       if(!$('retry')) log('ERR no retry button');
-       next(2); }); }
+       // an Aftermath death: no lose screen — a card, then a reload straight back to the checkpoint
+       showEnding('lose',{mode:'after',reason:'test'}); setTimeout(()=>{
+       log('lose screen gone: retry '+!!$('retry')+' card '+!!$('respawnCard')+' ended '+G.ended);
+       if($('retry')||!$('respawnCard')) log('ERR old lose screen still shown');
+       next(2); },900); }); }
    else if(stage===2){ wait(()=>AFTER.phase==='mission'&&AFTER.dead, n=>{ run(30);
        log('restored: phase '+AFTER.phase+' dead '+AFTER.dead+' kit '+JSON.stringify(AFTER.kit)+' prim '+G.prim+' hp '+P.hp+' bites '+AFTER.bites+' P '+P.x.toFixed(0)+','+P.z.toFixed(0)+' hazmat '+P.hazmat+' rubble '+AFTER.rubble.size+' fade '+$('fade').style.opacity);
        if(AFTER.phase!=='mission'||G.prim!=='akm'||P.hp!==41) log('ERR aftermath state not restored');

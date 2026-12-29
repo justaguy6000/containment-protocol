@@ -1709,7 +1709,7 @@ function startChase() {
   for (let i = 0; i < 5; i++) { const V = makeVehicle(['police', 'swat', 'interceptor', 'police', 'swat'][i]); V.lightsOn = true; V.route = new Path([[-90, 48.2]].concat(MAIN_ROUTE.slice(1)), 12); V.s = -i * 14 + 20; V.v = 20; V.lat = i % 2 ? -1.6 : 1.6; V.idx = i; VEH.push(V); CONVOY.push(V); const p = V.route.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; placeVehicle(V); }
   // the convoy path starts behind; align their s to the SUV route frame
   const off = new Path([[-90, 48.2]].concat(MAIN_ROUTE.slice(1)), 12).len - G.carrierV.route.len; CONVOY.forEach(V => { V.sOff = off; });
-  JAM_GROUP.visible = true; for (const b of JAM_GROUP.userData.solids) b.off = false;
+  if (JAM_GROUP) { JAM_GROUP.visible = true; for (const b of JAM_GROUP.userData.solids) b.off = false; }
   if (P.inCar) G.inCarSince = 0;
   toast('Pursuit! Stay on them. PIT the lead SUV (marked) to end it.', 5);
   setObj('Chase the SUVs. Get beside the marked SUV\'s rear and mash SPACE to PIT it. Don\'t crash, don\'t stop.');
