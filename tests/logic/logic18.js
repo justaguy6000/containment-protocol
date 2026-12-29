@@ -25,7 +25,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
    P.x=495; P.z=380; });
   W(13000,()=>{ G.paused=false; L('walked into stores', st()); P.z=400; });
   W(17000,()=>{ G.paused=false; L('back to downtown', st());
-   const t=VEH.find(V=>V.traffic&&!V.gone); if(t){ t.cur=0; P.x=t.x+1.5; P.z=t.z; const v=carNear(); L('traffic near', v===t, carLabel(v)); carMenu(v); dlg.opts[0][1](); L('carjacked', !!P.inCar, 'stars', WANTED.stars); }
+   const t=VEH.find(V=>V.traffic&&!V.gone&&!V.amb&&V.g.visible); /* a district traffic car: ambient ones keep moving with their lane */ if(t){ t.cur=0; P.x=t.x+1.5; P.z=t.z; const v=carNear(); L('traffic near', v===t, v&&carLabel(v)); if(v){ carMenu(v); dlg.opts[0][1](); L('carjacked', !!P.inCar, 'stars', WANTED.stars); } } else L('no district traffic car here');
    console.log('DONE'); });
  }catch(e){console.log('ERR '+e.stack)} };
 setTimeout(__go,500);
