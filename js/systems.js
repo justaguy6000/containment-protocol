@@ -137,15 +137,19 @@ function wantedHUD() {
 function moneyHUD() { const el = $('money'); if (el && G) el.textContent = money(G.money); }
 
 // ---------- manual saves (this browser only) ----------
-function canSave() { return G && !G.ended && !G.arrest && !P.inCar && P.alive && !WANTED.hot && ['shift', 'free'].includes(G.phase) && !ACTORS.some(a => a.team === 'robber' && a.alive && !a.gone); }
-function saveGame() {
-  if (!canSave()) { toast('You can only save when nobody is hunting you and no fight is going on.', 3); return false; }
+function canSave() { if (G && G.phase === 'after') return !G.ended && P.alive && typeof AFTER !== 'undefined' && ['hospital', 'mission'].includes(AFTER.phase) && !AFTER.grabbed; /* the Aftermath: any time you're not being grabbed */
+  return G && !G.ended && !G.arrest && !P.inCar && P.alive && !WANTED.hot && ['shift', 'free'].includes(G.phase) && !ACTORS.some(a => a.team === 'robber' && a.alive && !a.gone); }
+function saveGame(auto) { /* auto: 'preblast' (checkpoint before the bomb) or 'auto' (Aftermath checkpoints) — saved without the usual checks */
+  if (!auto && !canSave()) { toast('You can only save when nobody is hunting you and no fight is going on.', 3); return false; }
   const S = { v: 1, at: new Date().toISOString(), name: G.name, dk: G.dk, time: G.time, phase: G.phase, raidDone: !!G.raidDone, raidAt: G.raidAt, money: G.money, spent: G.spent,
     owned: [...G.owned], ownedArmor: [...G.ownedArmor], ownedHelm: [...G.ownedHelm], armor: G.armor, helmet: G.helmet, prim: G.prim, side: G.side, ammo: G.ammo, ifak: G.ifak,
     p: typeof INTERIOR !== 'undefined' && INTERIOR.on ? { x: (INTERIOR.tower.out || INTERIOR.tower.door)[0], y: 0, z: (INTERIOR.tower.out || INTERIOR.tower.door)[1], yaw: INTERIOR.tower.outYaw || 0, hp: P.hp } : { x: P.x, y: P.y, z: P.z, yaw: P.yaw, hp: P.hp }, wanted: { stars: WANTED.stars, cold: WANTED.cold, crime: WANTED.crime, knownLook: WANTED.knownLook }, kills: G.kills, shots: G.shots, hits: G.hits,
-    inv: typeof INV !== 'undefined' ? INV.save() : null, hotelRoom: G.hotelRoom || null, rooms: typeof ROOMSTATE !== 'undefined' ? ROOMSTATE : null };
+    inv: typeof INV !== 'undefined' ? INV.save() : null, hotelRoom: G.hotelRoom || null, rooms: typeof ROOMSTATE !== 'undefined' ? ROOMSTATE : null, mags: G.mags,
+    pre: auto === 'preblast' ? { hideT: Math.max(5, G.hideT || 30) } : null,
+    after: typeof AFTER !== 'undefined' && ['hospital', 'mission'].includes(AFTER.phase) ? { phase: AFTER.phase, briefed: !!AFTER.briefed, kit: AFTER.kit, bites: AFTER.bites || 0, infected: !!AFTER.infected, infT: AFTER.infT || 0, vial: !!AFTER.vial, rubble: [...AFTER.rubble], shieldHp: AFTER.shield ? AFTER.shield.hp : null } : null };
+  if (S.pre) { const [x, z] = playerXZ(); S.p = { x, y: 0, z, yaw: P.yaw, hp: P.hp }; } /* in a car or a building: back on the street where you are */
   try { localStorage.setItem('cp_save', JSON.stringify(S)); } catch (e) { toast('Could not save — this browser is blocking storage.', 3); return false; }
-  toast('Game saved.', 2); AU.ok(); return true;
+  toast(auto ? 'Checkpoint saved.' : 'Game saved.', 2); if (!auto) AU.ok(); return true;
 }
 function readSave() { try { return JSON.parse(localStorage.getItem('cp_save') || 'null'); } catch (e) { return null; } }
 function applySave(S) {
@@ -156,8 +160,13 @@ function applySave(S) {
   if (S.inv && typeof INV !== 'undefined') INV.load(S.inv);
   if (S.hotelRoom) G.hotelRoom = S.hotelRoom; if (S.rooms && typeof ROOMSTATE !== 'undefined') Object.assign(ROOMSTATE, S.rooms);
   if (S.wanted && S.wanted.knownLook) WANTED.knownLook = S.wanted.knownLook;
+  if (S.mags) G.mags = S.mags;
   setViewWeapon(curId()); toast('Save loaded.', 2);
   setObj(G.raidDone ? 'Free roam. Stay out of trouble — or don\'t.' : 'Your shift continues. Patrol the institute.');
+  if (S.pre) { /* the checkpoint before the bomb: the clock is still running */
+    G.raidDone = true; G.phase = 'free'; G.hideT = null; G.preBlastT = S.pre.hideT; setObj('Something is about to happen downtown. Get clear — or get indoors, away from the windows.');
+    later(1.5, () => say('Dispatch', 'All units: credible bomb threat downtown. Get off the streets and away from windows — NOW.', true, 5)); }
+  if (S.after && typeof aftRestore === 'function') aftRestore(S);
 }
 
 // ---------- searching: hunters head for where you were last seen, then fan out around it ----------
@@ -179,10 +188,12 @@ function pursuerLeave(V, dt) {
 }
 // once the robbers reach their hideout, a 4-minute clock runs; if they are still out there when it hits zero…
 function updateHideout(dt) {
+  if (G.preBlastT != null && !G.ended && !CUT.on) { G.preBlastT -= dt; if (G.preBlastT <= 0) { G.preBlastT = null; truckEnding(typeof aftermathStart === 'function' ? 'after' : null); } } /* loaded from the pre-blast checkpoint */
   if (G.hideT == null || G.ended || CUT.on) return;
   const left = ACTORS.filter(a => a.team === 'robber' && a.alive && !a.gone && !a.arrested).length;
   if (!left) { G.hideT = null; return; }
   G.hideT -= dt;
+  if (G.hideT <= 30 && !G.preSaved) { G.preSaved = true; saveGame('preblast'); say('Dispatch', 'All units: credible bomb threat downtown. Get off the streets and away from windows — NOW.', true, 5); } /* checkpoint + the warning */
   if (G.hideT <= 60 && !G.hideWarn) { G.hideWarn = true; say('Dispatch', 'Intercepted chatter from the suspects. Something about "the delivery" in one minute. Move now!', true, 5); }
   if (G.hideT <= 0) { G.hideT = null; truckEnding(typeof aftermathStart === 'function' ? 'after' : null); } // the truck cutscene, then the blast reaches you in the real city (js/aftermath.js)
 }

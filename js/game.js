@@ -1830,6 +1830,9 @@ function showEnding(kind, o) {
     setTimeout(() => { drawEnd('tv'); const l = $('later'); if (l) l.classList.add('on'); }, 3500);
   }
   $('again').onclick = () => { try { sessionStorage.setItem('cp_menu', JSON.stringify({ name: G.name, dk: G.dk })); } catch (e) {} location.reload(); };
+  { const S = typeof readSave === 'function' ? readSave() : null; /* the Aftermath (and the blast): pick up from the last checkpoint */
+    if (kind === 'lose' && o && o.mode === 'after' && S && (S.pre || S.after) && S.name === G.name) { const b = document.createElement('button'); b.id = 'retry'; b.textContent = 'Retry from checkpoint'; $('again').before(b);
+      b.onclick = () => { try { sessionStorage.setItem('cp_load', '1'); sessionStorage.setItem('cp_menu', JSON.stringify({ name: S.name, dk: S.dk })); } catch (e) {} location.reload(); }; } }
 }
 let endAnim = null;
 function drawEnd(scene2) {

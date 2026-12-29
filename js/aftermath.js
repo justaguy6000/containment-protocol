@@ -46,7 +46,21 @@ function loadAftermath() {
   return AFT_LOADING = Promise.all([
     ...Object.keys(INF_DEF).map(n => one('assets/infected/' + n + '.glb', g => { ASSETS.inf[n] = prepInfected(n, g); })),
     ...Object.keys(AFT_PROPS).map(n => one('assets/after/' + n + '.glb', g => { ASSETS.aft[n] = g.scene; if (n === 'revolver' && typeof prepGunModel === 'function') ASSETS.guns.r357 = prepGunModel(g.scene); })),
-  ]);
+    one('assets/infected/anim_run_mixamo.glb', g => { ASSETS.infRunMixamo = g.animations[0]; }),
+  ]).then(() => { try { buildRunClips(); } catch (e) { console.warn('run clips', e); } });
+}
+/* a run for every infected: Mixamo-rigged ones (zr4, the hazmat one) share a Mixamo sprint; zr2 borrows zr3's biped run.
+   Bones are matched by name (minus the 'mixamorig' prefix and the exporter's _NN suffix); rotations only. */
+function retargetClip(clip, root, name) {
+  const key = s => String(s).replace(/^mixamorig[:_]?/i, '').replace(/_\d+$/, '').toLowerCase(), bones = {};
+  root.traverse(o => { if (o.isBone) { const k = key(o.name); if (k && !(k in bones)) bones[k] = o.name; } });
+  const tracks = []; for (const t of clip.tracks) { const i = t.name.lastIndexOf('.'), node = t.name.slice(0, i), prop = t.name.slice(i + 1); if (prop !== 'quaternion') continue; const tg = bones[key(node)]; if (!tg) continue; const c = t.clone(); c.name = tg + '.quaternion'; tracks.push(c); }
+  return tracks.length > 8 ? new THREE.AnimationClip(name, clip.duration, tracks) : null;
+}
+function buildRunClips() {
+  const I = ASSETS.inf || {};
+  for (const n of ['zr4', 'zhaz']) { const M = I[n]; if (!M || !ASSETS.infRunMixamo || M.def.run) continue; const c = retargetClip(ASSETS.infRunMixamo, M.scene, 'run_rt'); if (c) { M.clips.run_rt = c; M.def = Object.assign({}, M.def, { run: 'run_rt' }); } }
+  const src = I.zr3 && I.zr3.clips[I.zr3.def.run], M2 = I.zr2; if (src && M2 && !M2.def.run) { const c = retargetClip(src, M2.scene, 'run_rt'); if (c) { M2.clips.run_rt = c; M2.def = Object.assign({}, M2.def, { run: 'run_rt' }); } }
 }
 // a rigged infected: normalised to 1.78 m, feet on the ground, facing +z; root motion locked so the AI does the moving
 function prepInfected(n, g) {
@@ -285,7 +299,7 @@ function aftTrappedDie(outside) { if (AFTER.phase === 'over') return; AFTER.phas
 // ---------------------------------------------------------------- waking up in Mercy General
 function aftermathWake() {
   if (AFTER.phase === 'over' || AFTER.phase === 'hospital' || AFTER.phase === 'mission') return;
-  AFTER.phase = 'hospital'; AFTER.trapped = null; AFTER.throw = null; AFTER.fall = null; AFTER.shake = null;
+  AFTER.phase = 'hospital'; G.phase = 'after'; AFTER.trapped = null; AFTER.throw = null; AFTER.fall = null; AFTER.shake = null;
   if (AFTER.flyers) { for (const f of AFTER.flyers) if (f.tmp) scene.remove(f.o); AFTER.flyers = null; } AFTER.look = null;
   /* never wait on the downloads forever: after 25 s carry on with whatever arrived */
   Promise.race([loadAftermath(), new Promise(r => setTimeout(r, 25000))]).then(() => {
@@ -296,11 +310,30 @@ function aftermathWake() {
       P.hp = 70; P.legInjured = false; P.stunT = 0; P.alive = true; if (P.wounds) for (const z in P.wounds) P.wounds[z] = [];
       Object.assign(WANTED, { stars: 0, hot: false, cold: false }); G.rogue = false; G.copKilled = false;
       buildWard(); camera.rotation.set(0, 0, 0);
+      later(2, () => { if (AFTER.phase === 'hospital' && !G.ended) saveGame('auto'); }); /* checkpoint: awake in the ward */
     } catch (e) { console.log('ERR aftermathWake ' + (e && e.stack || e)); }
     finally { G.paused = false; $('hud').hidden = false; const fl = $('aftflash'); if (fl) fl.style.opacity = 0; setTimeout(() => { $('fade').style.opacity = 0; }, 400); }
     AFTER.wakeT = 0;
     later(3.5, () => say('Dr. Okoye', `${G.name}? Can you hear me? Don't try to sit up yet.`, false, 4));
     later(8, () => wardTalk());
+  });
+}
+// ---------------------------------------------------------------- loading an Aftermath save
+function aftRestore(S) {
+  const A = S.after; G.phase = 'after'; AFTER.t = 999; AFTER.rubble = new Set(A.rubble || []); AFTER.briefed = A.briefed; AFTER.bites = A.bites; AFTER.vial = A.vial;
+  $('fade').style.opacity = 1;
+  if (A.phase === 'hospital') { AFTER.phase = 'blast'; aftermathWake(); later(3, () => { P.hp = S.p.hp; }); return; }
+  Promise.race([loadAftermath(), new Promise(r => setTimeout(r, 25000))]).then(() => {
+    try {
+      if (typeof exitInteriorNow === 'function' && INTERIOR.on) exitInteriorNow();
+      deadCitySwitch(); blastFX(); if (AFTER.fxGroup) AFTER.fxGroup.visible = false; AFTER.fx = null; /* the plume still hangs over downtown */
+      AFTER.phase = 'blast'; const k = A.kit || { id: 'mp5', side: 'g17', mags: 4 }; giveKit(k.id, k.side, k.mags, { shield: k.shield, restore: true });
+      if (A.shieldHp != null && AFTER.shield) AFTER.shield.hp = A.shieldHp;
+      if (S.ammo) G.ammo = S.ammo; if (S.mags) G.mags = S.mags; if (S.ifak != null) G.ifak = S.ifak;
+      if (A.infected) { turnInfected(); AFTER.infT = A.infT; }
+      placePlayer(S.p.x, S.p.z, S.p.y || 0); P.yaw = S.p.yaw || 0; P.hp = S.p.hp; setViewWeapon(curId());
+    } catch (e) { console.log('ERR aftRestore ' + (e && e.stack || e)); }
+    finally { setTimeout(() => { $('fade').style.opacity = 0; }, 300); }
   });
 }
 function buildWard() {
@@ -402,9 +435,11 @@ function giveKit(id, side, mags, o) {
   G.ifak = Math.min(9, (G.ifak || 0) + 3 + (o.medkits || 0)); P.hazmat = true; P.outfit = 'hazmat'; P.armBonus = .1; P.stamMul = .8; G.radio = true;
   if (o.shield) { AFTER.shield = { hp: 20, cd: 0 }; buildShieldVM(); }
   aftHazmatOverlay(true);
+  if (o.restore) { setObj(AFTER.vial ? 'Carry the vial back to the army checkpoint at the edge of downtown.' : 'Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time; return; }
   AU.ok && AU.ok(); toast('Hazmat suit on (−20% stamina, +10 armour). Radio on. Medkits: H to use.', 5);
   say('Sgt. Okafor', '"Gate\'s open. The Helix building is south-west — through downtown and past the market. Bring that vial back here. Good luck."', false, 5);
   setObj('Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time;
+  if (!o.restore) later(1, () => { if (AFTER.phase === 'mission' && !G.ended) saveGame('auto'); }); /* checkpoint: kitted out */
   later(30, () => G && AFTER.phase === 'mission' && say('Radio — Checkpoint 1', 'Okafor here. Drones show movement all over Kessler. They hunt by sound — keep your shots short.', true, 5));
 }
 function aftHazmatOverlay(on) {
@@ -431,8 +466,8 @@ function spawnInfected(type, x, z, y) {
   const T = INF_TYPES[type], names = T.models.filter(n => ASSETS.inf && ASSETS.inf[n]); if (!names.length) return null; const n = pick(names), M = ASSETS.inf[n];
   const model = THREE.SkeletonUtils.clone(M.scene), g = new THREE.Group(), inner = new THREE.Group(); inner.scale.setScalar(M.k); inner.position.set(M.cx, M.y0, M.cz); inner.add(model); g.add(inner); scene.add(g);
   const mixer = new THREE.AnimationMixer(model), act = {}; for (const k of ['idle', 'walk', 'run', 'attack', 'death', 'spot', 'eat']) { const cn = M.def[k]; if (cn && M.clips[cn]) act[k] = mixer.clipAction(M.clips[cn]); }
-  if (!act.idle) act.idle = act.walk; if (!act.run) act.run = act.walk;
-  const z_ = { type, T, model: n, g, mixer, act, cur: null, x, z, y: y || 0, h: rand(0, TAU), hp: T.hp, alive: true, state: 'wander', path: [], goal: null, repathT: 0, id: Math.random() * 1e6 | 0, moveSpd: 0, side: 1, atkT: 0, seeT: 0, wanderT: 0, deadT: 0, gunT: rand(1, 3) };
+  if (!act.idle) act.idle = act.walk; let fakeRun = false; if (!act.run && M.clips[M.def.walk]) { act.run = mixer.clipAction(M.clips[M.def.walk].clone()); act.run.setEffectiveTimeScale(1.8); fakeRun = true; } if (!act.run) act.run = act.walk;
+  const z_ = { type, T, model: n, g, mixer, act, cur: null, x, z, y: y || 0, h: rand(0, TAU), hp: T.hp, alive: true, state: 'wander', path: [], goal: null, repathT: 0, id: Math.random() * 1e6 | 0, moveSpd: 0, side: 1, atkT: 0, seeT: 0, wanderT: 0, deadT: 0, gunT: rand(1, 3), fakeRun };
   if (T.hold) { g.updateMatrixWorld(true); attachHeld(z_, T.hold); } /* world scale must be current to size the held item */
   playInf(z_, 'idle'); AFTER.inf.push(z_); return z_;
 }
@@ -473,7 +508,7 @@ function infectedTick(dt) {
     else if (z_.state === 'chase') {
       if (!z_.sees && !(z_.alerted > 0) && d > 45) { z_.state = 'wander'; continue; }
       if (z_.type === 'pistol' && d < 22 && d > 5 && z_.sees) { z_.moveSpd = 0; z_.h += angWrap(Math.atan2(P.x - z_.x, P.z - z_.z) - z_.h) * Math.min(1, dt * 6); playInf(z_, 'idle'); z_.gunT -= dt; if (z_.gunT <= 0) { z_.gunT = rand(1.2, 2.2); infShoot(z_, d); } continue; }
-      if (d > 1.25) { if (!z_.path.length || z_.repathT <= 0) { setGoal(z_, P.x, P.z, P.y || 0); z_.repathT = .7; } z_.repathT -= dt; followPath(z_, 5.2 * z_.T.spd, dt); playInf(z_, 'run'); }
+      if (d > 1.25) { if (!z_.path.length || z_.repathT <= 0) { setGoal(z_, P.x, P.z, P.y || 0); z_.repathT = .7; } z_.repathT -= dt; followPath(z_, (z_.fakeRun ? 2.9 : 5.2) * z_.T.spd, dt); playInf(z_, 'run'); }
       else { z_.moveSpd = 0; z_.h += angWrap(Math.atan2(P.x - z_.x, P.z - z_.z) - z_.h) * Math.min(1, dt * 8); playInf(z_, 'attack'); z_.atkT -= dt; if (z_.atkT <= 0) { z_.atkT = 1.15; infAttack(z_); } }
     }
     z_.g.position.set(z_.x, z_.y, z_.z); z_.g.rotation.y = z_.h; z_.g.visible = d < 120;
@@ -570,7 +605,7 @@ function squeezeTick(dt) {
 }
 function takeVial() {
   if (!INV.add({ t: 'loot', name: 'Helix strain vial', value: 0, wt: .1, vial: true })) return;
-  AFTER.vial = true; AU.ok && AU.ok(); toast('You have the vial. Get it back to the checkpoint.', 4); setObj('Carry the vial back to the army checkpoint at the edge of downtown.');
+  AFTER.vial = true; AU.ok && AU.ok(); toast('You have the vial. Get it back to the checkpoint.', 4); later(1, () => { if (AFTER.phase === 'mission' && !G.ended) saveGame('auto'); }); setObj('Carry the vial back to the army checkpoint at the edge of downtown.');
   say('Radio — Checkpoint 1', 'We see your beacon moving. Every one of them in that building just heard you. RUN.', true, 4);
   for (const z_ of AFTER.inf) { z_.alerted = 20; if (z_.state === 'wander') z_.state = 'chase'; }
 }

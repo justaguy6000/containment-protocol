@@ -130,6 +130,7 @@ function worldTick(raw) {
     lodTick(px, pz, R);
   }
   WORLD.mapT -= raw; if (WORLD.mapDirty && WORLD.mapT <= 0) { WORLD.mapT = 2; WORLD.mapDirty = false; buildMapCanvas(); }
+  if (WORLD.treeAt && (px - WORLD.treeAt[0]) ** 2 + (pz - WORLD.treeAt[1]) ** 2 > 900) WORLD.propDirty.add('treeM'); /* trees swap model/impostor as you move */
   WORLD.propT -= raw; if (WORLD.propDirty.size && WORLD.propT <= 0) { WORLD.propT = .4; flushWorldProps(); }
   const pend = wantedUnits(px, pz);
   if (!pend.length) { if (WORLD.blockShown) { WORLD.blockShown = false; loadScreen(false); } return false; }
@@ -144,6 +145,25 @@ function worldTick(raw) {
   return false;
 }
 // world props (lamps, hydrants, benches, trees…): one instanced mesh per model for everything loaded and in range
+// ---------- far trees: a picture of the real tree on two crossed cards, rendered once from the model ----------
+const TREE_NEAR = 70; let _treeImp = null;
+function treeImpostor() {
+  if (_treeImp !== null) return _treeImp; const T = ASSETS.props.treeM; if (!T || !renderer) return null;
+  try {
+    const W = 256, Hh = 512, rt = new THREE.WebGLRenderTarget(W, Hh, { format: THREE.RGBAFormat }); rt.texture.encoding = THREE.sRGBEncoding;
+    const S_ = new THREE.Scene(), g = new THREE.Group(); for (const p of T.parts) { const m = new THREE.Mesh(p.geo, p.mat); m.applyMatrix4(p.m); g.add(m); } S_.add(g);
+    S_.add(new THREE.HemisphereLight(0xdfe8f0, 0x5a5040, 1.1)); const dl = new THREE.DirectionalLight(0xfff2e0, 1.6); dl.position.set(3, 6, 5); S_.add(dl);
+    const sz = T.size, hw = Math.max(sz.x, sz.z) / 2 * 1.05, h = sz.y * 1.03, cam = new THREE.OrthographicCamera(-hw, hw, h, 0, -50, 50); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0);
+    /* square the card to the picture: the ortho frame is 2hw × h, the target W × Hh */
+    const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), prevRT = renderer.getRenderTarget();
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(S_, cam); renderer.setRenderTarget(prevRT); renderer.setClearColor(cc, ca);
+    const card = (ry) => { const q = new THREE.PlaneGeometry(hw * 2, h); q.translate(0, h / 2, 0); q.rotateY(ry); const n = q.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return q; }; /* normals up: lit like the canopy from above */
+    const geo = mergeGeos([[card(0), new THREE.Matrix4()], [card(Math.PI / 2), new THREE.Matrix4()]]);
+    const mat = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: .45, side: THREE.DoubleSide });
+    _treeImp = { geo, mat, rt };
+  } catch (e) { console.warn('tree impostor', e); _treeImp = false; }
+  return _treeImp || null;
+}
 function flushWorldProps() {
   if (!WORLD.propGroup) { WORLD.propGroup = new THREE.Group(); scene.add(WORLD.propGroup); }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
@@ -151,10 +171,15 @@ function flushWorldProps() {
     for (const im of WORLD.propMeshes[k] || []) { WORLD.propGroup.remove(im); im.dispose && im.dispose(); }
     WORLD.propMeshes[k] = [];
     const P_ = ASSETS.props[k], reg = WORLD.propReg[k]; if (!P_ || !reg) continue;
-    const L = []; for (const [id, list] of reg) { const rec = DIST.built[id]; if (rec && rec.group.visible) for (const e of list) L.push(e); }
+    let L = []; for (const [id, list] of reg) { const rec = DIST.built[id]; if (rec && rec.group.visible) for (const e of list) L.push(e); }
+    if (k === 'treeM' && typeof treeImpostor === 'function') { /* near: the full model; far: a flat picture of it */
+      const [px, pz] = playerXZ(), R2 = TREE_NEAR * TREE_NEAR, far = []; L = L.filter(e => { const n = (e[0] - px) ** 2 + (e[2] - pz) ** 2 < R2; if (!n) far.push(e); return n; });
+      WORLD.treeAt = [px, pz]; const imp = treeImpostor(); if (imp && far.length) { const im = new THREE.InstancedMesh(imp.geo, imp.mat, far.length);
+        far.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); S.set(s, s, s); M.compose(V, Q, S); im.setMatrixAt(i, M); });
+        im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im); } }
     if (!L.length) continue;
     for (const part of P_.parts) {
-      const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = true; im.receiveShadow = true;
+      const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = k !== 'treeM'; im.receiveShadow = true;
       L.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
       im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im);
     }

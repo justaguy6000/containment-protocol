@@ -148,3 +148,5 @@ CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) unless marked CC-BY-NC-4
 Gas station (assets/props/gas_station.glb, hotdog_roller.glb), from Sketchfab, CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Textures downscaled.
   gas_station: "Gas station Props" by Elbolillo (https://sketchfab.com/Elbolilloduro) — https://sketchfab.com/3d-models/gas-station-props-8fcd52f1b12e4b4296589b4c6328b777
   hotdog_roller: "Psx Hot Dog Roller Grill" by lourenco_mendes (https://sketchfab.com/lourenco_mendes) — https://sketchfab.com/3d-models/psx-hot-dog-roller-grill-35e33b4c8d514e0b8c59949c1ad23023
+anim_run_mixamo: "Animated Zombie Cop Running Loop" by LasquetiSpice (https://sketchfab.com/LasquetiSpice) — https://sketchfab.com/3d-models/animated-zombie-cop-running-loop-cd221e2b23b14798abf3afb2f31c123b — CC BY 4.0 (animation only; mesh not used)
+linden_tree: "Linden" by Asia Matusik (https://sketchfab.com/asiam) — https://sketchfab.com/3d-models/linden-5d2541d5e24f424ca87f610955eebc9d — CC BY 4.0 (leaf glow removed, textures resized)

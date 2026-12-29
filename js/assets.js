@@ -18,7 +18,7 @@ const PROP_FILES = { hydrant: ['fire_hydrant', .82], trash: ['metal_trash_can', 
   chemset: ['chemistry_set', 0], crate: ['plastic_crate_01', 0], box: ['cardboard_box_01', 0], ammo: ['ammo_box', 0], milcrate: ['wooden_military_crate', 0], clipboard: ['clipboard', 0],
   plant3: ['potted_plant_02', 0], projector: ['projector_screen', 0], microwave: ['vintage_microwave', .32], stool: ['metal_stool_01', .7], seclight: ['security_light', 0],
   ubox1: ['utility_box_01', 0], ubox2: ['utility_box_02', 0], aircon: ['exterior_aircon_unit', 0], manhole: ['water_manhole_cover', 0], carcover: ['covered_car', 0], tyre: ['old_tyre', 0],
-  shutter: ['rollershutter_door', 0], barrier2: ['concrete_road_barrier_02', 0], hedge: ['shrub_02', 0], treeM: ['island_tree_01', 0] };
+  shutter: ['rollershutter_door', 0], barrier2: ['concrete_road_barrier_02', 0], hedge: ['shrub_02', 0], treeM: ['linden_tree', 7.5] };
 const TEX_FILES = ['asphalt_02', 'concrete_pavement', 'concrete_tile_facade', 'brick_wall_001', 'painted_plaster_wall', 'floor_tiles_04', 'sparse_grass', 'metal_plate', 'rectangular_facade_tiles', 'concrete', 'asphalt_04',
   // building fronts baked from Poly Haven's modular facade kits (real 3D window modules rendered to textures)
   'kit_apt_double', 'kit_brick_grid', 'kit_apt_large', 'kit_brick_double',
@@ -60,7 +60,7 @@ function loadAssets(onProgress) {
     const fail = k => e => { failed++; console.warn('asset failed', k, e); done(); };
     for (const n of AVATAR_FILES) { start(); total[n] = 2e6; gl.load('assets/avatars/' + n + '.glb', g => { prep(g.scene); ASSETS.avatars[n] = g; done(); }, prog(n), fail(n)); }
     start(); gl.load('assets/avatars/anims.glb', g => { for (const c of g.animations) ASSETS.clips[c.name] = cleanClip(c); done(); }, prog('anims'), fail('anims'));
-    for (const k in PROP_FILES) { start(); gl.load('assets/props/' + PROP_FILES[k][0] + '.glb', g => { ASSETS.props[k] = normProp(g.scene, PROP_FILES[k][1]); done(); }, prog(k), fail(k)); }
+    for (const k in PROP_FILES) { start(); gl.load('assets/props/' + PROP_FILES[k][0] + '.glb', g => { ASSETS.props[k] = normProp(g.scene, PROP_FILES[k][1]); if (k === 'treeM') for (const p of ASSETS.props[k].parts) { const m = p.mat; if (m.transparent || m.alphaMode === 'BLEND') { m.transparent = false; m.alphaTest = .5; m.depthWrite = true; } m.side = THREE.DoubleSide; m.needsUpdate = true; } done(); }, prog(k), fail(k)); }
     for (const t of TEX_FILES) for (const s of ['diff', 'nor', 'rough']) { start(); tl.load('assets/tex/' + t + '_' + s + '.jpg', tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (s === 'diff') tx.encoding = THREE.sRGBEncoding; (ASSETS.tex[t] = ASSETS.tex[t] || {})[s] = tx; done(); }, undefined, () => { done(); }); }
     if (typeof loadVehicleModels === 'function') loadVehicleModels(gl, start, done, prog);
     if (typeof loadGunModels === 'function') loadGunModels(gl, start, done);

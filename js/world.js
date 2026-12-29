@@ -858,7 +858,7 @@ function streetLight(x, z, s, alongZ) {
   sbox(alongZ ? x - s * 2.2 : x, 6.75, alongZ ? z : z - s * 2.2, .5, .15, .5, MAT.lamp, false);
 }
 function tree(x, z) {
-  if (Math.abs(x) < 140 && Math.abs(z) < 140 && placeProp('treeM', x, 0, z, rand(0, TAU), rand(1.15, 1.45))) { solid(x - .25, 0, z - .25, x + .25, 3, z + .25); return; }
+  if (placeProp('treeM', x, 0, z, rand(0, TAU), rand(1.05, 1.45))) { solid(x - .25, 0, z - .25, x + .25, 3, z + .25); return; } /* the photo-real tree everywhere; far ones are drawn as impostors (districts.js) */
   const s = rand(.85, 1.2); sgeo(new THREE.CylinderGeometry(.1 * s, .2 * s, 3 * s, 7), MAT.trunk, x, 1.5 * s, z);
   for (let i = 0; i < 4; i++) { const a = i * 1.7 + rand(0, 1), r = i ? .8 * s : 0; sgeo(new THREE.IcosahedronGeometry((i ? 1.1 : 1.45) * s, 1), (i + Math.round(x)) % 2 ? MAT.leaf : MAT.leaf2, x + Math.cos(a) * r, (3.6 + (i ? rand(-.4, .5) : .4)) * s, z + Math.sin(a) * r, rand(0, 3), rand(0, 3), 0, 1, rand(.8, 1), 1); }
 }
