@@ -70,6 +70,7 @@ function attachVehicleModel(V, type, color, loList) {
 function setVehicleDetail(V, near) {
   if (!V.model || V.near === near) return; V.near = near;
   for (const o of V.hiParts) o.visible = near; for (const o of V.loParts) o.visible = !near;
+  if (V.glassLv >= 2) V.g.traverse(o => { if (o.isMesh && o.userData.glass) o.visible = false; }); /* broken glass stays broken */
 }
 // every few frames: real models near the camera, light ones far away
 function vehicleDetailTick(dt) {

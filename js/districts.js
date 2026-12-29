@@ -76,7 +76,7 @@ function endBuild(id, rec) {
 }
 function unloadDistrict(id) {
   const rec = DIST.built[id]; if (!rec) return;
-  scene.remove(rec.group); rec.group.traverse(o => { if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); });
+  scene.remove(rec.group); rec.group.traverse(o => { if (o.geometry && !o.isInstancedMesh && !o.userData.sharedGeo) o.geometry.dispose(); }); /* knocked-over props share their prop's geometry */
   for (let i = BOXES.length - 1; i >= 0; i--) { const b = BOXES[i]; if (b.dist !== id) continue; BOXES.splice(i, 1);
     for (let ix = Math.floor(b.x0 / CELL); ix <= Math.floor(b.x1 / CELL); ix++) for (let iz = Math.floor(b.z0 / CELL); iz <= Math.floor(b.z1 / CELL); iz++) { const a = GRID.get(gkey(ix, iz)); if (a) { const j = a.indexOf(b); if (j >= 0) a.splice(j, 1); } } }
   const drop = (arr, list) => { const S = new Set(list); for (let i = arr.length - 1; i >= 0; i--) if (S.has(arr[i])) arr.splice(i, 1); };
@@ -183,7 +183,7 @@ function flushWorldProps() {
         im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im); } }
     if (!L.length) continue;
     for (const part of P_.parts) {
-      const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = k !== 'treeM'; im.receiveShadow = true;
+      const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = k !== 'treeM' || (typeof QUALITY !== 'undefined' && QUALITY.cur === 'high'); im.receiveShadow = true;
       L.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
       im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im);
     }

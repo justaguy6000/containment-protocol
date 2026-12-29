@@ -38,7 +38,8 @@ function toLite(m) {
 let _blobTex = null;
 function blobTex() { return _blobTex || (_blobTex = ctex(64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.6, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); })); }
 let _blobMat = null;
-function blobShadow(parent, w, l) { _blobMat = _blobMat || new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), _blobMat); m.rotation.x = -Math.PI / 2; m.position.y = .03; m.renderOrder = 1; m.userData.blob = true; parent.add(m); return m; }
+let _blobGeo = null;
+function blobShadow(parent, w, l) { _blobMat = _blobMat || new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }); _blobGeo = _blobGeo || new THREE.PlaneGeometry(1, 1); const m = new THREE.Mesh(_blobGeo, _blobMat); m.scale.set(w, l, 1); m.userData.sharedGeo = true; m.rotation.x = -Math.PI / 2; m.position.y = .03; m.renderOrder = 1; m.userData.blob = true; parent.add(m); return m; }
 /* textures etc. are often attached to the original after the twin exists (photo textures load late): keep the twins in step */
 function liteSync() { for (const L of _twins) { const m = L.userData.liteOf; if (!m) continue; let ch = false;
   for (const k of ['map', 'alphaMap', 'emissiveMap']) if (L[k] !== m[k]) { L[k] = m[k]; ch = true; }
@@ -46,7 +47,7 @@ function liteSync() { for (const L of _twins) { const m = L.userData.liteOf; if 
   L.opacity = m.opacity; L.visible = m.visible; L.color.copy(m.color).multiplyScalar(liteK(m)); if (ch) L.needsUpdate = true; } } /* tints applied to the original (grime, wet streets) follow */
 function liteSweep() { if (LITE) liteSync();
   const swap = o => { if (!o.material || o.userData.keepMat) return; if (Array.isArray(o.material)) o.material = o.material.map(m => LITE ? toLite(m) : (m.userData.liteOf || m)); else o.material = LITE ? toLite(o.material) : (o.material.userData.liteOf || o.material); };
-  scene.traverse(o => { if (o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) swap(o); });
+  if (LITE || _twins.size) scene.traverse(o => { if (o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) swap(o); }); /* nothing to swap while the cheap twins are off */
   /* moving things: no real-time shadow casting below High; a soft blob underneath instead */
   const hi = QUALITY.cur === 'high';
   for (const V of (typeof VEH !== 'undefined' ? VEH : [])) { if (!V.g) continue; if (!V.blob) V.blob = blobShadow(V.g, (V.w || 1.9) * 1.25, (V.l || 4.6) * 1.15); V.blob.visible = !hi; if (V.shadowMode !== hi) { V.shadowMode = hi; V.g.traverse(o => { if (o.isMesh && !o.userData.blob) o.castShadow = hi; }); } }
@@ -224,9 +225,9 @@ function renderFrame(withVM) {
   if (COMPOSER) {
     PASSES.vm.enabled = withVM; PASSES.grade.uniforms.time.value = (performance.now() % 10000) / 1000;
     PASSES.grade.uniforms.exposure.value = .95;
-    COMPOSER.render(); DRAWSTATS.calls = renderer.info.render.calls; DRAWSTATS.tris = renderer.info.render.triangles;
+    renderer.info.autoReset = false; renderer.info.reset(); COMPOSER.render(); DRAWSTATS.calls = renderer.info.render.calls; DRAWSTATS.tris = renderer.info.render.triangles; renderer.info.autoReset = true; /* the whole frame, not just the last pass */
   } else {
-    renderer.autoClear = false; renderer.clear(); renderer.render(scene, camera); DRAWSTATS.calls = renderer.info.render.calls; DRAWSTATS.tris = renderer.info.render.triangles;
+    renderer.autoClear = false; renderer.clear(); renderer.render(scene, camera); DRAWSTATS.calls = renderer.info.render.calls; DRAWSTATS.tris = renderer.info.render.triangles; renderer.info.autoReset = true;
     if (withVM) { renderer.clearDepth(); renderer.render(vmScene, vmCam); }
   }
 }

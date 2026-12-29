@@ -172,11 +172,11 @@ function collideCircle(p, r, y0, y1, soft) {
       for (const b of a) {
         if (b.stamp === STAMP) continue; b.stamp = STAMP;
         if (!blocking(b) || b.y1 <= y0 + .35 || b.y0 >= y1 || b.ghost) continue;
-        if (b.brk && collideCircle.car && Math.abs(collideCircle.car.v) > 2.5 && typeof knockProp === 'function') { knockProp(b, collideCircle.car); continue; } /* a car going faster than a walk takes street furniture with it */
         if (soft && b.door && b.door.target && b.door.open > .3) continue;
         const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1);
         let dx = p.x - cx, dz = p.z - cz, d = Math.sqrt(dx * dx + dz * dz);
         if (d >= r) continue;
+        if (b.brk && collideCircle.car && Math.abs(collideCircle.car.v) > 2.5 && typeof knockProp === 'function') { knockProp(b, collideCircle.car); continue; } /* a car going faster than a walk takes street furniture it actually touches */
         if (d < 1e-6) { // center inside box: push along min axis
           const l = p.x - b.x0, rr = b.x1 - p.x, t = p.z - b.z0, bb = b.z1 - p.z, m = Math.min(l, rr, t, bb);
           if (m === l) { dx = -1; dz = 0; d = 0; p.x = b.x0 - r; } else if (m === rr) { dx = 1; dz = 0; p.x = b.x1 + r; }

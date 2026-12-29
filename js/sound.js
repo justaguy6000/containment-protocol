@@ -1,0 +1,54 @@
+'use strict';
+// ======================================================================
+//  Recorded sound: gunshots, glass, metal, crashes, punches, screams
+//  (CC0 / CC-BY packs, assets/sfx) and spoken lines for people in the
+//  street (Piper neural TTS, LibriTTS-R voices, assets/voice). Samples
+//  load once audio is unlocked; every sound is placed by distance and
+//  left/right angle from the camera. The old synthesized sounds remain
+//  as a fallback until the samples arrive.
+// ======================================================================
+const SFX_FILES = ['shot_pistol', 'shot_rifle', 'shot_heavy', 'shot_shotgun', 'glass_break_0', 'glass_break_1', 'glass_break_2', 'glass_break_3', 'glass_hit_0', 'glass_hit_1',
+  'metal_hit_0', 'metal_hit_1', 'metal_hit_2', 'metal_hit_3', 'metal_fall_0', 'metal_fall_1', 'metal_fall_2', 'wood_break_0', 'wood_break_1', 'wood_break_2',
+  'punch_0', 'punch_1', 'punch_2', 'punch_3', 'punch_4', 'punch_5', 'punch_6', 'punch_7', 'crash_0', 'crash_1', 'crash_2',
+  'scream_f0', 'scream_f1', 'scream_f2', 'scream_f3', 'scream_m0', 'scream_m1', 'scream_m2', 'scream_m3', 'scream_m4'];
+const SND = { buf: {}, voices: null, vbuf: {}, loading: false, lastVoice: 0 };
+function sndLoad() {
+  if (SND.loading || !AU.ctx) return; SND.loading = true; const c = AU.ctx;
+  const get = (url, cb) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(a => c.decodeAudioData(a)).then(cb).catch(() => {});
+  for (const n of SFX_FILES) get('assets/sfx/' + n + '.ogg', b => { SND.buf[n] = b; });
+  fetch('assets/voice/voices.json').then(r => r.json()).then(j => { SND.voices = j; }).catch(() => {});
+}
+/* where a sound sits relative to the listener: gain by distance, pan by angle */
+function sndPlace(x, z, vol, range) {
+  if (x == null) return { g: vol, pan: 0 }; const cx = camera.position.x, cz = camera.position.z, d = Math.hypot(x - cx, z - cz);
+  const g = vol * clamp(1 - d / (range || 60), 0, 1) ** 1.6; const ang = Math.atan2(x - cx, z - cz), yaw = camera.rotation.y; const rel = angWrap(ang - (yaw + Math.PI));
+  return { g, pan: clamp(-Math.sin(rel), -1, 1) * .85 };
+}
+function sndBuf(buf, x, z, vol, range, rate) {
+  if (!AU.ctx || !buf) return false; const p = sndPlace(x, z, vol, range); if (p.g < .01) return true; const c = AU.ctx;
+  const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate || 1; const g = c.createGain(); g.gain.value = p.g;
+  let last = g; if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
+  s.connect(g); last.connect(AU.master); s.start(); return true;
+}
+/* play one of a family of samples (glass_break → any glass_break_N) */
+function sfx(name, x, z, vol = 1, range = 60, rate) {
+  const keys = SND.buf[name] ? [name] : SFX_FILES.filter(n => n.startsWith(name + '_') && SND.buf[n]); if (!keys.length) return false;
+  return sndBuf(SND.buf[pick(keys)], x, z, vol, range, rate || rand(.94, 1.06));
+}
+/* a person says something out loud: a voiced line from the category, matching their voice, with a subtitle */
+function voiceLine(a, cat, opts) {
+  opts = opts || {}; if (!SND.voices || !SND.voices[cat] || !AU.ctx) return false; const now = performance.now();
+  if (now - SND.lastVoice < (opts.force ? 300 : 1100)) return false; if (a && a.voiceT && now < a.voiceT && !opts.force) return false;
+  const x = a ? a.x : null, z = a ? a.z : null; if (a && Math.hypot(x - camera.position.x, z - camera.position.z) > (opts.range || 30)) return false;
+  const want = cat === 'police' ? null : a && a.m && a.m.fem ? 'f' : 'm';
+  let list = SND.voices[cat].filter(v => !want || v.g === want); if (!list.length) list = SND.voices[cat];
+  if (a && a.voiceIdx == null) a.voiceIdx = Math.floor(Math.random() * 97);
+  const v = list.length > 1 && a ? list[(a.voiceIdx + Math.floor(Math.random() * list.length)) % list.length] : pick(list);
+  const play = b => { sndBuf(b, x, z, opts.vol || 1, opts.range || 30); };
+  if (SND.vbuf[v.f]) play(SND.vbuf[v.f]); else fetch('assets/voice/' + v.f + '.ogg').then(r => r.arrayBuffer()).then(ab => AU.ctx.decodeAudioData(ab)).then(b => { SND.vbuf[v.f] = b; play(b); }).catch(() => {});
+  SND.lastVoice = now; if (a) a.voiceT = now + (opts.cool || 7000);
+  if (opts.sub !== false && typeof say === 'function') say(a ? (a.name && !/^Pedestrian$/.test(a.name) ? a.name : (a.m && a.m.fem ? 'Woman' : 'Man')) : 'Voice', v.t, false, 2.4);
+  return true;
+}
+/* a civilian screams (a real recorded scream, theirs to match) */
+function scream(a, vol) { if (!a || (a.screamT || 0) > performance.now()) return; a.screamT = performance.now() + 6000; sfx(a.m && a.m.fem ? 'scream_f' : 'scream_m', a.x, a.z, vol || .9, 55); }

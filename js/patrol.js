@@ -181,8 +181,8 @@ function streetTick(dt) { signalsTick(dt); patrolTick(dt); recklessTick(dt); veh
 const DRIVERS = { pool: [], t: 0 };
 function driverFor(cop) {
   let D = DRIVERS.pool.find(d => !d.V && d.cop === cop); if (D) return D; if (DRIVERS.pool.length >= 6 || !ASSETS.avatars) return null;
-  const names = Object.keys(ASSETS.avatars).filter(n => !/Police|Swat|Soldier/i.test(n)); const look = cop ? LOOKS.police : LOOKS.civilian;
-  let m = null; try { m = makeAvatar(cop && ASSETS.avatars.Police_01 ? 'Police_01' : pick(names), Object.assign({}, look, { gun: null })); } catch (e) { return null; }
+  const names = Object.keys(ASSETS.avatars).filter(n => !/Police|Swat|Soldier|Military|Security/i.test(n)), copName = Object.keys(ASSETS.avatars).find(n => /Police/i.test(n)); const look = cop ? LOOKS.police : LOOKS.civilian;
+  let m = null; try { m = makeAvatar(cop && copName ? copName : pick(names), Object.assign({}, look, { gun: null })); } catch (e) { return null; }
   m.g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } }); setAvState(m, 'sit'); scene.add(m.g); m.g.visible = false;
   D = { m, V: null, cop }; DRIVERS.pool.push(D); return D;
 }
@@ -204,24 +204,24 @@ function knockProp(b, C) {
   if (b.off) return; b.off = true; const { k, e, uid } = b.brk, V = C.V, sp = Math.abs(C.v);
   const reg = WORLD.propReg[k], list = reg && reg.get(uid); if (list) { const i = list.indexOf(e); if (i >= 0) list.splice(i, 1); WORLD.propDirty.add(k); }
   const g = typeof propClone === 'function' ? propClone(k) : null; if (!g || !e) return; const s_ = Array.isArray(e[4]) ? e[4] : [e[4], e[4], e[4]];
-  g.position.set(e[0], e[1], e[2]); g.rotation.y = e[3]; g.scale.set(s_[0], s_[1], s_[2]); (DIST.built[uid] ? DIST.built[uid].group : scene).add(g);
+  g.position.set(e[0], e[1], e[2]); g.rotation.y = e[3]; g.scale.set(s_[0], s_[1], s_[2]); g.traverse(o => { o.userData.sharedGeo = true; }); (DIST.built[uid] ? DIST.built[uid].group : scene).add(g);
   const fx = Math.sin(C.h), fz = Math.cos(C.h), heavy = k === 'lamp';
-  KNOCKED.push(heavy ? { g, lamp: true, t: 0, axis: new THREE.Vector3(fz, 0, -fx).normalize(), a: 0, w: Math.min(2.5, sp * .12) }
-    : { g, t: 0, vx: fx * sp * .75 + rand(-1, 1), vy: 2 + sp * .18, vz: fz * sp * .75 + rand(-1, 1), sx: rand(-6, 6), sz: rand(-6, 6) });
+  KNOCKED.push(heavy ? { g, uid, lamp: true, t: 0, axis: new THREE.Vector3(fz, 0, -fx).normalize(), a: 0, w: Math.min(2.5, sp * .12), q0: g.quaternion.clone() }
+    : { g, uid, t: 0, vx: fx * sp * .75 + rand(-1, 1), vy: 2 + sp * .18, vz: fz * sp * .75 + rand(-1, 1), sx: rand(-6, 6), sz: rand(-6, 6) });
   if (V) { V.v *= heavy ? .55 : .88; if (typeof deformCar === 'function') deformCar(V, fx, fz, heavy ? 6 : 2.5); }
   AU.tone(heavy ? 90 : 160, heavy ? .35 : .18, 'square', heavy ? .3 : .18); AU.tone(heavy ? 900 : 1300, .08, 'sawtooth', .08);
   if (k === 'hydrant') for (let i = 0; i < 20; i++) puff(e[0], .5, e[2], 0xbfe0f0, 1, 4); /* a burst main */
 }
 function knockedTick(dt) {
-  for (let i = KNOCKED.length - 1; i >= 0; i--) { const K = KNOCKED[i]; if (!K.g.parent) { KNOCKED.splice(i, 1); continue; } K.t += dt; if (K.rest) continue;
-    if (K.lamp) { K.w += dt * 2.2; K.a = Math.min(Math.PI / 2 - .05, K.a + K.w * dt); K.g.setRotationFromAxisAngle(K.axis, K.a); if (K.a >= Math.PI / 2 - .06) { K.rest = true; AU.tone(60, .3, 'square', .2); } continue; } /* the pole topples */
+  for (let i = KNOCKED.length - 1; i >= 0; i--) { const K = KNOCKED[i]; if (!K.g.parent || (K.uid && !DIST.built[K.uid])) { KNOCKED.splice(i, 1); continue; } K.t += dt; if (K.rest) continue;
+    if (K.lamp) { K.w += dt * 2.2; K.a = Math.min(Math.PI / 2 - .05, K.a + K.w * dt); K.g.quaternion.setFromAxisAngle(K.axis, K.a).multiply(K.q0); if (K.a >= Math.PI / 2 - .06) { K.rest = true; AU.tone(60, .3, 'square', .2); } continue; } /* the pole topples */
     K.vy -= 14 * dt; K.g.position.x += K.vx * dt; K.g.position.y += K.vy * dt; K.g.position.z += K.vz * dt; K.g.rotation.x += K.sx * dt; K.g.rotation.z += K.sz * dt;
     if (K.g.position.y <= 0 && K.vy < 0) { K.g.position.y = 0; K.vy *= -.3; K.vx *= .5; K.vz *= .5; K.sx *= .4; K.sz *= .4; if (Math.abs(K.vy) < .6 && Math.hypot(K.vx, K.vz) < .5) K.rest = true; } }
 }
 // ---------- cars don't pass through each other or through you ----------
 /* every moving car is two circles along its length; overlaps are pushed apart, the mover slows, a hard hit dents both */
 function vehicleSeparation(dt) {
-  const L = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !(V.traffic && !V.pursuer) && Math.abs(V.v || 0) > .2); if (!L.length) return;
+  const L = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !(V.traffic && !V.pursuer && !V.patrol) && Math.abs(V.v || 0) > .2); if (!L.length) return;
   const circ = (V, o) => [V.x + Math.sin(V.h) * o, V.z + Math.cos(V.h) * o];
   for (const V of L) { const off = Math.max(.6, (V.l || 4.6) / 2 - 1.1);
     for (const U of VEH) { if (U === V || U.gone || !U.g.visible || U.flying) continue; if (Math.abs(U.x - V.x) > 7 || Math.abs(U.z - V.z) > 7) continue; const uo = Math.max(.6, (U.l || 4.6) / 2 - 1.1);

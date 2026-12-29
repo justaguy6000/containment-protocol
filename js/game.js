@@ -1209,8 +1209,8 @@ function updatePlayerCar(dt) {
   }
   if (impact > 22) { const kmh = impact * 3.6; deformCar(V, idx, idz, impact * 1.5);
     /* a chance, not a sentence: none below 80 km/h, 40% at 96, 50% at 110, 60% at 130 (and on up to 95%) */
-    const pDie = kmh < 80 ? 0 : kmh < 96 ? (kmh - 80) / 16 * .4 : Math.min(.95, .4 + (kmh - 96) * .006);
-    if (!CHEAT.god && Math.random() < pDie) killPlayer(`You crashed at ${Math.round(kmh)} km/h. The car folded around you.`);
+    const pDie = kmh < 80 ? 0 : kmh < 96 ? (kmh - 80) / 16 * .4 : kmh < 110 ? .4 + (kmh - 96) / 14 * .1 : kmh < 130 ? .5 + (kmh - 110) / 20 * .1 : Math.min(.95, .6 + (kmh - 130) * .005);
+    if (!CHEAT.god && Math.random() < pDie) { P.hp = 0; killPlayer(`You crashed at ${Math.round(kmh)} km/h. The car folded around you.`); }
     else { const hurt = 22 + (kmh - 79) * .9; P.hp -= hurt; addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
   if ((V.dmg || 0) > 25) { V.smT = (V.smT || 0) - dt; if (V.smT <= 0) { V.smT = V.dmg > 55 ? .08 : .2; smokePuff(V.x + Math.sin(V.h) * (V.l / 2 - .8), 1.2, V.z + Math.cos(V.h) * (V.l / 2 - .8), V.dmg > 55); } }
   placeVehicle(V); spinWheels(V, dt);

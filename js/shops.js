@@ -201,7 +201,7 @@ function parkedCar(x, z, h, rec, stealable) {
   if (!stealable) { streetCar(x, z, h, pick(MAT.paint), true); return; }
   const V = makeVehicle(pick(['sedan', 'sedan', 'suv', 'van']), pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0x2e5d3b, 0xc9a227, 0xe8e8e6]));
   V.x = x; V.z = z; V.h = h; V.parked = true; placeVehicle(V); if (V.g.parent !== scene) { if (V.g.parent) V.g.parent.remove(V.g); scene.add(V.g); }
-  V.col = solid(x - 1.1, 0, z - 2.4, x + 1.1, 1.5, z + 2.4, { car: true, cover: true }); VEH.push(V); if (rec) rec.vehicles.push(V);
+  const ax = Math.abs(Math.sin(h)) > .7, hw = ax ? 2.4 : 1.1, hd = ax ? 1.1 : 2.4; V.col = solid(x - hw, 0, z - hd, x + hw, 1.5, z + hd, { car: true, cover: true }); VEH.push(V); if (rec) rec.vehicles.push(V); /* the box follows the way the car is parked */
 }
 // ---------- car theft: pick the lock, smash the window, or drag the driver out ----------
 // any car can be taken: parked cars, cars stopped in traffic, police cars, the robbers' SUV once it's parked, and every

@@ -141,7 +141,7 @@ function furnishGroceryShop(shop, x0, z0, x1, z1, regX, counterZ) {
 }
 // a payphone on the wall by the door: police, ambulance, the Helix lab, a cab
 function payphone(x, y, z, ry) {
-  placeProp('payphone', x, y, z, ry);
+  placeProp('payphone', x, y, z, ry); if (!y) solid(x - .3, 0, z - .3, x + .3, 2, z + .3);
   addInteract(x - Math.sin(ry) * -.4, 1.4, z - Math.cos(ry) * -.4, '', phoneMenu, { r: 1.6, dyn: () => 'Use the payphone' });
 }
 function phoneMenu() {

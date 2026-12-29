@@ -378,7 +378,7 @@ let _crackTex = null;
 function crackTex() { return _crackTex || (_crackTex = ctex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(210,225,235,.18)'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(245,250,255,.85)'; x.lineWidth = 1.2;
   for (let c = 0; c < 4; c++) { const cx = rand(40, 216), cy = rand(40, 216); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + rand(-.2, .2); let px = cx, py = cy; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += Math.cos(a + rand(-.4, .4)) * rand(8, 22); py += Math.sin(a + rand(-.4, .4)) * rand(8, 22); x.lineTo(px, py); } x.stroke(); }
     for (let r = 10; r < 70; r += rand(10, 18)) { x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.globalAlpha = .45; x.stroke(); x.globalAlpha = 1; } } })); }
-function isGlassMat(m) { if (!m) return false; const o = (m.userData && m.userData.liteOf) || m; return o === KM.tint || m.userData.glass || /glass|window|windshield|tint/i.test(o.name || ''); }
+function isGlassMat(m) { if (!m) return false; const o = (m.userData && m.userData.liteOf) || m; return o === KM.tint || m.userData.glass || /glass|window|windshield|tint/i.test(o.name || '') || (o.transparent && (o.opacity || 1) < .9); }
 function carGlass(V, level) {
   const cur = V.glassLv || 0; if (level <= cur) return; V.glassLv = level;
   V.g.traverse(o => { if (!o.isMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!isGlassMat(m) && !o.userData.glass) return; o.userData.glass = true;
@@ -389,7 +389,7 @@ function carGlass(V, level) {
 }
 /* a round hits a car: glass cracks then shatters; metal takes a small dent, sparks and rings */
 function carShot(V, hx, hy, hz) {
-  const hh = vehHeight(V); if (hy > hh * .56) { carGlass(V, Math.min(2, (V.glassLv || 0) + 1)); return; }
+  const hh = vehHeight(V), lz = (hx - V.x) * Math.sin(V.h) + (hz - V.z) * Math.cos(V.h); if (hy > hh * .64 && Math.abs(lz) < (V.l || 4.6) * .33) { carGlass(V, Math.min(2, (V.glassLv || 0) + 1)); return; } /* the greenhouse, not the bonnet or boot */
   const wx = hx - V.x, wz = hz - V.z; deformCar(V, wx, wz, 2.2, hy); AU.tone(rand(1500, 2400), .05, 'square', .05); puff(hx, hy, hz, 0xffd27a, 2, 3);
 }
 function updateFX(dt) {
