@@ -1931,6 +1931,9 @@ function objectiveMarks() {
   if (G.phase === 'shift' && !inLobby(P.x, P.z) && !G.patrol) m.push([5, 17.4, 'Post']);
   if (G.phase === 'assault' && G.carrier) m.push([G.carrier.x, G.carrier.z, 'Carrier', true]);
   if (G.phase === 'assault' && G.caseDropped) m.push([G.casePos[0], G.casePos[1], 'Virus case', true]);
+  if (G.phase === 'after' && typeof AFTER !== 'undefined' && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) { /* the Aftermath: where to go next */
+    if (AFTER.phase === 'hospital' || (AFTER.phase === 'mission' && !AFTER.kit) || (AFTER.phase === 'mission' && AFTER.vial)) m.push([AFTER_CP.x - 4, AFTER_CP.z - 10, AFTER.vial ? 'Checkpoint — hand in the vial' : 'Army checkpoint']);
+    else if (AFTER.phase === 'mission' && !AFTER.vial) { const v = (typeof NAV !== 'undefined' && NAV.vault) || [0, -30.2]; m.push([v[0], v[1], 'Helix vault — the vial']); } }
   return m;
 }
 function drawMini() {

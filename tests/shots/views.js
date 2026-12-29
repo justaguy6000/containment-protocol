@@ -105,7 +105,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='ward'||v==='checkpoint'||v==='deadSt'){ AFTER.phase='blast'; aftermathWake(); afterReady(()=>{
     if(v==='ward'){ for(let i=0;i<150;i++) step(1/30); closeUI(); const d=AFTER.doc; at(P.x,P.z,0,d.x,d.z,.12); AFTER.lying=0; for(let i=0;i<5;i++) step(1/30); window.step=()=>{}; return; }
     closeUI(); AFTER.briefed=true; exitInteriorNow(); giveKit('akm','g17',6,{});
-    if(v==='checkpoint'){ goD(AFTER_CP.x-26,AFTER_CP.z-3); at(AFTER_CP.x-26,AFTER_CP.z-3,0,AFTER_CP.x,AFTER_CP.z,.1); run(20); window.step=()=>{}; return; }
+    if(v==='checkpoint'){ AFTER.lying=0; goD(AFTER_CP.x-40,AFTER_CP.z-3); at(AFTER_CP.x-40,AFTER_CP.z-3,0,AFTER_CP.x,AFTER_CP.z,.06); run(120); AFTER.lying=0; P.pitch=.05; P.kick=0; camera.rotation.set(.05,P.yaw,0); run(2); window.step=()=>{}; return; }
     goD(560,-92); AFTER.lying=0; at(560,-92,0,560,-60,.05); run(20); P.pitch=.02; camera.rotation.set(0,0,0); AFTER.spawnT=99; for(let k=0;k<6;k++) spawnInfected(['normal','runner','axe','weak','shield','pistol'][k],553+k*2.6,-72+(k%2)*5,0); for(const z of AFTER.inf){ z.state='chase'; z.alerted=9; } run(30); if(/watch/.test(location.search)){ AFTER.spawnT=0; setInterval(()=>{ G.paused=false; $('pause').hidden=true; step(1/30); },33); } else window.step=()=>{}; }); }
   if(v==='gas'){ goD(495,-140); at(507,-133,0,495,-160,.1); run(20); }
   if(v==='gasIn'){ goD(495,-150); at(495-21,-150+(-1.0),0,495-26,-150-5,.02); run(20); }

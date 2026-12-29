@@ -456,13 +456,13 @@ function firesTick(dt) {
   if (!AFTER.fires || !AFTER.fires.length) return; const [px, pz] = playerXZ();
   AFTER.fires = AFTER.fires.filter(F => (F.glow || F.fumes[0]).parent); // unloaded with their unit
   for (const F of AFTER.fires) { const d = Math.hypot(F.x - px, F.z - pz), on = d < 160; if (F.glow) F.glow.visible = on; for (const q of F.fumes) q.visible = on && (q.userData.k < .67 || QUALITY.tier !== 'low'); if (!on) continue; F.t += dt;
-    if (F.glow) { F.glow.scale.setScalar(4.5 + Math.sin(F.t * 9) * .6 + Math.sin(F.t * 23) * .4); F.glow.material.opacity = .85; }
+    if (F.glow && !F.lamp) { const b = F.barrel ? 2.2 : 4.5; F.glow.scale.setScalar(b + Math.sin(F.t * 9) * b * .13 + Math.sin(F.t * 23) * b * .09); F.glow.material.opacity = .85; }
     for (const s of F.fumes) { const k = (s.userData.k + F.t * .05) % 1, h = k * 55; s.position.set(F.x + h * .35 + Math.sin(F.t + k * 6) * 1.5, F.y + h, F.z + h * .12); s.scale.setScalar(4 + k * 13); } }
 }
 /* the light pool (no street lamps any more) hangs at the nearest fires, flickering orange */
 function fireLights(cx, cz) {
   const L = (AFTER.fires || []).filter(F => F.burn).map(F => [(F.x - cx) ** 2 + (F.z - cz) ** 2, F]).filter(a => a[0] < 6400).sort((a, b) => a[0] - b[0]);
-  LPOOL.forEach((l, i) => { const e = L[i]; if (e) { const F = e[1]; l.position.set(F.x, F.y, F.z); l.intensity = 2.2 + Math.sin(F.t * 11) * .5 + Math.sin(F.t * 29) * .3; l.distance = 26; l.color.setRGB(1, .55, .22); } else l.intensity = 0; });
+  LPOOL.forEach((l, i) => { const e = L[i]; if (e) { const F = e[1]; l.position.set(F.x, F.y, F.z); if (F.lamp) { l.intensity = 3.2; l.distance = 34; l.color.setRGB(1, .96, .88); } else { l.intensity = 2.2 + Math.sin(F.t * 11) * .5 + Math.sin(F.t * 29) * .3; l.distance = F.barrel ? 12 : 26; l.color.setRGB(1, .55, .22); } } else l.intensity = 0; });
   return true;
 }
 // the units' own dressing in the dead city (called from spawnDistrictLife and every block)
@@ -500,6 +500,12 @@ function buildCheckpoint() {
     flushBatches(g);
   } finally { scene = prev; }
   scene.add(g); AFTER.cp = g;
+  { const flood = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.9, 2.6), toneMapped: false }), beam = new THREE.MeshBasicMaterial({ color: 0xfff2d8, transparent: true, opacity: .07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    for (const [lx, lz] of [[x + 2, z - 10], [x + 2, z + 10], [x - 10, z]]) { const head = new THREE.Mesh(new THREE.BoxGeometry(1.3, .5, .4), flood); head.position.set(lx, 6.3, lz); g.add(head);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(7, 7, 18, 1, true), beam); cone.position.set(lx, 3, lz); g.add(cone); /* light falling through the rain */
+      (AFTER.fires = AFTER.fires || []).push({ x: lx, y: 5.8, z: lz, glow: head, fumes: [], burn: true, lamp: true, t: 0 }); }
+    for (const [bx, bz] of [[x + 4, z - 4], [x + 4, z + 4.5], [x - 8, z - 9]]) { sbox(bx, 0, bz, .6, .9, .6, MAT.dark || MAT.concrete, false); const gl = new THREE.Sprite(glowMat()); gl.position.set(bx, 1.3, bz); gl.scale.setScalar(2.2); g.add(gl);
+      (AFTER.fires = AFTER.fires || []).push({ x: bx, y: 1.3, z: bz, glow: gl, fumes: [], burn: true, barrel: true, t: rand(0, 9) }); } }
   const sold = [[x - 3, z - 3, 'Soldier'], [x - 3, z + 3, 'Soldier'], [x - 9, z - 9, 'Soldier'], [x + 3.5, z + 8, 'Soldier']];
   AFTER.soldiers = sold.map(([sx, sz, n]) => { const a = spawnActor({ look: 'armorer', name: n, team: 'army', role: 'idle', x: sx, z: sz, h: Math.PI / 2, hp: 100, weapon: 'rifle', pose: 'cross' }); a.home = [sx, sz, Math.PI / 2]; return a; });
   const sg = spawnActor({ look: 'armorer', name: 'Sgt. Okafor', team: 'army', role: 'idle', x: x - 5, z: z - 10.4, h: Math.PI / 2, hp: 100, pose: 'cross' }); sg.home = [sg.x, sg.z, sg.h]; AFTER.sgt = sg;
