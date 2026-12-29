@@ -47,7 +47,9 @@ function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G
 /* inside buildings: the indoor playlist, quietly (24%) */
 const INDOOR_DEFAULT = 'https://music.youtube.com/playlist?list=PLA2XCIn1OV44'; /* Sunset Chill & Dance Remixes — plays at 24% indoors */
 if (typeof VIDEO !== 'undefined' && VIDEO.pl_indoor && /345eEKyGNyluygzMsS1n1H/.test(VIDEO.pl_indoor)) VIDEO.pl_indoor = null; /* the old Spotify default, if it got saved */
-function musicIndoors() { return typeof INTERIOR !== 'undefined' && INTERIOR.on && !!(VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT); }
+/* indoors: any building you've walked into, and the institute (the lab) itself — but not while the raid is on */
+function musicInside() { if (typeof INTERIOR !== 'undefined' && INTERIOR.on) return true; return typeof inBuilding === 'function' && typeof P !== 'undefined' && !P.inCar && inBuilding(P.x, P.z, P.y || 0) && !(G && ['assault', 'suv', 'escape', 'raid'].includes(G.phase)); }
+function musicIndoors() { return musicInside() && !!(VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT || (MUS.local.indoor && MUS.local.indoor.length)); }
 function musicTick() {
   if (G && !G.paused) moodTick(1 / 60);
   const indoor = musicIndoors(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(MUS.mood);
