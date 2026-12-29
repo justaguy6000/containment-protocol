@@ -131,6 +131,7 @@ function worldTick(raw) {
   }
   WORLD.mapT -= raw; if (WORLD.mapDirty && WORLD.mapT <= 0) { WORLD.mapT = 2; WORLD.mapDirty = false; buildMapCanvas(); }
   if (WORLD.treeAt && (px - WORLD.treeAt[0]) ** 2 + (pz - WORLD.treeAt[1]) ** 2 > 900) WORLD.propDirty.add('treeM'); /* trees swap model/impostor as you move */
+  if (WORLD.nearAt && (px - WORLD.nearAt[0]) ** 2 + (pz - WORLD.nearAt[1]) ** 2 > 400) { WORLD.nearAt = null; for (const k in PROP_NEAR) if (WORLD.propReg[k]) WORLD.propDirty.add(k); }
   WORLD.propT -= raw; if (WORLD.propDirty.size && WORLD.propT <= 0) { WORLD.propT = .4; flushWorldProps(); }
   const pend = wantedUnits(px, pz);
   if (!pend.length) { if (WORLD.blockShown) { WORLD.blockShown = false; loadScreen(false); } return false; }
@@ -146,6 +147,8 @@ function worldTick(raw) {
 }
 // world props (lamps, hydrants, benches, trees…): one instanced mesh per model for everything loaded and in range
 // ---------- far trees: a picture of the real tree on two crossed cards, rendered once from the model ----------
+/* heavy indoor fittings (shop shelves are ~15k triangles each, and there are hundreds): drawn only within this many metres of you */
+const PROP_NEAR = { lamp: 200, snackshelf: 45, cafechair: 50, cafetable: 50, register: 55, shelfW: 50, payphone: 70, plant: 60, plant2: 60, plant3: 60, armchair: 50, microscope: 40, chemset: 40 };
 const TREE_NEAR = 70; let _treeImp = null;
 function treeImpostor() {
   if (_treeImp !== null) return _treeImp; const T = ASSETS.props.treeM; if (!T || !renderer) return null;
@@ -172,6 +175,7 @@ function flushWorldProps() {
     WORLD.propMeshes[k] = [];
     const P_ = ASSETS.props[k], reg = WORLD.propReg[k]; if (!P_ || !reg) continue;
     let L = []; for (const [id, list] of reg) { const rec = DIST.built[id]; if (rec && rec.group.visible) for (const e of list) L.push(e); }
+    if (PROP_NEAR[k]) { const [px, pz] = playerXZ(), R2 = PROP_NEAR[k] ** 2; L = L.filter(e => (e[0] - px) ** 2 + (e[2] - pz) ** 2 < R2); WORLD.nearAt = [px, pz]; } /* shop fittings: only near you */
     if (k === 'treeM' && typeof treeImpostor === 'function') { /* near: the full model; far: a flat picture of it */
       const [px, pz] = playerXZ(), R2 = TREE_NEAR * TREE_NEAR, far = []; L = L.filter(e => { const n = (e[0] - px) ** 2 + (e[2] - pz) ** 2 < R2; if (!n) far.push(e); return n; });
       WORLD.treeAt = [px, pz]; const imp = treeImpostor(); if (imp && far.length) { const im = new THREE.InstancedMesh(imp.geo, imp.mat, far.length);

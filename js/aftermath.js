@@ -107,7 +107,7 @@ function prepInfected(n, g) {
   const h = b.max.y - b.min.y || 1, k = 1.78 / h;
   const light = typeof QUALITY !== 'undefined' && QUALITY.tier === 'low'; /* old GPUs (the HD 3000) choke on skinned + normal-mapped PBR: a plain textured material instead */
   root.traverse(o => { if (!o.isMesh) return; o.castShadow = !light;
-    if (o.geometry) { o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere; if (bs) bs.radius *= 1.6; } o.frustumCulled = true; /* off-screen infected aren't drawn (the sphere is padded for the animation) */
+    o.frustumCulled = false; /* skinned bounds are unreliable here (some rigs keep the mesh in other units than the skeleton): visibility is decided per infected in infectedTick */
     const fix = m => { if (!m) return m; if (light) { const L = new THREE.MeshLambertMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, skinning: !!o.isSkinnedMesh, side: m.side, alphaTest: m.alphaTest || (m.transparent ? .4 : 0) }); L.name = m.name; return L; }
       if (m.metalness != null) { m.metalness = Math.min(m.metalness, .2); m.roughness = Math.max(m.roughness, .5); } if (m.transparent && m.opacity > .9) { m.transparent = false; m.alphaTest = .4; } return m; };
     o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); });
@@ -584,7 +584,9 @@ function infectedTick(dt) {
   const sees = (z_) => { const d = Math.hypot(z_.x - P.x, z_.z - P.z); if (d > 38 || !P.alive) return false; if (d < 4) return true; const a = Math.atan2(P.x - z_.x, P.z - z_.z); if (Math.abs(angWrap(a - z_.h)) > 1.5 && d > 9) return false; return los(z_.x, z_.y + 1.6, z_.z, P.x, (P.y || 0) + 1.4, P.z); };
   const heard = G.lastShot && G.time - G.lastShot[2] < .1 ? G.lastShot : null;
   for (let i = AFTER.inf.length - 1; i >= 0; i--) { const z_ = AFTER.inf[i], d = Math.hypot(z_.x - P.x, z_.z - P.z);
-    z_.mixer.update(dt * (z_.state === 'chase' ? 1.15 : 1));
+    { const cx = z_.x - camera.position.x, cz = z_.z - camera.position.z, cd = Math.hypot(cx, cz), fx = -Math.sin(camera.rotation.y), fz = -Math.cos(camera.rotation.y);
+      const vis = cd < 150 && (cd < 10 || (cx * fx + cz * fz) / cd > -.25); z_.g.visible = vis; /* far away or behind you: not drawn, animated less often */
+      z_.animAcc = (z_.animAcc || 0) + dt; if (vis || z_.animAcc > .25) { z_.mixer.update(z_.animAcc * (z_.state === 'chase' ? 1.15 : 1)); z_.animAcc = 0; } }
     if (!z_.alive) { z_.deadT += dt; if (!z_.act.death) { const k = Math.min(1, z_.deadT / .6); z_.g.rotation.x = -k * 1.45; z_.g.position.y = z_.y + Math.sin(k * 1.4) * .15; } if (z_.deadT > 40 || d > 160) { scene.remove(z_.g); AFTER.inf.splice(i, 1); } continue; }
     if (d > 150) { scene.remove(z_.g); AFTER.inf.splice(i, 1); continue; }
     z_.seeT -= dt; if (z_.seeT <= 0) { z_.seeT = .3; z_.sees = sees(z_); if (heard && Math.hypot(heard[0] - z_.x, heard[1] - z_.z) < 70) z_.alerted = 6; }
