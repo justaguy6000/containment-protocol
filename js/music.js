@@ -10,7 +10,7 @@
 const MUSIC_TRACKS = [['assets/music/track0.ogg', 'Midnight Cruiser — Zane Little'], ['assets/music/track1.ogg', 'Lofi Loop — omfgdude'], ['assets/music/track2.ogg', 'Chill Lofi — omfgdude']];
 const MUS = { on: true, failed: {}, station: 1, i: 0, el: null, frame: null, frameUrl: '', mood: 'cruise', moodT: 0 };
 /* three stations that follow what you're doing: cruising around, committing crimes, running from the police */
-const MOODS = [['cruise', 'Cruising'], ['crime', 'Crime'], ['chase', 'Chase'], ['indoor', 'Indoors (15% volume)']];
+const MOODS = [['cruise', 'Cruising'], ['crime', 'Crime'], ['chase', 'Chase'], ['indoor', 'Indoors (24% volume)']];
 const MOOD_DEFAULT = { cruise: 'https://music.youtube.com/playlist?list=PLPw6o4Kt07uE', crime: 'https://music.youtube.com/playlist?list=PLbq0UAar-mnU', chase: 'https://music.youtube.com/playlist?list=PLU6BKp6LFocg' };
 function moodUrl(m) { if (m === 'indoor') return VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT; const v = VIDEO['pl_' + m]; return v != null ? v : (m === 'cruise' && VIDEO.playlist) || MOOD_DEFAULT[m]; }
 function moodNow() {
@@ -31,24 +31,24 @@ function musicEmbed(url) {
   } catch (e) {} return null;
 }
 function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot || musicIndoors()); }
-/* inside buildings: the indoor playlist, quietly (15%) */
-const INDOOR_DEFAULT = 'https://music.youtube.com/playlist?list=PLA2XCIn1OV44'; /* Sunset Chill & Dance Remixes — plays at 15% indoors */
+/* inside buildings: the indoor playlist, quietly (24%) */
+const INDOOR_DEFAULT = 'https://music.youtube.com/playlist?list=PLA2XCIn1OV44'; /* Sunset Chill & Dance Remixes — plays at 24% indoors */
 if (typeof VIDEO !== 'undefined' && VIDEO.pl_indoor && /345eEKyGNyluygzMsS1n1H/.test(VIDEO.pl_indoor)) VIDEO.pl_indoor = null; /* the old Spotify default, if it got saved */
 function musicIndoors() { return typeof INTERIOR !== 'undefined' && INTERIOR.on && !!(VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT); }
 function musicTick() {
   if (G && !G.paused) moodTick(1 / 60);
   const indoor = musicIndoors(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(MUS.mood);
-  const ext = (indoor || MUS.station === 1) && u && !MUS.failed[u] && musicEmbed(u), vol = clamp(VIDEO.music, 0, 1) * (indoor ? .15 / .5 * .5 : 1);
+  const ext = (indoor || MUS.station === 1) && u && !MUS.failed[u] && musicEmbed(u), vol = clamp(VIDEO.music, 0, 1) * (indoor ? .24 : 1);
   /* built-in radio (also the fallback when an outside player can't start) */
   if (!MUS.el) { MUS.el = new Audio(); MUS.el.preload = 'none'; MUS.el.addEventListener('ended', () => musicNext(true)); }
-  MUS.el.volume = clamp(indoor ? .15 : VIDEO.music * (P.inCar ? 1 : .7), 0, 1);
+  MUS.el.volume = clamp(indoor ? .24 : VIDEO.music * (P.inCar ? 1 : .7), 0, 1);
   if (want && !ext) { if (!MUS.el.src) MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause();
   /* your playlist: the service's own player in a small off-screen frame; we listen for it actually playing */
   if (want && ext) { if (!MUS.frame || MUS.frameUrl !== ext) { musicFrameClose(); const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.src = ext; f.title = 'music';
       f.style.cssText = 'position:fixed;left:-420px;bottom:0;width:400px;height:240px;border:0;opacity:.01;pointer-events:none'; document.body.appendChild(f); MUS.frame = f; MUS.frameUrl = ext; MUS.frameUrlSrc = u; MUS.frameT = performance.now(); MUS.playing = false;
       if (/youtube/.test(ext)) f.addEventListener('load', () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} }); }
-    /* YouTube: set the volume (15% indoors); give up after 10 s of silence and fall back to Helix FM */
-    if (/youtube/.test(MUS.frameUrl) && MUS.frame.contentWindow) { const pct = Math.round(indoor ? 15 : clamp(VIDEO.music, 0, 1) * 100); if (MUS.ytVol !== pct) { MUS.ytVol = pct; try { MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [pct] }), '*'); } catch (e) {} } }
+    /* YouTube: set the volume (24% indoors); give up after 10 s of silence and fall back to Helix FM */
+    if (/youtube/.test(MUS.frameUrl) && MUS.frame.contentWindow) { const pct = Math.round(indoor ? 24 : clamp(VIDEO.music, 0, 1) * 100); if (MUS.ytVol !== pct) { MUS.ytVol = pct; try { MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [pct] }), '*'); } catch (e) {} } }
     if (!MUS.playing && performance.now() - MUS.frameT > 10000 && /youtube/.test(MUS.frameUrl)) { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ Your playlist couldn\'t start here (YouTube blocked it or the link is wrong). Playing Helix FM instead.', 4); } }
   else if (MUS.frame && (!want || !ext)) musicFrameClose();
 }
