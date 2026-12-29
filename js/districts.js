@@ -403,7 +403,7 @@ function spawnDistrictLife(id, rec) {
     const x = pick(D.xr), z = pick(D.zr), ax = Math.random() < .5, s = Math.random() < .5 ? 1 : -1;
     const pts = ax ? [[x - 11, z + s * 9.6], [x + 11, z + s * 9.6]] : [[x + s * 9.6, z - 11], [x + s * 9.6, z + 11]];
     const a = spawnActor({ look: 'civilian', name: 'Pedestrian', team: 'civ', role: 'ped', x: 0, z: 0, h: 0, hp: 60, speed: 1.3, app: { fem: Math.random() < .45 } });
-    a.path2 = new Path([pts[0], pts[1], pts[0]], 1, true); a.ps = rand(0, a.path2.len); a.pspd = rand(1.1, 1.5); a.panic = 0; a.crosser = true; const p = a.path2.at(a.ps); a.x = p.x; a.z = p.z; a.h = p.h; rec.peds.push(a); PEDS.push(a);
+    a.path2 = new Path([pts[0], pts[1]], .5, true); /* there and back */ a.ps = rand(0, a.path2.len); a.pspd = rand(1.1, 1.5); a.panic = 0; a.crosser = true; const p = a.path2.at(a.ps); a.x = p.x; a.z = p.z; a.h = p.h; rec.peds.push(a); PEDS.push(a);
   }
 }
 // people far behind you are removed (Settings → distance); district loops keep the streets busy

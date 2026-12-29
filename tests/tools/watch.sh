@@ -6,6 +6,8 @@ python3 - "$V" <<'PY'
 import os, sys
 ROOT=os.getcwd(); src=open('index.html').read()
 src=src.replace('<head>','<head><base href="file://%s/">'%ROOT,1)
+src=src.replace('<script src="https://','<script crossorigin="anonymous" src="https://')  # real error messages from CDN scripts
+src=src.replace('ajax/libs/three.js/r128/three.min.js','ajax/libs/three.js/r128/three.js') if os.environ.get('FULL3') else src
 diag=open('tests/tools/diag.html').read() if os.path.exists('tests/tools/diag.html') else ''
 src=src.replace('</body>',open('tests/shim.js').read()+open('tests/shots/views.js').read()+diag+'\n</body>')
 open('out/shots_watch.html','w').write(src)

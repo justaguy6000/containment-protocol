@@ -6,7 +6,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   VIDEO.render=+(new URLSearchParams(location.search).get('rd')||4); VIDEO.builder='threaded';
   VIDEO.crowd=+(new URLSearchParams(location.search).get('crowd')||0); /* crowds only when a view asks: the software renderer is slow with thousands of them */
   if(/nohud/.test(location.search)){ const st=document.createElement('style'); st.textContent='body>*:not(canvas){visibility:hidden!important}'; document.head.appendChild(st); }
-  $('pname').value='Alex'; startGame(); G.paused=false; INPUT.locked=true; damagePlayer=()=>{};
+  $('pname').value='Alex'; startGame(); G.paused=false; INPUT.locked=!/watch=1/.test(location.search); /* watching: click the window to lock the mouse for real */ damagePlayer=()=>{};
   const run=n=>{for(let i=0;i<n;i++)step(1/30);};
   const at=(x,z,y,tx,tz,p)=>{P.x=x;P.z=z;P.y=y;P.yaw=Math.atan2(-(tx-x),-(tz-z));P.pitch=p||0;};
   if(v.startsWith('cut')){ const X=+v.slice(3); run(5); if(!ASSETS.semi){ const gl=new THREE.GLTFLoader(); gl.load('assets/vehicles/semi.glb',g=>{ASSETS.semi=prepSemi(g.scene);}); } }
@@ -58,7 +58,9 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='pcarDrive'){ goD(PCAR.x,PCAR.z); run(10); takeCar(PCAR,false,true); P.inCar=PCAR; KEYS.KeyW=true; run(90); KEYS.KeyW=false; run(30); const h=PCAR.h; P.inCar=null; at(PCAR.x+Math.cos(h)*6+Math.sin(h)*2, PCAR.z-Math.sin(h)*6+Math.cos(h)*2,0,PCAR.x,PCAR.z,-.1); run(3); }
   if(v==='labCrowd'){ goD(-135,-90); for(let i=0;i<60&&!(AMB.state>=3);i++) run(10); run(60); at(-131,-120,0,-140,-60,.04); run(5); console.log('OK view labCrowd amb '+AMB.state+' cars '+AMB.cars.length+' peds '+AMB.peds.length); }
   if(v==='beh'){ goD(675,90); run(20); at(690,38,0,675,62,.12); run(10); }
-  if(v==='behIn'){ goD(675,90); run(20); shopTick.t=0; shopTick(1); run(40); at(667.5,66.5,0,667.5,92,.05); run(10); }
+  if(v==='behIn'){ goD(675,90); run(20); shopTick.t=0; shopTick(1); run(40); at(667.5,66.5,0,667.5,92,.05); run(10);
+    scene.updateMatrixWorld(true); const bad=[]; scene.traverse(o=>{ if(o.isSkinnedMesh){ const b=o.skeleton.bones.find(b=>!isFinite(b.matrixWorld.elements[0])||!isFinite(b.matrixWorld.elements[12])); if(b){ let p=o, path=[]; while(p){ path.push((p.name||p.type).slice(0,24)); p=p.parent; } bad.push(path.slice(0,7).join('<')+' bone '+b.name); } } });
+    console.log('OK view behIn NaN skeletons '+bad.length+' '+bad.slice(0,6).join(' || ')); for(const A of ACTORS){ if(!A.m||A.gone) continue; let nan=false; A.m.g.traverse(o=>{ if(o.isBone&&!isFinite(o.matrixWorld.elements[12])) nan=true; }); if(!nan) continue; const mx=A.m.mixer; const acts=mx?mx._actions.filter(x=>x.isRunning()).map(x=>x._clip.name+'@'+x.time.toFixed(2)+'w'+x.getEffectiveWeight().toFixed(2)+'ts'+x.getEffectiveTimeScale().toFixed(2)):[]; console.log('OK view nanActor '+A.name+' role '+A.role+' team '+A.team+' xyz '+[A.x,A.y,A.z,A.h].map(n=>Number(n).toFixed(2))+' spd '+A.moveSpd+' animAcc '+A.animAcc+' mixerTime '+(mx&&mx.time)+' acts '+acts.join(',')+' sit '+A.sit+' crouch '+A.crouch+' drag '+!!A.drag+' shopWalk '+!!A.shopWalk+' inner '+(A.m.inner?A.m.inner.position.toArray().concat([A.m.inner.rotation.x]).map(n=>Number(n).toFixed(2)):'')+' gpos '+A.m.g.position.toArray().map(n=>Number(n).toFixed(1))); } const D=typeof DRIVERS!=='undefined'?DRIVERS.pool:[]; console.log('OK view drivers '+D.map(d=>(d.V?'V':'-')+' pos '+d.m.g.position.toArray().map(n=>n.toFixed(1))).join(' | ')); }
   if(v==='behFresh'){ goD(675,90); run(20); shopTick.t=0; shopTick(1); run(40); at(683,64,0,694,76,.08); run(10); }
   if(v==='behCarts'){ goD(675,90); run(20); at(684,60.5,0,692,59.5,.25); run(10); }
   if(v==='npcdiag'){ goD(-6,60); run(20); const names=Object.keys(ASSETS.avatars||{}).slice(0,4).concat(Object.keys(ASSETS.people||{}).slice(0,4)); const made=[];

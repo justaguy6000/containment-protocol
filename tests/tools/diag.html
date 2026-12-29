@@ -1,5 +1,5 @@
 <script>
-window.addEventListener('error',e=>console.log('DIAG error '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno));
+window.addEventListener('error',e=>console.log('DIAG error '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno+' | '+String(e.error&&e.error.stack||'').replace(/\n/g,' | ').slice(0,700)));
 (()=>{ const ce=console.error, cw=console.warn; console.error=(...a)=>{ console.log('DIAG console.error '+a.map(x=>x&&x.stack||String(x)).join(' ').replace(/\n/g,' | ').slice(0,500)); ce.apply(console,a); }; console.warn=(...a)=>{ console.log('DIAG console.warn '+a.map(String).join(' ').replace(/\n/g,' | ').slice(0,300)); cw.apply(console,a); }; })();
 const __diag=()=>{ if(typeof renderer==='undefined'||!renderer){ setTimeout(__diag,500); return; } const cv=renderer.domElement, gl=renderer.getContext();
   cv.addEventListener('webglcontextlost',e=>console.log('DIAG CONTEXT LOST'),false); cv.addEventListener('webglcontextrestored',()=>console.log('DIAG context restored'),false);

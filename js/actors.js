@@ -177,6 +177,7 @@ function ccdArm(chain, t, iters) {
 }
 const _qy = new THREE.Quaternion(), _qx = new THREE.Quaternion(), _rgt = new THREE.Vector3();
 function animateAvatar(a, dt) {
+  if (!isFinite(a.x) || !isFinite(a.z) || !isFinite(a.y || 0)) { a.x = isFinite(a.lastX) ? a.lastX : 0; a.z = isFinite(a.lastZ) ? a.lastZ : 0; a.y = 0; if (!animateAvatar.warned) { animateAvatar.warned = true; console.warn('actor with a NaN position reset', a.name, a.role); } } /* one bad position must never reach the GPU: on bone uniforms it aborted the whole frame */
   const m = a.m;
   m.g.position.set(a.x, a.y || 0, a.z); m.g.rotation.y = a.h;
   if (a.alive && a.downed && a.crawling) { setAvState(m, 'crouch', 1.4); m.mixer.update(dt * .7); crawlPose(a); return; }
@@ -195,7 +196,7 @@ function animateAvatar(a, dt) {
   }
   a.idleT += dt;
   a.sitK = clamp(a.sitK + ((a.sit && a.moveSpd < .2) ? 3 : -4) * dt, 0, 1);
-  const spd = a.moveSpd; let st = 'idle', ts = 1;
+  const spd = a.extT > G.time ? a.extSpd : a.moveSpd; let st = 'idle', ts = 1; /* extSpd: set by things that move people outside the AI (shoppers, brawlers), so they walk instead of sliding */
   if (a.sitK > .5) st = 'sit'; else if (a.crouch > .5 || a.pose === 'cower') st = 'crouch';
   else if (spd > 2.7) { st = 'run'; ts = clamp(spd / 3.9, .6, 1.6); } else if (spd > .15) { st = 'walk'; ts = clamp(spd / 1.35, .5, 1.9); } else if (a.pose === 'talk') st = 'talk';
   setAvState(m, st, ts);

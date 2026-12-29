@@ -73,23 +73,24 @@ function behStore(bx, bz, rec) {
   sign('BEH', cx, H + 2.2, z0 - .3, Math.PI, 9, 2.6, BEH.blue, '#ffffff'); sbox(cx, H + .2, z0 - .25, 50.4, .4, .3, MAT.blue || MAT.navy, false);
   sign('FRESH · PHARMACY · BAKERY', cx + 15, H + 1.2, z0 - .3, Math.PI, 7, .7, BEH.dark, '#ffffff');
   /* polished floor that catches the lights */
-  BEH.floor = BEH.floor || new THREE.MeshStandardMaterial({ color: 0xeef1f4, roughness: .18, metalness: .05, envMapIntensity: 1.2 }); sbox(cx, -.09, (z0 + z1) / 2, 49.6, .02, 39.6, BEH.floor, false, 3);
+  BEH.floor = BEH.floor || new THREE.MeshStandardMaterial({ color: 0xeef1f4, roughness: .18, metalness: .05, envMapIntensity: 1.2 }); sbox(cx, .004, (z0 + z1) / 2, 49.6, .01, 39.6, BEH.floor, false, 3); /* just above the shop's own tiles */
   /* checkouts by the doors: lanes with belts, a register and a lane light each */
   shop.lanes = [];
   for (let i = 0; i < 6; i++) { if (Math.abs(x0 + 7 + i * 4.4 - cx) < 2.2) continue; const lx = x0 + 7 + i * 4.4, lz = z0 + 6;
     sbox(lx, 0, lz, .9, .92, 3.2, MAT.offwhite, { cover: true }); sbox(lx, .92, lz, .5, .04, 2.6, MAT.dark, false); placeProp('register', lx, .95, lz - 1.1, Math.PI);
     sgeo(new THREE.CylinderGeometry(.04, .04, 1.4, 8), MAT.steel, lx + .4, 1.6, lz - 1.4); sign(String(shop.lanes.length + 1), lx + .4, 2.45, lz - 1.4, Math.PI, .4, .4, BEH.blue, '#fff');
-    shop.lanes.push([lx + .9, lz - 1.1]); addInteract(lx, 1.2, lz - 1.4, '', () => shopCounter(shop), { r: 1.8, dyn: () => shopLabel(shop) }); }
+    const lane = [lx + .9, lz - 1.1]; shop.lanes.push(lane); addInteract(lx - .7, 1.2, lz + .6, '', () => behCheckout(shop, lane), { r: 1.8, dyn: () => BEH.basket.length ? `Put ${BEH.basket.length} item${BEH.basket.length > 1 ? 's' : ''} on the belt and pay (${money(BEH.basket.reduce((t, i) => t + i.price, 0))})` : shopLabel(shop) }); }
   shop.clerkPos = shop.lanes[0] || shop.clerkPos; shop.reg = shop.clerkPos;
   /* numbered aisles under big hanging signs */
   const kinds = [['1', 'CHIPS & SNACKS', 'snacks'], ['2', 'CEREAL & BREAKFAST', 'cereal'], ['3', 'SODA & WATER', 'drinks'], ['4', 'CANDY & COOKIES', 'candy'], ['5', 'CANNED GOODS', 'canned'], ['6', 'HOUSEHOLD', 'household'], ['7', 'CHIPS & CRACKERS', 'snacks']];
   const az0 = z0 + 11, az1 = z1 - 8; shop.aisles = [];
-  kinds.forEach(([n, label, kind], i) => { const sx = x0 + 5 + i * 3.6; behShelf(sx, az0, az1, kind); if (i < kinds.length - 1) shop.aisles.push(sx + 1.8);
+  shop.shelves = []; shop.coolers = [];
+  kinds.forEach(([n, label, kind], i) => { const sx = x0 + 5 + i * 3.6; behShelf(sx, az0, az1, kind); shop.shelves.push({ x: sx, z0: az0, z1: az1, kind }); if (i < kinds.length - 1) shop.aisles.push(sx + 1.8);
     if (i < kinds.length - 1) { sgeo(new THREE.BoxGeometry(.02, 1.2, .02), MAT.dark, sx + 1.8, H - .6, (az0 + az1) / 2); behSign(`${n}  ${label}`, sx + 1.8, H - 1.35, (az0 + az1) / 2, Math.PI / 2, 2.6); } });
   /* fridges and freezers along the back wall */
   const fr = BEH.fridge || (BEH.fridge = new THREE.MeshStandardMaterial({ color: 0xdfe8ee, roughness: .1, metalness: .3, transparent: true, opacity: .5, envMapIntensity: 1.4 }));
-  for (let x = x0 + 2; x < x0 + 28; x += 1.5) { sbox(x, 0, z1 - .55, 1.45, 2.2, .9, MAT.white, true); sgeo(new THREE.PlaneGeometry(1.3, 1.8), behStockTex('drinks'), x, 1.15, z1 - 1.0, 0, Math.PI, 0); sgeo(new THREE.PlaneGeometry(1.35, 1.95), fr, x, 1.12, z1 - 1.02, 0, Math.PI, 0); }
-  behSign('DAIRY · FROZEN · DRINKS', x0 + 15, H - .7, z1 - 1.2, Math.PI, 5.5);
+  for (let x = x0 + 2; x < x0 + 28; x += 1.5) { if (Math.round((x - x0 - 2) / 1.5) % 2 === 0) shop.coolers.push([x + .7, z1 - 1.6, x < x0 + 16 ? 'fridge' : 'freezer']); sbox(x, 0, z1 - .55, 1.45, 2.2, .9, MAT.white, true); sgeo(new THREE.PlaneGeometry(1.3, 1.8), behStockTex('drinks'), x, 1.15, z1 - 1.0, 0, Math.PI, 0); sgeo(new THREE.PlaneGeometry(1.35, 1.95), fr, x, 1.12, z1 - 1.02, 0, Math.PI, 0); }
+  behSign('DAIRY · DRINKS', x0 + 8, H - .7, z1 - 1.2, Math.PI, 4); behSign('FROZEN', x0 + 22, H - .7, z1 - 1.2, Math.PI, 3);
   /* FRESH: produce (front right) and the meat/deli counter (back right) — taped off, recall notice */
   const px0 = x1 - 14, px1 = x1 - 1.5, pz0 = z0 + 10, pz1 = z0 + 24;
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const tx = px0 + 2 + c * 4, tz = pz0 + 2 + r * 4.4; sbox(tx, 0, tz, 2.6, .85, 1.6, MAT.wood || MAT.crate, true);
@@ -110,6 +111,7 @@ function behStore(bx, bz, rec) {
   for (let i = 0; i < 4; i++) sbox(cx - 4.2, .02 + i * .12, z0 + 2.2, .5, .1, .35, MAT.blue || MAT.navy, false);
   /* parking lot behind, with the delivery bay */
   sbox(cx, -.1, bz + 22, 66, .14, 28, MAT.lot, false, 6); for (let i = 0; i < 10; i++) if (Math.random() < .7) streetCar(bx - 30 + i * 6.6, bz + 18, 0, pick(MAT.paint), true);
+  behAddPickers(shop);
   return shop;
 }
 DISTRICT_SPECIALS.stores['675,90'] = (bx, bz, rec) => behStore(bx, bz, rec);
@@ -129,7 +131,66 @@ const _bq = { x: 0, z: 0, h: 0 };
 function behTick(dt) {
   for (const s of BEH.shops) { if (!s.active || !s.shoppers) continue;
     for (const a of s.shoppers) { const W = a.shopWalk; if (!W || !a.alive || a.gone || a.downed || a.fleeing || a.hostage || a.call || a.brawlT > G.time) continue;
-      if (W.pause > 0) { W.pause -= dt; a.moveSpd = 0; /* looking at the shelf beside them */ continue; }
-      W.s += W.dir * W.spd * dt; s.walk.atTo(W.s, _bq); a.x = _bq.x; a.z = _bq.z; a.h = W.dir > 0 ? _bq.h : _bq.h + Math.PI; a.moveSpd = W.spd; a.path.length = 0;
+      if (W.pause > 0) { W.pause -= dt; a.moveSpd = 0; a.extSpd = 0; a.extT = G.time + .2; /* looking at the shelf beside them */ continue; }
+      W.s += W.dir * W.spd * dt; s.walk.atTo(W.s, _bq); a.x = _bq.x; a.z = _bq.z; a.h = W.dir > 0 ? _bq.h : _bq.h + Math.PI; a.moveSpd = W.spd; a.extSpd = W.spd; a.extT = G.time + .2; a.path.length = 0;
       if (Math.random() < dt * .18) { W.pause = rand(2, 6); a.h += (Math.random() < .5 ? 1 : -1) * Math.PI / 2; } /* stop and browse */ } }
 }
+
+/* ---------------------------------------------------------------- shopping: take it off the shelf, pay at a checkout
+   E at a shelf / fridge / freezer puts one of its products in your basket. At a checkout the items go onto the belt,
+   slide to the scanner (beep, beep), you pay, and they go into your inventory to eat later.
+   Walk out of the doors without paying and it's shoplifting. */
+const BEH_GOODS = {
+  snacks: [['Potato chips', 3, 4], ['Pretzels', 3, 4], ['Cheese crackers', 3, 5], ['Tortilla chips', 4, 5], ['Trail mix', 5, 7]],
+  cereal: [['Corn flakes', 4, 8], ['Granola', 5, 9], ['Oat bars', 3, 6], ['Instant oatmeal', 3, 7]],
+  drinks: [['Fizz cola (2 L)', 3, 7], ['Bottled water (6-pack)', 4, 6], ['Lemon soda', 2, 5], ['Sports drink', 2, 5]],
+  candy: [['Chocolate bar', 2, 4], ['Gummy bears', 2, 3], ['Chocolate chip cookies', 4, 6], ['Peanut butter cups', 2, 4]],
+  canned: [['Canned peaches', 3, 6], ['Fruit cup', 2, 5], ['Applesauce', 2, 5], ['Canned pears', 3, 6]],
+  household: [['Paper towels', 4, 0], ['Dish soap', 3, 0], ['Batteries', 6, 0], ['Toothpaste', 3, 0]],
+  fridge: [['Orange juice', 4, 7], ['Strawberry yogurt', 2, 5], ['Chocolate milk', 3, 6], ['Iced coffee', 3, 4], ['String cheese', 3, 5]],
+  freezer: [['Ice cream (pint)', 5, 9], ['Ice cream sandwich', 2, 5], ['Frozen fruit bar', 2, 4]],
+};
+for (const k in BEH_GOODS) for (const [n, price, hp] of BEH_GOODS[k]) { const id = 'beh_' + n.toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (!FOOD[id]) FOOD[id] = { name: n, price, hp, t: 2.2, msg: hp ? `${n}. +${hp} health.` : `${n}. Not exactly food.`, snd: k === 'drinks' || k === 'fridge' ? 'can' : 'eat', model: k === 'drinks' || k === 'fridge' ? 'can' : 'plate' }; }
+BEH.basket = [];
+function behPick(kind) {
+  if (BEH.basket.length >= 12) { toast('Your basket is full — pay at a checkout.', 2.2); return; }
+  const [n, price] = pick(BEH_GOODS[kind]); BEH.basket.push({ n, price, kind }); if (typeof handAct === 'function') handAct('reach');
+  AU.tone(520, .04, 'triangle', .05); const tot = BEH.basket.reduce((t, i) => t + i.price, 0);
+  toast(`${n} — ${money(price)} into your basket (${BEH.basket.length} item${BEH.basket.length > 1 ? 's' : ''}, ${money(tot)}). Pay at a checkout.`, 2.6);
+}
+function behAddPickers(shop) {
+  /* along each aisle shelf, both faces, every few metres */
+  for (const sh of shop.shelves || []) for (const s of [-1, 1]) for (let z = sh.z0 + 1.5; z < sh.z1 - .5; z += 3.5) addInteract(sh.x + s * .75, 1.1, z, '', () => behPick(sh.kind), { r: 1.5, dyn: () => `Take ${BEH_LABEL[sh.kind]}` });
+  for (const [x, z, kind] of shop.coolers || []) addInteract(x, 1.2, z, '', () => behPick(kind), { r: 1.6, dyn: () => `Take ${BEH_LABEL[kind]}` });
+}
+const BEH_LABEL = { snacks: 'chips & snacks', cereal: 'cereal', drinks: 'a drink', candy: 'candy', canned: 'canned fruit', household: 'household goods', fridge: 'something from the fridge', freezer: 'something from the freezer' };
+function behCheckout(shop, lane) {
+  if (!BEH.basket.length || (G.cur !== 'none' && curW())) { shopCounter(shop); return; } /* nothing in the basket (or a gun out): the usual counter */
+  const cashier = (shop.npcs || []).find(a => a.clerk && a.alive && !a.gone && Math.hypot(a.x - lane[0], a.z - lane[1]) < 3) || shop.clerk;
+  if (!cashier || !cashier.alive || cashier.gone || cashier.scaredT > 0) { toast('Nobody is working this checkout.', 2); return; }
+  if (BEH.busy) return; BEH.busy = true;
+  const items = BEH.basket.splice(0), total = items.reduce((t, i) => t + i.price, 0), [lx, lz] = lane, belt = [];
+  /* onto the belt, one by one */
+  items.forEach((it, i) => later(i * .18, () => { const m = new THREE.Mesh(BEH.boxGeo || (BEH.boxGeo = new THREE.BoxGeometry(.18, .14, .12)), pick(PRODUCT_MATS)); m.position.set(lx - .9, 1.0, lz + 1.1 - (i % 6) * .2); scene.add(m); belt.push(m); if (typeof handAct === 'function' && i === 0) handAct('reach'); }));
+  const start = G.time + items.length * .18 + .2, dur = 1.4 + items.length * .25;
+  const T = { t0: start, dur, belt, lx, lz };
+  (BEH.belts = BEH.belts || []).push(T);
+  items.forEach((it, i) => later(items.length * .18 + .5 + i * .25, () => AU.tone(1660, .07, 'square', .06))); /* the scanner */
+  later(items.length * .18 + dur + .3, () => {
+    BEH.busy = false; for (const m of belt) scene.remove(m); BEH.belts = BEH.belts.filter(b => b !== T);
+    if (G.money < total) { toast(`That's ${money(total)} — you only have ${money(G.money)}. The cashier puts it all back.`, 3.2); say(cashier.name || 'Cashier', 'Sorry, your card was declined.', false, 2.4); return; }
+    G.money -= total; let kept = 0, ate = 0;
+    for (const it of items) { const id = 'beh_' + it.n.toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (INV.add({ t: 'food', id })) kept++; else { const f = FOOD[id]; P.hp = Math.min(100, P.hp + (f.hp || 0)); ate++; } }
+    AU.tone(880, .08, 'sine', .08); later(.1, () => AU.tone(1320, .1, 'sine', .08));
+    say(cashier.name || 'Cashier', pick(['Here\'s your receipt. Have a good one.', 'You\'re all set. Thanks for shopping at BEH.', 'That\'s everything. Have a nice day.']), false, 2.4);
+    toast(`Paid ${money(total)} for ${items.length} item${items.length > 1 ? 's' : ''}. ${kept} in your bag${ate ? `, ate ${ate} on the spot (bag full)` : ''}. Open the inventory (I) to eat.`, 3.6);
+  });
+}
+/* the belt moves the items toward the scanner */
+function behBeltTick() { for (const T of BEH.belts || []) { const u = clamp((G.time - T.t0) / T.dur, 0, 1); T.belt.forEach((m, i) => { m.position.z = T.lz + 1.1 - (i % 6) * .2 - u * 1.6; if (u > .2 + i * .1) m.position.x = T.lx - .9 + Math.min(.5, (u - .2 - i * .1) * 2); }); } }
+/* leaving with unpaid things */
+function behExitTick() { if (!BEH.basket.length) return; const s = BEH.shops.find(s => P.x > s.x0 - 8 && P.x < s.x1 + 8 && P.z > s.z0 - 8 && P.z < s.z1 + 8); if (!s) return;
+  if (P.z < s.z0 - .8 && P.x > s.x0 && P.x < s.x1) { const items = BEH.basket.splice(0); let n = 0; for (const it of items) if (INV.add({ t: 'food', id: 'beh_' + it.n.toLowerCase().replace(/[^a-z0-9]+/g, '_') })) n++;
+    toast(`You walked out without paying for ${items.length} item${items.length > 1 ? 's' : ''}.`, 3); AU.tone(980, .25, 'square', .12); later(.3, () => AU.tone(980, .25, 'square', .12)); /* the door alarm */
+    witnessCrime(1, 'shoplifting', 30); } }
+{ const _bt = behTick; behTick = function (dt) { _bt(dt); behBeltTick(); behExitTick(); }; }

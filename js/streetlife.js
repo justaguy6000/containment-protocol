@@ -55,7 +55,7 @@ function brawlTick(dt) {
     const d = Math.hypot(P.x - a.x, P.z - a.z);
     if (!a.alive || a.gone || a.downed || a.hostage || G.time > a.brawlT || d > 25 || P.inCar || !P.alive || a.hp < a.maxHp * .3) { if (a.alive && a.hp < a.maxHp * .3) { a.fleeing = true; a.fleeT = 0; } BRAWL.splice(i, 1); continue; }
     a.h = Math.atan2(P.x - a.x, P.z - a.z); a.path.length = 0; a.fleeing = false;
-    if (d > 1.05) { const sp = Math.min(d - 1, 4.2 * dt); a.x += Math.sin(a.h) * sp; a.z += Math.cos(a.h) * sp; a.moveSpd = 4.2; collideCircle(a, .3, a.y || 0, (a.y || 0) + 1.7, true); } else a.moveSpd = 0;
+    if (d > 1.05) { const sp = Math.min(d - 1, 4.2 * dt); a.x += Math.sin(a.h) * sp; a.z += Math.cos(a.h) * sp; a.moveSpd = 4.2; a.extSpd = 4.2; a.extT = G.time + .2; collideCircle(a, .3, a.y || 0, (a.y || 0) + 1.7, true); } else { a.moveSpd = 0; a.extSpd = 0; a.extT = G.time + .2; }
     a.swingCd -= dt;
     if (d < 1.35 && a.swingCd <= 0) { a.swingCd = rand(.8, 1.3); a.swingT = .25;
       if (Math.random() < .75) { damagePlayer(rand(6, 11), 'punch'); sfx('punch', P.x, P.z, .9, 20); P.kick = (P.kick || 0) + .08; } else AU.tone(200, .05, 'triangle', .05); }

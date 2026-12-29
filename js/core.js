@@ -349,11 +349,13 @@ function signTex(text, bg, fg, w = 512, h = 128, sub) {
 // ================= smooth polyline path =================
 class Path {
   constructor(pts, round = 14, closed = false) {
+    pts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1e-6); /* repeated points made 0/0 corners (NaN positions) */
+    if (closed && pts.length > 2 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-6) pts = pts.slice(0, -1);
     const P = closed ? [...pts, pts[0], pts[1]] : pts; const out = [];
     if (!closed) out.push(P[0]);
     for (let i = 1; i < P.length - 1; i++) {
       const a = P[i - 1], b = P[i], c = P[i + 1];
-      const l1 = dist2(a[0], a[1], b[0], b[1]), l2 = dist2(b[0], b[1], c[0], c[1]); const r = Math.min(round, l1 / 2.2, l2 / 2.2);
+      const l1 = dist2(a[0], a[1], b[0], b[1]), l2 = dist2(b[0], b[1], c[0], c[1]); if (l1 < 1e-6 || l2 < 1e-6) { out.push(b.slice()); continue; } const r = Math.min(round, l1 / 2.2, l2 / 2.2);
       const p0 = [b[0] + (a[0] - b[0]) / l1 * r, b[1] + (a[1] - b[1]) / l1 * r], p2 = [b[0] + (c[0] - b[0]) / l2 * r, b[1] + (c[1] - b[1]) / l2 * r];
       for (let k = 0; k <= 8; k++) { const t = k / 8, u = 1 - t; out.push([u * u * p0[0] + 2 * u * t * b[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * b[1] + t * t * p2[1]]); }
     }
