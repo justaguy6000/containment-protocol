@@ -49,7 +49,7 @@ function buildSignals(d) {
 function signalsTick(dt) {
   SIGNALS.t -= dt; if (SIGNALS.t > 0) return; SIGNALS.t = .2;
   const hidden = typeof INTERIOR !== 'undefined' && INTERIOR.on;
-  for (const d of SIG_DISTRICTS) {
+  for (const d of SIG_DISTRICTS) { if (d === 'lab') continue; /* the Helix District has its own signal heads (world.js) */
     const on = !hidden && !!DIST.built[d + '|base'] && !(d === 'downtown' && typeof AMB !== 'undefined' && AMB.signals && AMB.group && AMB.group.visible);
     let S = SIGNALS.meshes[d]; if (!S && on) S = buildSignals(d); if (!S) continue; S.m.visible = on; if (!on) continue;
     const a = S.m.instanceColor.array; S.list.forEach((s, i) => { const l = sigLight(s.axis, s.off), c = l === 0 ? [.1, 2.6, .5] : l === 1 ? [3, 1.6, .1] : [3, .15, .1]; a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; }); S.m.instanceColor.needsUpdate = true;
