@@ -7,7 +7,7 @@
 const SHOPLIST = [];
 const SHOP_TYPES = {
   convenience: { names: ['QuikStop', 'Corner Mart 24/7', 'Sunny Mart', 'Go-Go Market'], col: '#c4221c', cash: [100, 600], items: [['Fizz cola', 4, 'food', 'soda'], ['Bottled water', 2, 'food', 'water'], ['Candy bar', 3, 'eat', 4], ['Sandwich', 7, 'eat', 10], ['IFAK trauma kit', 95, 'ifak']] },
-  fastfood: { names: ['Burger Barn', 'Taco Loco', 'Slice House', 'Cluck Shack'], col: '#e0a020', cash: [150, 700], items: [['Burger meal', 9, 'eat', 16], ['Fries', 4, 'eat', 5], ['Large soda', 3, 'food', 'soda']], seats: true },
+  fastfood: { names: ['Still Shack', 'Notaburger', 'Burger Peasant', 'McLol', 'Grill Seeker', 'Patty Wagon', 'Bun Intended', 'Cluck Shack', 'Taco Loco', 'Slice House'], col: '#e0a020', cash: [150, 700], items: [['Burger meal', 9, 'eat', 16], ['Double stack', 12, 'eat', 22], ['Chicken sandwich', 8, 'eat', 14], ['Fries', 4, 'eat', 5], ['Onion rings', 4, 'eat', 5], ['Milkshake', 5, 'eat', 6], ['Large soda', 3, 'food', 'soda']], seats: true },
   coffee: { names: ['Bean There', 'Daily Grind', 'Copper Kettle'], col: '#5a3a22', cash: [100, 400], items: [['Coffee', 3, 'food', 'coffee'], ['Muffin', 4, 'eat', 6], ['Bagel', 5, 'eat', 7]], seats: true },
   pharmacy: { names: ['Corner Pharmacy', 'MediPlus'], col: '#12a350', cash: [200, 800], items: [['Painkillers', 18, 'eat', 15], ['Bandages', 12, 'eat', 8], ['IFAK trauma kit', 85, 'ifak']] },
   electronics: { names: ['Volt Electronics', 'ByteBox'], col: '#1e5f8a', cash: [300, 1000], items: [['Smartphone', 450, 'loot', 'phone'], ['Laptop', 900, 'loot', 'laptop']] },
@@ -15,6 +15,10 @@ const SHOP_TYPES = {
   liquor: { names: ['Bottle Shop', 'Top Shelf Liquors'], col: '#6a2a4a', cash: [200, 700], items: [['Energy drink', 4, 'food', 'coffee'], ['Chips', 3, 'eat', 3]] },
   clothing: { names: ['Threadline Apparel', 'Urban Fit'], col: '#2a2a2a', cash: [200, 800], clothes: true },
 };
+/* a backlit menu board: items and prices in two columns */
+const _menuTex = {};
+function menuBoardTex(items) { const k = items.map(i => i[0]).join('|'); return _menuTex[k] || (_menuTex[k] = ctex(512, 112, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1e1a16'); g.addColorStop(1, '#0d0b09'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.font = '600 15px Barlow, Arial'; items.forEach((it, i) => { const col = i % 2, row = Math.floor(i / 2), tx = 14 + col * 256, ty = 22 + row * 24; x.fillStyle = '#f4e7c8'; x.fillText(it[0], tx, ty); x.fillStyle = '#ffcc4d'; x.textAlign = 'right'; x.fillText('$' + it[1], tx + 230, ty); x.textAlign = 'left'; }); })); }
 const CLERK_NAMES = ['Sam', 'Priya', 'Luis', 'Dana', 'Kofi', 'Mei', 'Ivan', 'Rosa', 'Tom', 'Aisha', 'Ben', 'Nina'];
 let SHOP_ID = 0;
 function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
@@ -35,6 +39,7 @@ function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
   if (!o.noCounter) { sbox(regX + 1.2, 0, counterZ, 3.6, 1.0, .8, MAT.wood, { cover: true }); sbox(regX + 1.2, 1.0, counterZ, 3.7, .05, .9, MAT.black, false); placeProp('register', regX, 1.05, counterZ, Math.PI); }
   if (type === 'fastfood' || type === 'coffee') {
     sbox(cx, 0, back - .4, w - 1, .95, .7, MAT.steel, true); sign('MENU', cx, 2.6, z1 - .2, Math.PI, Math.min(4, w * .5), .6, '#1d1d1d', T.col || '#fff');
+    if (type === 'fastfood' && T.items) { const mw = Math.min(5.5, w * .7), mb = new THREE.Mesh(new THREE.PlaneGeometry(mw, 1.2), new THREE.MeshBasicMaterial({ map: menuBoardTex(T.items), toneMapped: false })); mb.position.set(cx, 1.85, z1 - .21); mb.rotation.y = Math.PI; scene.add(mb); } /* a lit menu board with the prices */
     for (let i = 0; i < Math.floor((w - 4) / 3.2); i++) for (let j = 0; j < 2; j++) { const tx = x0 + 2.6 + i * 3.2, tz = z0 + 2.6 + j * 3; if (!placeProp('cafetable', tx, 0, tz, 0, .8)) sbox(tx, .72, tz, .9, .05, .9, MAT.desk, false); solid(tx - .35, 0, tz - .35, tx + .35, .75, tz + .35, { cover: true }); for (const s of [-1, 1]) placeProp('cafechair', tx + s * .8, 0, tz, s > 0 ? -Math.PI / 2 : Math.PI / 2); }
   } else if (type === 'clothing') {
     for (let i = 0; i < Math.floor((w - 3) / 3); i++) for (let j = 0; j < 2; j++) { const rx = x0 + 2.2 + i * 3, rz = z0 + 2.6 + j * 3.2; sbox(rx, 1.5, rz, 2, .04, .04, MAT.chrome, false); for (const s of [-.9, .9]) sbox(rx + s, 0, rz, .04, 1.5, .04, MAT.chrome, false); for (let k = 0; k < 7; k++) sbox(rx - .8 + k * .27, .75, rz, .06, .7, .5, pick([MAT.red, MAT.blue, MAT.green, MAT.dark, MAT.offwhite, MAT.navy]), false); solid(rx - 1, 0, rz - .3, rx + 1, 1.5, rz + .3); }
