@@ -24,7 +24,7 @@ function prepVehicle(root, name) {
   const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3());
   // game frame: the model's front (+x) becomes +z, its left (−z) becomes +x; centred and standing on the ground
   const base = new THREE.Matrix4().makeRotationY(-Math.PI / 2).multiply(new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z));
-  const body = new Map(), wparts = []; let steer = null, paintMat = null, paintArea = 0;
+  const body = new Map(), wparts = [], glassParts = []; let steer = null, paintMat = null, paintArea = 0;
   root.traverse(o => {
     if (!o.isMesh) return;
     const m = base.clone().multiply(o.matrixWorld), names = [o.name, o.parent && o.parent.name, o.parent && o.parent.parent && o.parent.parent.name].join(' ').toLowerCase();
@@ -34,11 +34,12 @@ function prepVehicle(root, name) {
     if (name === 'cop' && /lightbar/.test(names)) return; // the police cruiser gets the game's own flashing bar instead
     const mn = (o.material.name || '').toLowerCase();
     if (/body|paint/.test(mn) || /body/.test(names)) { const a = sz.x * sz.z + sz.y * sz.z; if (/body|paint/.test(mn) && a > paintArea) { paintArea = a; paintMat = o.material; } }
-    if (o.material.transparent || /glass/.test(mn)) { o.material.transparent = true; o.material.depthWrite = false; if (o.material.opacity > .6) o.material.opacity = .45; }
+    if (o.material.transparent || /glass/.test(mn)) { o.material.transparent = true; o.material.depthWrite = false; if (o.material.opacity > .6) o.material.opacity = .45; o.material.envMapIntensity = .9; glassParts.push({ geo: o.geometry, m, mat: o.material, c: cc }); return; } /* each pane kept on its own so a shot breaks one window */
     o.material.envMapIntensity = .9;
     (body.get(o.material) || body.set(o.material, []).get(o.material)).push([o.geometry, m]);
   });
   const parts = []; for (const [mat, list] of body) { mat.vertexColors = false; mat.vertexTangents = false; parts.push({ mat, geo: mergeGeos(list), paint: mat === paintMat }); } // merged geometry has no vertex colours
+  for (const gp of glassParts) { gp.mat.vertexColors = false; gp.mat.vertexTangents = false; parts.push({ mat: gp.mat, geo: mergeGeos([[gp.geo, gp.m]]), glass: true, c: gp.c.clone() }); }
   // wheels: one pivot per corner at the tyre centre; the axle is the game's x axis
   const corners = {};
   for (const w of wparts) { const k = (w.c.x > 0 ? 'L' : 'R') + (w.c.z > 0 ? 'F' : 'B'); (corners[k] = corners[k] || []).push(w); }
@@ -65,7 +66,7 @@ function attachVehicleModel(V, type, color, loList) {
   for (const p of M.parts) {
     let mat = p.mat;
     if (p.paint && !NO_TINT.has(M.name)) { mat = p.mat.clone(); mat.color = lin(color != null ? color : 0x8a8d91).multiplyScalar(1.15); mat.userData.cloned = true; }
-    const m = new THREE.Mesh(p.geo, mat); m.castShadow = true; m.userData.hi = true; V.g.add(m); hi.push(m);
+    const m = new THREE.Mesh(p.geo, mat); m.castShadow = !p.glass; m.userData.hi = true; if (p.glass) { m.userData.glass = true; m.userData.gc = p.c; } V.g.add(m); hi.push(m);
   }
   for (const w of M.wheels) {
     const piv = new THREE.Group(); piv.position.copy(w.c); for (const p of w.parts) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = true; piv.add(m); }
@@ -79,7 +80,7 @@ function attachVehicleModel(V, type, color, loList) {
 function setVehicleDetail(V, near) {
   if (!V.model || V.near === near) return; V.near = near;
   for (const o of V.hiParts) o.visible = near; for (const o of V.loParts) o.visible = !near;
-  if (V.glassLv >= 2) V.g.traverse(o => { if (o.isMesh && o.userData.glass) o.visible = false; }); /* broken glass stays broken */
+  if (V.glassLv >= 2) V.g.traverse(o => { if (o.isMesh && o.userData.glass && (o.userData.lv >= 2 || !o.userData.gc)) o.visible = false; }); /* broken panes stay broken */
 }
 // every few frames: real models near the camera, light ones far away
 function vehicleDetailTick(dt) {

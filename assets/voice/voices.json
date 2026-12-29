@@ -882,5 +882,129 @@
 "t": "Taser, taser, taser!",
 "g": "f"
 }
+],
+"night": [
+{
+"f": "night_0_m870",
+"t": "Evening.",
+"g": "m"
+},
+{
+"f": "night_0_f195",
+"t": "Evening.",
+"g": "f"
+},
+{
+"f": "night_1_m870",
+"t": "Kind of late to be out, huh?",
+"g": "m"
+},
+{
+"f": "night_1_f420",
+"t": "Kind of late to be out, huh?",
+"g": "f"
+},
+{
+"f": "night_2_m375",
+"t": "Stay safe out here tonight.",
+"g": "m"
+},
+{
+"f": "night_2_f195",
+"t": "Stay safe out here tonight.",
+"g": "f"
+},
+{
+"f": "night_3_m615",
+"t": "Can't sleep either?",
+"g": "m"
+},
+{
+"f": "night_3_f255",
+"t": "Can't sleep either?",
+"g": "f"
+},
+{
+"f": "night_4_m375",
+"t": "Nice night, isn't it?",
+"g": "m"
+},
+{
+"f": "night_4_f420",
+"t": "Nice night, isn't it?",
+"g": "f"
+},
+{
+"f": "night_5_m660",
+"t": "The streetlights on this block never work.",
+"g": "m"
+},
+{
+"f": "night_5_f195",
+"t": "The streetlights on this block never work.",
+"g": "f"
+}
+],
+"rain": [
+{
+"f": "rain_0_m615",
+"t": "Ugh, this rain.",
+"g": "m"
+},
+{
+"f": "rain_0_f75",
+"t": "Ugh, this rain.",
+"g": "f"
+},
+{
+"f": "rain_1_m870",
+"t": "Forgot my umbrella. Of course.",
+"g": "m"
+},
+{
+"f": "rain_1_f555",
+"t": "Forgot my umbrella. Of course.",
+"g": "f"
+},
+{
+"f": "rain_2_m615",
+"t": "Hey. Wet enough for you?",
+"g": "m"
+},
+{
+"f": "rain_2_f75",
+"t": "Hey. Wet enough for you?",
+"g": "f"
+},
+{
+"f": "rain_3_m375",
+"t": "Great weather for ducks, huh?",
+"g": "m"
+},
+{
+"f": "rain_3_f765",
+"t": "Great weather for ducks, huh?",
+"g": "f"
+},
+{
+"f": "rain_4_m660",
+"t": "I'm soaked.",
+"g": "m"
+},
+{
+"f": "rain_4_f75",
+"t": "I'm soaked.",
+"g": "f"
+},
+{
+"f": "rain_5_m375",
+"t": "Should have stayed inside today.",
+"g": "m"
+},
+{
+"f": "rain_5_f420",
+"t": "Should have stayed inside today.",
+"g": "f"
+}
 ]
 }

@@ -16,8 +16,8 @@
 { const _wc = witnessCrime; witnessCrime = function (level, desc, radius) { const r = _wc(level, desc, radius); if (r) { let w = null, bd = 30; for (const a of ACTORS) { if (!a.alive || a.gone || a.team !== 'civ' || a.downed) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; w = a; } } if (w) later(rand(.6, 1.4), () => voiceLine(w, 'witness', { force: true })); } return r; }; }
 
 /* the world's own sounds get real samples */
-{ const _cg = carGlass; carGlass = function (V, level) { const was = V.glassLv || 0; _cg(V, level); if ((V.glassLv || 0) > was) sfx(level >= 2 ? 'glass_break' : 'glass_hit', V.x, V.z, 1, 50); }; }
-{ const _cs = carShot; carShot = function (V, hx, hy, hz) { const was = V.glassLv || 0; _cs(V, hx, hy, hz); if ((V.glassLv || 0) === was) sfx('metal_hit', hx, hz, .8, 50); }; }
+{ const _cg = carGlass; carGlass = function (V, level, lx, lz) { const was = V.glassHits || 0; _cg(V, level, lx, lz); if ((V.glassHits || 0) > was) sfx(level >= 2 ? 'glass_break' : 'glass_hit', V.x, V.z, 1, 50); }; }
+{ const _cs = carShot; carShot = function (V, hx, hy, hz) { const was = V.glassHits || 0, d0 = V.dmg || 0; _cs(V, hx, hy, hz); if ((V.glassHits || 0) === was && (V.dmg || 0) > d0) sfx('metal_hit', hx, hz, .8, 50); }; }
 { const _kp = knockProp; knockProp = function (b, C) { const was = b.off; _kp(b, C); if (!was && b.off && b.brk) sfx(b.brk.k === 'lamp' ? 'metal_fall' : b.brk.k === 'bench' ? 'wood_break' : 'metal_hit', b.brk.e ? b.brk.e[0] : P.x, b.brk.e ? b.brk.e[2] : P.z, 1, 60); }; }
 { const _df = deformCar; deformCar = function (V, dx, dz, k, hy) { _df(V, dx, dz, k, hy); if (hy == null && k > 6 && !(V.crashSndT > performance.now())) { V.crashSndT = performance.now() + 400; sfx('crash', V.x, V.z, clamp(k / 18, .35, 1), 90); } }; }
 
@@ -47,14 +47,15 @@ function streetlifeTick(dt) {
     /* bumped into */
     if (d < .75 && P.moving && !(a.bumpVT > G.time)) { a.bumpVT = G.time + 5; voiceLine(a, 'bump', { force: true, sub: false }); continue; }
     /* passing by: hello, small talk, the odd joke */
-    if (d < 3.4 && sees && !WANTED.hot && !(curW() && G.cur !== 'none' && P.ads > .3) && SL.greetT <= 0 && !(a.greetVT > G.time) && !a.sit && Math.random() < dt * 1.5) { a.greetVT = G.time + 40; SL.greetT = 6; voiceLine(a, Math.random() < .38 ? 'chat' : 'greet', { cool: 20000 }); }
+    if (d < 3.4 && sees && !WANTED.hot && !(curW() && G.cur !== 'none' && P.ads > .3) && SL.greetT <= 0 && !(a.greetVT > G.time) && !a.sit && Math.random() < dt * 1.5) { a.greetVT = G.time + 40; SL.greetT = 6; const h = typeof SKY !== 'undefined' ? SKY.h : 12, night = h < 6 || h >= 19, wet = typeof SKY !== 'undefined' && SKY.rain > .3; const cat = night && SND.voices && SND.voices.night && Math.random() < .5 ? 'night' : wet && SND.voices && SND.voices.rain && Math.random() < .5 ? 'rain' : Math.random() < .38 ? 'chat' : 'greet';
+      voiceLine(a, cat, { cool: 20000, filter: t => !(/Morning/.test(t) && h >= 12) && !(/Afternoon/.test(t) && (h < 12 || h >= 18)) && !(/Evening/.test(t) && h < 17) && !((night || wet) && /nice day|Good weather|Lovely day|walk/i.test(t)) && !(wet && /rain later/i.test(t)) }); }
   }
   climbTick(dt); dragTick(dt); handoverTick();
 }
 
 // ---------------------------------------------------------------- punching (V on foot)
-function punch() {
-  if (!G || G.ended || P.inCar || !P.alive || SL.punchCd > 0 || G.ui || G.arrest) return; SL.punchCd = .55;
+function punch(kick) {
+  if (!G || G.ended || P.inCar || !P.alive || SL.punchCd > 0 || G.ui || G.arrest) return; SL.punchCd = kick ? .9 : .55; /* B: a kick — slower, harder, knocks people down */
   if (typeof FIST !== 'undefined' && !FIST && typeof buildFist === 'function') buildFist();
   if (FIST) { FIST.visible = true; SL.fistT = 0; }
   AU.tone(220, .06, 'sawtooth', .04);
@@ -63,7 +64,7 @@ function punch() {
   let zb = null; if (typeof AFTER !== 'undefined' && AFTER.inf) for (const z_ of AFTER.inf) { if (!z_.alive) continue; const dx = z_.x - P.x, dz = z_.z - P.z, d = Math.hypot(dx, dz); if (d < bd && d > .05 && (dx * fx + dz * fz) / d > .75) { zb = z_; bd = d; best = null; } }
   SL.lastTarget = best || zb; SL.lastPunch = G.time;
   later(.12, () => {
-    if (best) { sfx('punch', best.x, best.z, 1, 25); const dmg = rand(12, 20); best.x += fx * .35; best.z += fz * .35; damageActor(best, dmg, 'player'); P.kick = (P.kick || 0) + .05;
+    if (best) { sfx('punch', best.x, best.z, 1, 25); const dmg = kick ? rand(20, 30) : rand(12, 20); best.x += fx * (kick ? .9 : .35); best.z += fz * (kick ? .9 : .35); damageActor(best, dmg, 'player'); P.kick = (P.kick || 0) + (kick ? .12 : .05); if (kick && best.alive && typeof downActor === 'function') { downActor(best, 'kick'); scream(best, 1); }
       if (best.alive) { if (best.team === 'civ') { pedToCiv(best); if (Math.random() < .5) voiceLine(best, 'punched', { force: true }); else scream(best, .8); best.fleeing = true; best.fleeT = 0; if (typeof panicAround === 'function') panicAround(best.x, best.z, 14); }
         if (best.hp < 25 && typeof downActor === 'function') downActor(best, 'punch'); }
       if (best.team === 'police' || best.team === 'guard') crime(Math.max(WANTED.stars, 3), 'assaulting an officer'); else witnessCrime(1, 'assault', 25); }
@@ -103,7 +104,8 @@ function carjackAnim(V) {
 function dragTick(dt) { const a = SL.dragged; if (!a || !a.alive) return; a.dragT += dt; const u = Math.min(1, a.dragT / .8), e = u * u * (3 - 2 * u);
   a.x = a.dragFrom[0] + (a.dragTo[0] - a.dragFrom[0]) * e; a.z = a.dragFrom[1] + (a.dragTo[1] - a.dragFrom[1]) * e; a.moveSpd = 0; a.crouch = Math.sin(u * Math.PI) * .7; a.path.length = 0; }
 /* the person you rob holds the money out to you */
-function handoverTick() { for (const a of ACTORS) { if (!a.handT || a.handT < G.time || !a.alive || !a.m || !a.m.armR || typeof ccdArm !== 'function') continue; const t = new THREE.Vector3(P.x, (P.y || 0) + 1.25, P.z).lerp(new THREE.Vector3(a.x, 1.25, a.z), .55); ccdArm(a.m.armR, t, 4); } }
+const _hov = new THREE.Vector3();
+function handoverTick() { for (const a of ACTORS) { if (!a.handT || a.handT < G.time || !a.alive || !a.m || !a.m.armR || typeof ccdArm !== 'function') continue; _hov.set(P.x + (a.x - P.x) * .55, (P.y || 0) + 1.25, P.z + (a.z - P.z) * .55); ccdArm(a.m.armR, _hov, 4); } }
 
 // ---------------------------------------------------------------- robbing people and shops at gunpoint (E while aiming)
 function robTarget() {
@@ -146,6 +148,7 @@ function climbTick(dt) {
 addEventListener('keydown', e => {
   if (!G || G.ended || G.ui || G.paused || (e.target && e.target.tagName === 'INPUT')) return;
   if (e.code === 'KeyV' && !P.inCar) { punch(); return; }
+  if (e.code === 'KeyB' && !P.inCar) { punch(true); return; }
   if (e.code === 'KeyE' && robTarget()) { if (robNow()) { e.stopImmediatePropagation(); e.preventDefault(); } return; }
   if (e.code === 'Space' && !P.inCar && (P.onGround !== false) && tryClimb()) { e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);

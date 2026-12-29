@@ -238,7 +238,7 @@ function fleeTick(a, dt) {
 // ---------------------------------------------------------------- hostages
 function takeHostage(a) {
   if (G.hostage || !a.alive || a.downed) return;
-  G.hostage = a; a.routine = null; a.fleeing = false; a.path.length = 0; a.sit = false; a.hostage = true; a.scaredT = 0;
+  if (typeof handAct === 'function') handAct('grab'); G.hostage = a; a.routine = null; a.fleeing = false; a.path.length = 0; a.sit = false; a.hostage = true; a.scaredT = 0;
   say(shortName(a), pick(['Please don\'t shoot me! Please!', 'Okay, okay! Whatever you want!', 'I have a family — please!']), false, 3);
   crime(4, 'taking a hostage'); panicAround(P.x, P.z, 30); toast('Hostage taken — police will hold fire while they could hit them. E to release.', 4);
   later(rand(14, 24), () => { if (G.hostage === a) say('Negotiator', pick([`${G.name}, this is Lieutenant Reyes. Nobody else needs to get hurt. Let them go.`, 'Talk to me. What do you need to end this?', 'Release the hostage and walk out with your hands up.']), true, 6); });

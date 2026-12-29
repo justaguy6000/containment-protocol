@@ -371,7 +371,7 @@ function deformCar(V, dx, dz, k, hy) {
     pa.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere();
   });
   V.dmg = (V.dmg || 0) + k;
-  if (hy == null && Math.abs(uz) > .5 && k > 9) carGlass(V, k > 16 ? 2 : 1); /* hard frontal/rear hits crack, then burst the glass */
+  if (hy == null && k > 9) carGlass(V, k > 16 ? 2 : 1, px * .6, pz * .6); /* a hard hit cracks, then bursts, the glass on that side */
   if (V.dmg > 14) for (const w of V.wheels) if (Math.random() < .3) w.rotation.z = rand(-.12, .12);
 }
 /* car glass: first a crack (a spider-web texture), then it bursts into pieces */
@@ -380,17 +380,23 @@ function crackTex() { return _crackTex || (_crackTex = ctex(256, 256, (x, w, h) 
   for (let c = 0; c < 4; c++) { const cx = rand(40, 216), cy = rand(40, 216); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + rand(-.2, .2); let px = cx, py = cy; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += Math.cos(a + rand(-.4, .4)) * rand(8, 22); py += Math.sin(a + rand(-.4, .4)) * rand(8, 22); x.lineTo(px, py); } x.stroke(); }
     for (let r = 10; r < 70; r += rand(10, 18)) { x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.globalAlpha = .45; x.stroke(); x.globalAlpha = 1; } } })); }
 function isGlassMat(m) { if (!m) return false; const o = (m.userData && m.userData.liteOf) || m; return o === KM.tint || m.userData.glass || /glass|window|windshield|tint/i.test(o.name || '') || (o.transparent && (o.opacity || 1) < .9); }
-function carGlass(V, level) {
-  const cur = V.glassLv || 0; if (level <= cur) return; V.glassLv = level;
-  V.g.traverse(o => { if (!o.isMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!isGlassMat(m) && !o.userData.glass) return; o.userData.glass = true;
+function carGlass(V, level, lx, lz) {
+  /* with a hit point (car-local x across, z along): only the pane nearest it; otherwise every pane */
+  let panes = []; V.g.traverse(o => { if (o.isMesh && o.userData.gc) panes.push(o); });
+  if (lx != null && panes.length) { let best = null, bd = 1e9; for (const o of panes) { const c = o.userData.gc, d = Math.hypot(c.x - lx, c.z - lz); if (d < bd) { bd = d; best = o; } } panes = [best]; }
+  else if (!panes.length) { const cur = V.glassLv || 0; if (level <= cur) return; }
+  let changed = false;
+  const apply = o => { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!isGlassMat(m) && !o.userData.glass) return; const lv = o.userData.lv || 0; if (level <= lv) return; o.userData.lv = level; changed = true; o.userData.glass = true;
     if (level === 1) { const c = m.clone(); c.userData = Object.assign({}, m.userData, { glass: true, cloned: true }); c.map = crackTex(); c.transparent = true; c.opacity = Math.max(.55, m.opacity || .6); c.color = new THREE.Color(.9, .93, .96); c.needsUpdate = true; o.material = c; }
-    else { o.visible = false; } });
+    else { o.visible = false; } };
+  if (panes.length) panes.forEach(apply); else V.g.traverse(o => { if (o.isMesh) apply(o); });
+  if (!changed) return; V.glassLv = Math.max(V.glassLv || 0, level); V.glassHits = (V.glassHits || 0) + 1;
   const hx = V.x, hz = V.z; AU.tone(level === 2 ? 2600 : 3200, level === 2 ? .35 : .12, 'triangle', level === 2 ? .18 : .1); if (level === 2) AU.tone(1900, .25, 'square', .06, .04);
   if (level === 2) for (let i = 0; i < 14; i++) puff(hx + rand(-1, 1), 1.3, hz + rand(-1, 1), 0xcfe6f2, 1, 3.5);
 }
 /* a round hits a car: glass cracks then shatters; metal takes a small dent, sparks and rings */
 function carShot(V, hx, hy, hz) {
-  const hh = vehHeight(V), lz = (hx - V.x) * Math.sin(V.h) + (hz - V.z) * Math.cos(V.h); if (hy > hh * .64 && Math.abs(lz) < (V.l || 4.6) * .33) { carGlass(V, Math.min(2, (V.glassLv || 0) + 1)); return; } /* the greenhouse, not the bonnet or boot */
+  const hh = vehHeight(V), dx = hx - V.x, dz = hz - V.z, lx = dx * Math.cos(V.h) - dz * Math.sin(V.h), lz = dx * Math.sin(V.h) + dz * Math.cos(V.h); if (hy > hh * .64 && Math.abs(lz) < (V.l || 4.6) * .33) { carGlass(V, 2, lx, lz); return; } /* the greenhouse: that window shatters */
   const wx = hx - V.x, wz = hz - V.z; deformCar(V, wx, wz, 2.2, hy); AU.tone(rand(1500, 2400), .05, 'square', .05); puff(hx, hy, hz, 0xffd27a, 2, 3);
 }
 function updateFX(dt) {

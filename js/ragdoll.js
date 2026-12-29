@@ -29,6 +29,7 @@ function ragSim(R, dt) {
     for (const n of RAG_PTS) { const P_ = R.pts[n]; const vx = (P_.p.x - P_.o.x) * .985, vy = (P_.p.y - P_.o.y) * .985, vz = (P_.p.z - P_.o.z) * .985; P_.o.copy(P_.p); P_.p.x += vx; P_.p.y += vy - 9.8 * h * h; P_.p.z += vz; }
     for (let it = 0; it < 6; it++) {
       for (const [A, Bp, L] of R.sticks) { _rv1.subVectors(Bp.p, A.p); const d = _rv1.length() || 1e-6, f = (d - L) / d * .5; A.p.addScaledVector(_rv1, f); Bp.p.addScaledVector(_rv1, -f); }
+      if (it === 5) for (const n of RAG_PTS) { const P_ = R.pts[n]; if (typeof pointSolid === 'function' && pointSolid(P_.p.x, P_.p.y, P_.p.z)) { P_.p.x = P_.o.x; P_.p.z = P_.o.z; } } /* limbs don't go into walls, cars or kerbs */
       for (const n of RAG_PTS) { const P_ = R.pts[n], r = n === 'head' ? .1 : n === 'pelvis' || n === 'chest' ? .12 : .05; if (P_.p.y < R.ground + r) { P_.p.y = R.ground + r; P_.o.x += (P_.p.x - P_.o.x) * .35; P_.o.z += (P_.p.z - P_.o.z) * .35; } }
     }
   }

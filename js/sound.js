@@ -20,12 +20,12 @@ function sndLoad() {
 }
 /* where a sound sits relative to the listener: gain by distance, pan by angle */
 function sndPlace(x, z, vol, range) {
-  if (x == null) return { g: vol, pan: 0 }; const cx = camera.position.x, cz = camera.position.z, d = Math.hypot(x - cx, z - cz);
+  if (x == null || z == null) return { g: vol, pan: 0 }; const cx = camera.position.x, cz = camera.position.z, d = Math.hypot(x - cx, z - cz);
   const g = vol * clamp(1 - d / (range || 60), 0, 1) ** 1.6; const ang = Math.atan2(x - cx, z - cz), yaw = camera.rotation.y; const rel = angWrap(ang - (yaw + Math.PI));
   return { g, pan: clamp(-Math.sin(rel), -1, 1) * .85 };
 }
 function sndBuf(buf, x, z, vol, range, rate) {
-  if (!AU.ctx || !buf) return false; const p = sndPlace(x, z, vol, range); if (p.g < .01) return true; const c = AU.ctx;
+  if (!AU.ctx || !buf) return false; const p = sndPlace(x, z, vol, range); if (!Number.isFinite(p.g) || !Number.isFinite(p.pan)) return false; /* a position or volume that isn't a number: stay silent */ if (p.g < .01) return true; const c = AU.ctx;
   const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate || 1; const g = c.createGain(); g.gain.value = p.g;
   let last = g; if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
   s.connect(g); last.connect(AU.master); s.start(); return true;

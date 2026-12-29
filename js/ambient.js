@@ -243,7 +243,7 @@ function ambObstacles(px, pz) {
 }
 function ambCrash(c) { /* a bang where it happened, if you're near enough to hear it */
   const d = Math.hypot((c.x || 0) - P.x, (c.z || 0) - P.z); if (d > 140) return;
-  const v = clamp(.35 * (1 - d / 140), .03, .35); AU.tone(55, .5, 'square', v); AU.tone(140, .25, 'sawtooth', v * .6, .03);
+  const v = clamp(.35 * (1 - d / 140), .03, .35); if (!(typeof sfx === 'function' && sfx('crash', c.x || 0, c.z || 0, v * 2.6, 140))) { AU.tone(55, .5, 'square', v); AU.tone(140, .25, 'sawtooth', v * .6, .03); }
 }
 function ambLoopTick(L, dt) {
   const n = L.cars.length; if (!n) return;
