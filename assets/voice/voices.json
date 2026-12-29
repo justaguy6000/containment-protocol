@@ -3,1008 +3,1596 @@
 {
 "f": "greet_0_m135",
 "t": "Hey.",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 0.5483,
+"p": "pack_greet"
 },
 {
 "f": "greet_0_f255",
 "t": "Hey.",
-"g": "f"
+"g": "f",
+"o": 0.8483,
+"d": 0.5948,
+"p": "pack_greet"
 },
 {
 "f": "greet_1_m870",
 "t": "Hi there.",
-"g": "m"
+"g": "m",
+"o": 1.7431,
+"d": 0.8502,
+"p": "pack_greet"
 },
 {
 "f": "greet_1_f765",
 "t": "Hi there.",
-"g": "f"
+"g": "f",
+"o": 2.8933,
+"d": 0.7805,
+"p": "pack_greet"
 },
 {
 "f": "greet_2_m435",
 "t": "Morning!",
-"g": "m"
+"g": "m",
+"o": 3.9737,
+"d": 0.676,
+"p": "pack_greet"
 },
 {
 "f": "greet_2_f75",
 "t": "Morning!",
-"g": "f"
+"g": "f",
+"o": 4.9498,
+"d": 0.7573,
+"p": "pack_greet"
 },
 {
 "f": "greet_3_m375",
 "t": "How's it going?",
-"g": "m"
+"g": "m",
+"o": 6.0071,
+"d": 0.9547,
+"p": "pack_greet"
 },
 {
 "f": "greet_3_f75",
 "t": "How's it going?",
-"g": "f"
+"g": "f",
+"o": 7.2618,
+"d": 0.9663,
+"p": "pack_greet"
 },
 {
 "f": "greet_4_m135",
 "t": "Afternoon.",
-"g": "m"
+"g": "m",
+"o": 8.528,
+"d": 0.8502,
+"p": "pack_greet"
 },
 {
 "f": "greet_4_f195",
 "t": "Afternoon.",
-"g": "f"
+"g": "f",
+"o": 9.6782,
+"d": 0.8734,
+"p": "pack_greet"
 },
 {
 "f": "greet_5_m435",
 "t": "Evening.",
-"g": "m"
+"g": "m",
+"o": 10.8516,
+"d": 0.6993,
+"p": "pack_greet"
 },
 {
 "f": "greet_5_f195",
 "t": "Evening.",
-"g": "f"
+"g": "f",
+"o": 11.8509,
+"d": 0.7225,
+"p": "pack_greet"
 },
 {
 "f": "greet_6_m615",
 "t": "Hey, nice day, huh?",
-"g": "m"
+"g": "m",
+"o": 12.8733,
+"d": 1.1172,
+"p": "pack_greet"
 },
 {
 "f": "greet_6_f75",
 "t": "Hey, nice day, huh?",
-"g": "f"
+"g": "f",
+"o": 14.2905,
+"d": 1.2101,
+"p": "pack_greet"
 },
 {
 "f": "greet_7_m435",
 "t": "Good weather, eh?",
-"g": "m"
+"g": "m",
+"o": 15.8006,
+"d": 0.8966,
+"p": "pack_greet"
 },
 {
 "f": "greet_7_f420",
 "t": "Good weather, eh?",
-"g": "f"
+"g": "f",
+"o": 16.9973,
+"d": 0.9779,
+"p": "pack_greet"
 },
 {
 "f": "greet_8_m870",
 "t": "Hey man.",
-"g": "m"
+"g": "m",
+"o": 18.2751,
+"d": 0.8386,
+"p": "pack_greet"
 },
 {
 "f": "greet_8_f75",
 "t": "Hey man.",
-"g": "f"
+"g": "f",
+"o": 19.4137,
+"d": 0.8153,
+"p": "pack_greet"
 },
 {
 "f": "greet_9_m615",
 "t": "Have a good one!",
-"g": "m"
+"g": "m",
+"o": 20.529,
+"d": 0.827,
+"p": "pack_greet"
 },
 {
 "f": "greet_9_f75",
 "t": "Have a good one!",
-"g": "f"
+"g": "f",
+"o": 21.656,
+"d": 0.9547,
+"p": "pack_greet"
 },
 {
 "f": "greet_10_m375",
 "t": "Lovely day for a walk.",
-"g": "m"
+"g": "m",
+"o": 22.9107,
+"d": 1.3494,
+"p": "pack_greet"
 },
 {
 "f": "greet_10_f420",
 "t": "Lovely day for a walk.",
-"g": "f"
+"g": "f",
+"o": 24.5601,
+"d": 1.3726,
+"p": "pack_greet"
 },
 {
 "f": "greet_11_m435",
 "t": "Looks like rain later.",
-"g": "m"
+"g": "m",
+"o": 26.2327,
+"d": 1.1985,
+"p": "pack_greet"
 },
 {
 "f": "greet_11_f195",
 "t": "Looks like rain later.",
-"g": "f"
+"g": "f",
+"o": 27.7312,
+"d": 1.2101,
+"p": "pack_greet"
 },
 {
 "f": "greet_12_m435",
 "t": "Oh, hello officer.",
-"g": "m"
+"g": "m",
+"o": 29.2413,
+"d": 1.1637,
+"p": "pack_greet"
 },
 {
 "f": "greet_12_f255",
 "t": "Oh, hello officer.",
-"g": "f"
+"g": "f",
+"o": 30.7049,
+"d": 1.1172,
+"p": "pack_greet"
 }
 ],
 "chat": [
 {
 "f": "chat_0_m660",
 "t": "You look like you've had a long shift.",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.5468,
+"p": "pack_chat"
 },
 {
 "f": "chat_0_f765",
 "t": "You look like you've had a long shift.",
-"g": "f"
+"g": "f",
+"o": 1.8468,
+"d": 1.7093,
+"p": "pack_chat"
 },
 {
 "f": "chat_1_m375",
 "t": "Don't mind me, I'm just pretending I know where I'm going.",
-"g": "m"
+"g": "m",
+"o": 3.8561,
+"d": 2.6265,
+"p": "pack_chat"
 },
 {
 "f": "chat_1_f75",
 "t": "Don't mind me, I'm just pretending I know where I'm going.",
-"g": "f"
+"g": "f",
+"o": 6.7826,
+"d": 2.4407,
+"p": "pack_chat"
 },
 {
 "f": "chat_2_m375",
 "t": "Is it just me, or is everyone in this city a terrible driver?",
-"g": "m"
+"g": "m",
+"o": 9.5234,
+"d": 3.2883,
+"p": "pack_chat"
 },
 {
 "f": "chat_2_f195",
 "t": "Is it just me, or is everyone in this city a terrible driver?",
-"g": "f"
+"g": "f",
+"o": 13.1117,
+"d": 2.7542,
+"p": "pack_chat"
 },
 {
 "f": "chat_3_m870",
 "t": "I went out for milk. That was three hours ago.",
-"g": "m"
+"g": "m",
+"o": 16.1659,
+"d": 2.8149,
+"p": "pack_chat"
 },
 {
 "f": "chat_3_f75",
 "t": "I went out for milk. That was three hours ago.",
-"g": "f"
+"g": "f",
+"o": 19.2808,
+"d": 2.455,
+"p": "pack_chat"
 },
 {
 "f": "chat_4_m615",
 "t": "My landlord raised the rent again. For the vibes, apparently.",
-"g": "m"
+"g": "m",
+"o": 22.0358,
+"d": 2.8962,
+"p": "pack_chat"
 },
 {
 "f": "chat_4_f75",
 "t": "My landlord raised the rent again. For the vibes, apparently.",
-"g": "f"
+"g": "f",
+"o": 25.232,
+"d": 3.2445,
+"p": "pack_chat"
 },
 {
 "f": "chat_5_m375",
 "t": "Nice uniform. Very official.",
-"g": "m"
+"g": "m",
+"o": 28.7764,
+"d": 2.1996,
+"p": "pack_chat"
 },
 {
 "f": "chat_5_f255",
 "t": "Nice uniform. Very official.",
-"g": "f"
+"g": "f",
+"o": 31.276,
+"d": 1.979,
+"p": "pack_chat"
 },
 {
 "f": "chat_6_m135",
 "t": "If you see my cat, his name is Mister Biscuits.",
-"g": "m"
+"g": "m",
+"o": 33.555,
+"d": 2.2085,
+"p": "pack_chat"
 },
 {
 "f": "chat_6_f420",
 "t": "If you see my cat, his name is Mister Biscuits.",
-"g": "f"
+"g": "f",
+"o": 36.0635,
+"d": 2.3827,
+"p": "pack_chat"
 },
 {
 "f": "chat_7_m615",
 "t": "Gas prices, man. Gas prices.",
-"g": "m"
+"g": "m",
+"o": 38.7462,
+"d": 2.188,
+"p": "pack_chat"
 },
 {
 "f": "chat_7_f195",
 "t": "Gas prices, man. Gas prices.",
-"g": "f"
+"g": "f",
+"o": 41.2342,
+"d": 2.304,
+"p": "pack_chat"
 },
 {
 "f": "chat_8_m435",
 "t": "I'm not lost. I'm exploring.",
-"g": "m"
+"g": "m",
+"o": 43.8382,
+"d": 1.9674,
+"p": "pack_chat"
 },
 {
 "f": "chat_8_f195",
 "t": "I'm not lost. I'm exploring.",
-"g": "f"
+"g": "f",
+"o": 46.1056,
+"d": 2.0486,
+"p": "pack_chat"
 },
 {
 "f": "chat_9_m135",
 "t": "Ten bucks says it rains the second I get home.",
-"g": "m"
+"g": "m",
+"o": 48.4542,
+"d": 1.988,
+"p": "pack_chat"
 },
 {
 "f": "chat_9_f195",
 "t": "Ten bucks says it rains the second I get home.",
-"g": "f"
+"g": "f",
+"o": 50.7422,
+"d": 1.8951,
+"p": "pack_chat"
 },
 {
 "f": "chat_10_m660",
 "t": "Do you know a good place to eat around here? Not Notaburger. Never again.",
-"g": "m"
+"g": "m",
+"o": 52.9372,
+"d": 3.7579,
+"p": "pack_chat"
 },
 {
 "f": "chat_10_f255",
 "t": "Do you know a good place to eat around here? Not Notaburger. Never again.",
-"g": "f"
+"g": "f",
+"o": 56.9952,
+"d": 3.7347,
+"p": "pack_chat"
 },
 {
 "f": "chat_11_m435",
 "t": "My therapist says I need more fresh air. This is the air. It's not fresh.",
-"g": "m"
+"g": "m",
+"o": 61.0299,
+"d": 4.1759,
+"p": "pack_chat"
 },
 {
 "f": "chat_11_f195",
 "t": "My therapist says I need more fresh air. This is the air. It's not fresh.",
-"g": "f"
+"g": "f",
+"o": 65.5058,
+"d": 4.1295,
+"p": "pack_chat"
 }
 ],
 "bump": [
 {
 "f": "bump_0_m375",
 "t": "Hey, watch it!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 0.9315,
+"p": "pack_bump"
 },
 {
 "f": "bump_0_f765",
 "t": "Hey, watch it!",
-"g": "f"
+"g": "f",
+"o": 1.2315,
+"d": 0.9083,
+"p": "pack_bump"
 },
 {
 "f": "bump_1_m615",
 "t": "Excuse you!",
-"g": "m"
+"g": "m",
+"o": 2.4397,
+"d": 0.9315,
+"p": "pack_bump"
 },
 {
 "f": "bump_1_f555",
 "t": "Excuse you!",
-"g": "f"
+"g": "f",
+"o": 3.6712,
+"d": 0.8502,
+"p": "pack_bump"
 },
 {
 "f": "bump_2_m435",
 "t": "Whoa, personal space!",
-"g": "m"
+"g": "m",
+"o": 4.8213,
+"d": 1.2914,
+"p": "pack_bump"
 },
 {
 "f": "bump_2_f195",
 "t": "Whoa, personal space!",
-"g": "f"
+"g": "f",
+"o": 6.4127,
+"d": 1.303,
+"p": "pack_bump"
 },
 {
 "f": "bump_3_m660",
 "t": "Ow! Watch where you're going.",
-"g": "m"
+"g": "m",
+"o": 8.0157,
+"d": 1.6191,
+"p": "pack_bump"
 },
 {
 "f": "bump_3_f75",
 "t": "Ow! Watch where you're going.",
-"g": "f"
+"g": "f",
+"o": 9.9347,
+"d": 1.77,
+"p": "pack_bump"
 },
 {
 "f": "bump_4_m375",
 "t": "Seriously?",
-"g": "m"
+"g": "m",
+"o": 12.0047,
+"d": 0.9315,
+"p": "pack_bump"
 },
 {
 "f": "bump_4_f75",
 "t": "Seriously?",
-"g": "f"
+"g": "f",
+"o": 13.2362,
+"d": 1.0127,
+"p": "pack_bump"
 }
 ],
 "nearmiss": [
 {
 "f": "nearmiss_0_m375",
 "t": "Hey! Watch out!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.4217,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_0_f255",
 "t": "Hey! Watch out!",
-"g": "f"
+"g": "f",
+"o": 1.7217,
+"d": 1.352,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_1_m870",
 "t": "Slow down, maniac!",
-"g": "m"
+"g": "m",
+"o": 3.3737,
+"d": 1.7093,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_1_f765",
 "t": "Slow down, maniac!",
-"g": "f"
+"g": "f",
+"o": 5.3831,
+"d": 1.2449,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_2_m375",
 "t": "Your insurance probably costs more than your house!",
-"g": "m"
+"g": "m",
+"o": 6.928,
+"d": 2.5104,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_2_f420",
 "t": "Your insurance probably costs more than your house!",
-"g": "f"
+"g": "f",
+"o": 9.7384,
+"d": 2.3363,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_3_m135",
 "t": "Are you blind?!",
-"g": "m"
+"g": "m",
+"o": 12.3747,
+"d": 0.8966,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_3_f420",
 "t": "Are you blind?!",
-"g": "f"
+"g": "f",
+"o": 13.5713,
+"d": 0.9083,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_4_m375",
 "t": "Fuck you!",
-"g": "m"
+"g": "m",
+"o": 14.7795,
+"d": 0.6412,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_4_f420",
 "t": "Fuck you!",
-"g": "f"
+"g": "f",
+"o": 15.7208,
+"d": 0.6644,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_5_m135",
 "t": "It's a sidewalk, not a racetrack!",
-"g": "m"
+"g": "m",
+"o": 16.6852,
+"d": 1.6861,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_5_f555",
 "t": "It's a sidewalk, not a racetrack!",
-"g": "f"
+"g": "f",
+"o": 18.6713,
+"d": 1.779,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_6_m615",
 "t": "Learn to drive!",
-"g": "m"
+"g": "m",
+"o": 20.7502,
+"d": 0.9663,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_6_f255",
 "t": "Learn to drive!",
-"g": "f"
+"g": "f",
+"o": 22.0165,
+"d": 0.943,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_7_m660",
 "t": "Whoa, whoa, whoa!",
-"g": "m"
+"g": "m",
+"o": 23.2595,
+"d": 0.8037,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_7_f255",
 "t": "Whoa, whoa, whoa!",
-"g": "f"
+"g": "f",
+"o": 24.3633,
+"d": 0.7805,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_8_m435",
 "t": "Nice driving, genius!",
-"g": "m"
+"g": "m",
+"o": 25.4438,
+"d": 1.2914,
+"p": "pack_nearmiss"
 },
 {
 "f": "nearmiss_8_f195",
 "t": "Nice driving, genius!",
-"g": "f"
+"g": "f",
+"o": 27.0352,
+"d": 1.3726,
+"p": "pack_nearmiss"
 }
 ],
 "carhit": [
 {
 "f": "carhit_0_m135",
 "t": "Did you get your driver's license from a cereal box or something?!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 2.522,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_0_f195",
 "t": "Did you get your driver's license from a cereal box or something?!",
-"g": "f"
+"g": "f",
+"o": 2.822,
+"d": 2.5917,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_1_m870",
 "t": "Oh my God, my leg!",
-"g": "m"
+"g": "m",
+"o": 5.7137,
+"d": 1.5932,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_1_f555",
 "t": "Oh my God, my leg!",
-"g": "f"
+"g": "f",
+"o": 7.6069,
+"d": 1.3842,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_2_m660",
 "t": "Somebody call an ambulance!",
-"g": "m"
+"g": "m",
+"o": 9.2911,
+"d": 1.4539,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_2_f420",
 "t": "Somebody call an ambulance!",
-"g": "f"
+"g": "f",
+"o": 11.045,
+"d": 1.512,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_3_m135",
 "t": "You just hit me! You just hit me!",
-"g": "m"
+"g": "m",
+"o": 12.857,
+"d": 1.7003,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_3_f195",
 "t": "You just hit me! You just hit me!",
-"g": "f"
+"g": "f",
+"o": 14.8573,
+"d": 1.6887,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_4_m435",
 "t": "Are you kidding me?!",
-"g": "m"
+"g": "m",
+"o": 16.846,
+"d": 0.9315,
+"p": "pack_carhit"
 },
 {
 "f": "carhit_4_f75",
 "t": "Are you kidding me?!",
-"g": "f"
+"g": "f",
+"o": 18.0775,
+"d": 0.9663,
+"p": "pack_carhit"
 }
 ],
 "gunfear": [
 {
 "f": "gunfear_0_m375",
 "t": "Don't shoot! Don't shoot!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.561,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_0_f420",
 "t": "Don't shoot! Don't shoot!",
-"g": "f"
+"g": "f",
+"o": 1.861,
+"d": 1.6075,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_1_m615",
 "t": "Please! Please, I have kids!",
-"g": "m"
+"g": "m",
+"o": 3.7685,
+"d": 1.6887,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_1_f555",
 "t": "Please! Please, I have kids!",
-"g": "f"
+"g": "f",
+"o": 5.7572,
+"d": 1.7468,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_2_m615",
 "t": "Okay, okay! Easy!",
-"g": "m"
+"g": "m",
+"o": 7.804,
+"d": 1.5842,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_2_f420",
 "t": "Okay, okay! Easy!",
-"g": "f"
+"g": "f",
+"o": 9.6882,
+"d": 1.6423,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_3_m870",
 "t": "I don't want any trouble!",
-"g": "m"
+"g": "m",
+"o": 11.6305,
+"d": 1.2449,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_3_f75",
 "t": "I don't want any trouble!",
-"g": "f"
+"g": "f",
+"o": 13.1754,
+"d": 1.1637,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_4_m660",
 "t": "Put the gun down, man!",
-"g": "m"
+"g": "m",
+"o": 14.6391,
+"d": 1.0824,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_4_f75",
 "t": "Put the gun down, man!",
-"g": "f"
+"g": "f",
+"o": 16.0215,
+"d": 1.152,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_5_m375",
 "t": "Oh God, oh God, oh God!",
-"g": "m"
+"g": "m",
+"o": 17.4735,
+"d": 2.104,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_5_f195",
 "t": "Oh God, oh God, oh God!",
-"g": "f"
+"g": "f",
+"o": 19.8775,
+"d": 1.6745,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_6_m135",
 "t": "Run! He's got a gun!",
-"g": "m"
+"g": "m",
+"o": 21.852,
+"d": 1.503,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_6_f555",
 "t": "Run! He's got a gun!",
-"g": "f"
+"g": "f",
+"o": 23.655,
+"d": 1.5146,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_7_m660",
 "t": "Everybody get down!",
-"g": "m"
+"g": "m",
+"o": 25.4696,
+"d": 1.1637,
+"p": "pack_gunfear"
 },
 {
 "f": "gunfear_7_f555",
 "t": "Everybody get down!",
-"g": "f"
+"g": "f",
+"o": 26.9333,
+"d": 1.1172,
+"p": "pack_gunfear"
 }
 ],
 "robbed": [
 {
 "f": "robbed_0_m375",
 "t": "Take it! Just take it!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.6075,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_0_f420",
 "t": "Take it! Just take it!",
-"g": "f"
+"g": "f",
+"o": 1.9075,
+"d": 1.7003,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_1_m375",
 "t": "Here, here's my wallet!",
-"g": "m"
+"g": "m",
+"o": 3.9078,
+"d": 1.6745,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_1_f420",
 "t": "Here, here's my wallet!",
-"g": "f"
+"g": "f",
+"o": 5.8823,
+"d": 1.3262,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_2_m435",
 "t": "That's all I have, I swear!",
-"g": "m"
+"g": "m",
+"o": 7.5085,
+"d": 1.2797,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_2_f75",
 "t": "That's all I have, I swear!",
-"g": "f"
+"g": "f",
+"o": 9.0883,
+"d": 1.4423,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_3_m135",
 "t": "Please don't hurt me.",
-"g": "m"
+"g": "m",
+"o": 10.8305,
+"d": 0.9779,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_3_f420",
 "t": "Please don't hurt me.",
-"g": "f"
+"g": "f",
+"o": 12.1084,
+"d": 1.0243,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_4_m660",
 "t": "Fine, take it, you creep.",
-"g": "m"
+"g": "m",
+"o": 13.4328,
+"d": 1.1172,
+"p": "pack_robbed"
 },
 {
 "f": "robbed_4_f765",
 "t": "Fine, take it, you creep.",
-"g": "f"
+"g": "f",
+"o": 14.85,
+"d": 1.2101,
+"p": "pack_robbed"
 }
 ],
 "punched": [
 {
 "f": "punched_0_m435",
 "t": "Ow! What the hell?!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.2824,
+"p": "pack_punched"
 },
 {
 "f": "punched_0_f75",
 "t": "Ow! What the hell?!",
-"g": "f"
+"g": "f",
+"o": 1.5824,
+"d": 1.4565,
+"p": "pack_punched"
 },
 {
 "f": "punched_1_m660",
 "t": "Are you crazy?!",
-"g": "m"
+"g": "m",
+"o": 3.3389,
+"d": 0.9547,
+"p": "pack_punched"
 },
 {
 "f": "punched_1_f765",
 "t": "Are you crazy?!",
-"g": "f"
+"g": "f",
+"o": 4.5936,
+"d": 1.0011,
+"p": "pack_punched"
 },
 {
 "f": "punched_2_m135",
 "t": "You're gonna regret that!",
-"g": "m"
+"g": "m",
+"o": 5.8947,
+"d": 1.1288,
+"p": "pack_punched"
 },
 {
 "f": "punched_2_f765",
 "t": "You're gonna regret that!",
-"g": "f"
+"g": "f",
+"o": 7.3235,
+"d": 1.2217,
+"p": "pack_punched"
 },
 {
 "f": "punched_3_m375",
 "t": "Help! Police!",
-"g": "m"
+"g": "m",
+"o": 8.8453,
+"d": 1.3056,
+"p": "pack_punched"
 },
 {
 "f": "punched_3_f765",
 "t": "Help! Police!",
-"g": "f"
+"g": "f",
+"o": 10.4508,
+"d": 1.3869,
+"p": "pack_punched"
 },
 {
 "f": "punched_4_m870",
 "t": "What is wrong with you?!",
-"g": "m"
+"g": "m",
+"o": 12.1377,
+"d": 1.1752,
+"p": "pack_punched"
 },
 {
 "f": "punched_4_f555",
 "t": "What is wrong with you?!",
-"g": "f"
+"g": "f",
+"o": 13.613,
+"d": 1.0127,
+"p": "pack_punched"
 }
 ],
 "witness": [
 {
 "f": "witness_0_m660",
 "t": "I'm calling the cops!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.1985,
+"p": "pack_witness"
 },
 {
 "f": "witness_0_f420",
 "t": "I'm calling the cops!",
-"g": "f"
+"g": "f",
+"o": 1.4985,
+"d": 1.2333,
+"p": "pack_witness"
 },
 {
 "f": "witness_1_m660",
 "t": "Somebody call nine one one!",
-"g": "m"
+"g": "m",
+"o": 3.0318,
+"d": 1.3494,
+"p": "pack_witness"
 },
 {
 "f": "witness_1_f555",
 "t": "Somebody call nine one one!",
-"g": "f"
+"g": "f",
+"o": 4.6812,
+"d": 1.4307,
+"p": "pack_witness"
 },
 {
 "f": "witness_2_m435",
 "t": "Did you see that?!",
-"g": "m"
+"g": "m",
+"o": 6.4118,
+"d": 0.8618,
+"p": "pack_witness"
 },
 {
 "f": "witness_2_f420",
 "t": "Did you see that?!",
-"g": "f"
+"g": "f",
+"o": 7.5736,
+"d": 1.0127,
+"p": "pack_witness"
 }
 ],
 "clerk": [
 {
 "f": "clerk_0_m135",
 "t": "Okay, okay, the register's open!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.7442,
+"p": "pack_clerk"
 },
 {
 "f": "clerk_0_f255",
 "t": "Okay, okay, the register's open!",
-"g": "f"
+"g": "f",
+"o": 2.0442,
+"d": 1.7442,
+"p": "pack_clerk"
 },
 {
 "f": "clerk_1_m375",
 "t": "Take the money, just go!",
-"g": "m"
+"g": "m",
+"o": 4.0883,
+"d": 1.3842,
+"p": "pack_clerk"
 },
 {
 "f": "clerk_1_f75",
 "t": "Take the money, just go!",
-"g": "f"
+"g": "f",
+"o": 5.7726,
+"d": 1.3726,
+"p": "pack_clerk"
 },
 {
 "f": "clerk_2_m870",
 "t": "Please, the cameras are off, just take it.",
-"g": "m"
+"g": "m",
+"o": 7.4452,
+"d": 2.2317,
+"p": "pack_clerk"
 },
 {
 "f": "clerk_2_f75",
 "t": "Please, the cameras are off, just take it.",
-"g": "f"
+"g": "f",
+"o": 9.977,
+"d": 1.9531,
+"p": "pack_clerk"
 }
 ],
 "scream": [
 {
 "f": "scream_0_m615",
 "t": "Aaaaah!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 0.5599,
+"p": "pack_scream"
 },
 {
 "f": "scream_0_f555",
 "t": "Aaaaah!",
-"g": "f"
+"g": "f",
+"o": 0.8599,
+"d": 0.5599,
+"p": "pack_scream"
 },
 {
 "f": "scream_1_m615",
 "t": "Help me!",
-"g": "m"
+"g": "m",
+"o": 1.7198,
+"d": 0.5948,
+"p": "pack_scream"
 },
 {
 "f": "scream_1_f765",
 "t": "Help me!",
-"g": "f"
+"g": "f",
+"o": 2.6146,
+"d": 0.6296,
+"p": "pack_scream"
 },
 {
 "f": "scream_2_m615",
 "t": "No, no, no!",
-"g": "m"
+"g": "m",
+"o": 3.5442,
+"d": 1.6513,
+"p": "pack_scream"
 },
 {
 "f": "scream_2_f420",
 "t": "No, no, no!",
-"g": "f"
+"g": "f",
+"o": 5.4954,
+"d": 1.9299,
+"p": "pack_scream"
 }
 ],
 "police": [
 {
 "f": "police_0_c90",
 "t": "Put your hands in the air!",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 1.2101,
+"p": "pack_police"
 },
 {
 "f": "police_0_c105",
 "t": "Put your hands in the air!",
-"g": "m"
+"g": "m",
+"o": 1.5101,
+"d": 1.1752,
+"p": "pack_police"
 },
 {
 "f": "police_0_c240",
 "t": "Put your hands in the air!",
-"g": "f"
+"g": "f",
+"o": 2.9853,
+"d": 1.2914,
+"p": "pack_police"
 },
 {
 "f": "police_1_c90",
 "t": "Freeze! Police!",
-"g": "m"
+"g": "m",
+"o": 4.5767,
+"d": 1.352,
+"p": "pack_police"
 },
 {
 "f": "police_1_c105",
 "t": "Freeze! Police!",
-"g": "m"
+"g": "m",
+"o": 6.2287,
+"d": 1.3637,
+"p": "pack_police"
 },
 {
 "f": "police_1_c240",
 "t": "Freeze! Police!",
-"g": "f"
+"g": "f",
+"o": 7.8924,
+"d": 1.3985,
+"p": "pack_police"
 },
 {
 "f": "police_2_c90",
 "t": "Drop the weapon!",
-"g": "m"
+"g": "m",
+"o": 9.5909,
+"d": 0.8734,
+"p": "pack_police"
 },
 {
 "f": "police_2_c105",
 "t": "Drop the weapon!",
-"g": "m"
+"g": "m",
+"o": 10.7643,
+"d": 0.885,
+"p": "pack_police"
 },
 {
 "f": "police_2_c240",
 "t": "Drop the weapon!",
-"g": "f"
+"g": "f",
+"o": 11.9493,
+"d": 0.9779,
+"p": "pack_police"
 },
 {
 "f": "police_3_c90",
 "t": "On the ground, now!",
-"g": "m"
+"g": "m",
+"o": 13.2272,
+"d": 1.0824,
+"p": "pack_police"
 },
 {
 "f": "police_3_c105",
 "t": "On the ground, now!",
-"g": "m"
+"g": "m",
+"o": 14.6095,
+"d": 1.0708,
+"p": "pack_police"
 },
 {
 "f": "police_3_c240",
 "t": "On the ground, now!",
-"g": "f"
+"g": "f",
+"o": 15.9803,
+"d": 1.0475,
+"p": "pack_police"
 },
 {
 "f": "police_4_c90",
 "t": "Hands where I can see them!",
-"g": "m"
+"g": "m",
+"o": 17.3278,
+"d": 1.2217,
+"p": "pack_police"
 },
 {
 "f": "police_4_c105",
 "t": "Hands where I can see them!",
-"g": "m"
+"g": "m",
+"o": 18.8495,
+"d": 1.1985,
+"p": "pack_police"
 },
 {
 "f": "police_4_c240",
 "t": "Hands where I can see them!",
-"g": "f"
+"g": "f",
+"o": 20.348,
+"d": 1.361,
+"p": "pack_police"
 },
 {
 "f": "police_5_c90",
 "t": "Stop right there!",
-"g": "m"
+"g": "m",
+"o": 22.009,
+"d": 0.9547,
+"p": "pack_police"
 },
 {
 "f": "police_5_c105",
 "t": "Stop right there!",
-"g": "m"
+"g": "m",
+"o": 23.2637,
+"d": 1.0127,
+"p": "pack_police"
 },
 {
 "f": "police_5_c240",
 "t": "Stop right there!",
-"g": "f"
+"g": "f",
+"o": 24.5764,
+"d": 1.0243,
+"p": "pack_police"
 },
 {
 "f": "police_6_c90",
 "t": "Don't move!",
-"g": "m"
+"g": "m",
+"o": 25.9007,
+"d": 0.676,
+"p": "pack_police"
 },
 {
 "f": "police_6_c105",
 "t": "Don't move!",
-"g": "m"
+"g": "m",
+"o": 26.8768,
+"d": 0.7225,
+"p": "pack_police"
 },
 {
 "f": "police_6_c240",
 "t": "Don't move!",
-"g": "f"
+"g": "f",
+"o": 27.8992,
+"d": 0.7805,
+"p": "pack_police"
 },
 {
 "f": "police_7_c90",
 "t": "You're under arrest!",
-"g": "m"
+"g": "m",
+"o": 28.9797,
+"d": 1.0011,
+"p": "pack_police"
 },
 {
 "f": "police_7_c105",
 "t": "You're under arrest!",
-"g": "m"
+"g": "m",
+"o": 30.2808,
+"d": 0.9663,
+"p": "pack_police"
 },
 {
 "f": "police_7_c240",
 "t": "You're under arrest!",
-"g": "f"
+"g": "f",
+"o": 31.5471,
+"d": 1.0708,
+"p": "pack_police"
 },
 {
 "f": "police_8_c90",
 "t": "Pull over! Pull over now!",
-"g": "m"
+"g": "m",
+"o": 32.9179,
+"d": 1.5262,
+"p": "pack_police"
 },
 {
 "f": "police_8_c105",
 "t": "Pull over! Pull over now!",
-"g": "m"
+"g": "m",
+"o": 34.7441,
+"d": 1.6075,
+"p": "pack_police"
 },
 {
 "f": "police_8_c240",
 "t": "Pull over! Pull over now!",
-"g": "f"
+"g": "f",
+"o": 36.6515,
+"d": 1.712,
+"p": "pack_police"
 },
 {
 "f": "police_9_c90",
 "t": "Taser, taser, taser!",
-"g": "m"
+"g": "m",
+"o": 38.6635,
+"d": 2.0228,
+"p": "pack_police"
 },
 {
 "f": "police_9_c105",
 "t": "Taser, taser, taser!",
-"g": "m"
+"g": "m",
+"o": 40.9863,
+"d": 1.9531,
+"p": "pack_police"
 },
 {
 "f": "police_9_c240",
 "t": "Taser, taser, taser!",
-"g": "f"
+"g": "f",
+"o": 43.2394,
+"d": 1.988,
+"p": "pack_police"
 }
 ],
 "night": [
 {
 "f": "night_0_m870",
 "t": "Evening.",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 0.7457,
+"p": "pack_night"
 },
 {
 "f": "night_0_f195",
 "t": "Evening.",
-"g": "f"
+"g": "f",
+"o": 1.0457,
+"d": 0.676,
+"p": "pack_night"
 },
 {
 "f": "night_1_m870",
 "t": "Kind of late to be out, huh?",
-"g": "m"
+"g": "m",
+"o": 2.0217,
+"d": 1.6745,
+"p": "pack_night"
 },
 {
 "f": "night_1_f420",
 "t": "Kind of late to be out, huh?",
-"g": "f"
+"g": "f",
+"o": 3.9962,
+"d": 1.3958,
+"p": "pack_night"
 },
 {
 "f": "night_2_m375",
 "t": "Stay safe out here tonight.",
-"g": "m"
+"g": "m",
+"o": 5.6921,
+"d": 1.5816,
+"p": "pack_night"
 },
 {
 "f": "night_2_f195",
 "t": "Stay safe out here tonight.",
-"g": "f"
+"g": "f",
+"o": 7.5737,
+"d": 1.4075,
+"p": "pack_night"
 },
 {
 "f": "night_3_m615",
 "t": "Can't sleep either?",
-"g": "m"
+"g": "m",
+"o": 9.2812,
+"d": 0.9547,
+"p": "pack_night"
 },
 {
 "f": "night_3_f255",
 "t": "Can't sleep either?",
-"g": "f"
+"g": "f",
+"o": 10.5358,
+"d": 1.036,
+"p": "pack_night"
 },
 {
 "f": "night_4_m375",
 "t": "Nice night, isn't it?",
-"g": "m"
+"g": "m",
+"o": 11.8718,
+"d": 1.2217,
+"p": "pack_night"
 },
 {
 "f": "night_4_f420",
 "t": "Nice night, isn't it?",
-"g": "f"
+"g": "f",
+"o": 13.3935,
+"d": 1.1404,
+"p": "pack_night"
 },
 {
 "f": "night_5_m660",
 "t": "The streetlights on this block never work.",
-"g": "m"
+"g": "m",
+"o": 14.8339,
+"d": 1.9067,
+"p": "pack_night"
 },
 {
 "f": "night_5_f195",
 "t": "The streetlights on this block never work.",
-"g": "f"
+"g": "f",
+"o": 17.0406,
+"d": 1.8835,
+"p": "pack_night"
 }
 ],
 "rain": [
 {
 "f": "rain_0_m615",
 "t": "Ugh, this rain.",
-"g": "m"
+"g": "m",
+"o": 0.0,
+"d": 0.943,
+"p": "pack_rain"
 },
 {
 "f": "rain_0_f75",
 "t": "Ugh, this rain.",
-"g": "f"
+"g": "f",
+"o": 1.243,
+"d": 1.036,
+"p": "pack_rain"
 },
 {
 "f": "rain_1_m870",
 "t": "Forgot my umbrella. Of course.",
-"g": "m"
+"g": "m",
+"o": 2.579,
+"d": 2.3389,
+"p": "pack_rain"
 },
 {
 "f": "rain_1_f555",
 "t": "Forgot my umbrella. Of course.",
-"g": "f"
+"g": "f",
+"o": 5.2179,
+"d": 2.0602,
+"p": "pack_rain"
 },
 {
 "f": "rain_2_m615",
 "t": "Hey. Wet enough for you?",
-"g": "m"
+"g": "m",
+"o": 7.5781,
+"d": 1.503,
+"p": "pack_rain"
 },
 {
 "f": "rain_2_f75",
 "t": "Hey. Wet enough for you?",
-"g": "f"
+"g": "f",
+"o": 9.3811,
+"d": 1.6075,
+"p": "pack_rain"
 },
 {
 "f": "rain_3_m375",
 "t": "Great weather for ducks, huh?",
-"g": "m"
+"g": "m",
+"o": 11.2885,
+"d": 1.3842,
+"p": "pack_rain"
 },
 {
 "f": "rain_3_f765",
 "t": "Great weather for ducks, huh?",
-"g": "f"
+"g": "f",
+"o": 12.9728,
+"d": 1.3726,
+"p": "pack_rain"
 },
 {
 "f": "rain_4_m660",
 "t": "I'm soaked.",
-"g": "m"
+"g": "m",
+"o": 14.6454,
+"d": 0.7457,
+"p": "pack_rain"
 },
 {
 "f": "rain_4_f75",
 "t": "I'm soaked.",
-"g": "f"
+"g": "f",
+"o": 15.6911,
+"d": 0.9083,
+"p": "pack_rain"
 },
 {
 "f": "rain_5_m375",
 "t": "Should have stayed inside today.",
-"g": "m"
+"g": "m",
+"o": 16.8994,
+"d": 1.5816,
+"p": "pack_rain"
 },
 {
 "f": "rain_5_f420",
 "t": "Should have stayed inside today.",
-"g": "f"
+"g": "f",
+"o": 18.781,
+"d": 1.5352,
+"p": "pack_rain"
 }
 ]
 }

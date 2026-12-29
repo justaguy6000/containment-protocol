@@ -1,0 +1,1010 @@
+{
+"greet": [
+{
+"f": "greet_0_m135",
+"t": "Hey.",
+"g": "m"
+},
+{
+"f": "greet_0_f255",
+"t": "Hey.",
+"g": "f"
+},
+{
+"f": "greet_1_m870",
+"t": "Hi there.",
+"g": "m"
+},
+{
+"f": "greet_1_f765",
+"t": "Hi there.",
+"g": "f"
+},
+{
+"f": "greet_2_m435",
+"t": "Morning!",
+"g": "m"
+},
+{
+"f": "greet_2_f75",
+"t": "Morning!",
+"g": "f"
+},
+{
+"f": "greet_3_m375",
+"t": "How's it going?",
+"g": "m"
+},
+{
+"f": "greet_3_f75",
+"t": "How's it going?",
+"g": "f"
+},
+{
+"f": "greet_4_m135",
+"t": "Afternoon.",
+"g": "m"
+},
+{
+"f": "greet_4_f195",
+"t": "Afternoon.",
+"g": "f"
+},
+{
+"f": "greet_5_m435",
+"t": "Evening.",
+"g": "m"
+},
+{
+"f": "greet_5_f195",
+"t": "Evening.",
+"g": "f"
+},
+{
+"f": "greet_6_m615",
+"t": "Hey, nice day, huh?",
+"g": "m"
+},
+{
+"f": "greet_6_f75",
+"t": "Hey, nice day, huh?",
+"g": "f"
+},
+{
+"f": "greet_7_m435",
+"t": "Good weather, eh?",
+"g": "m"
+},
+{
+"f": "greet_7_f420",
+"t": "Good weather, eh?",
+"g": "f"
+},
+{
+"f": "greet_8_m870",
+"t": "Hey man.",
+"g": "m"
+},
+{
+"f": "greet_8_f75",
+"t": "Hey man.",
+"g": "f"
+},
+{
+"f": "greet_9_m615",
+"t": "Have a good one!",
+"g": "m"
+},
+{
+"f": "greet_9_f75",
+"t": "Have a good one!",
+"g": "f"
+},
+{
+"f": "greet_10_m375",
+"t": "Lovely day for a walk.",
+"g": "m"
+},
+{
+"f": "greet_10_f420",
+"t": "Lovely day for a walk.",
+"g": "f"
+},
+{
+"f": "greet_11_m435",
+"t": "Looks like rain later.",
+"g": "m"
+},
+{
+"f": "greet_11_f195",
+"t": "Looks like rain later.",
+"g": "f"
+},
+{
+"f": "greet_12_m435",
+"t": "Oh, hello officer.",
+"g": "m"
+},
+{
+"f": "greet_12_f255",
+"t": "Oh, hello officer.",
+"g": "f"
+}
+],
+"chat": [
+{
+"f": "chat_0_m660",
+"t": "You look like you've had a long shift.",
+"g": "m"
+},
+{
+"f": "chat_0_f765",
+"t": "You look like you've had a long shift.",
+"g": "f"
+},
+{
+"f": "chat_1_m375",
+"t": "Don't mind me, I'm just pretending I know where I'm going.",
+"g": "m"
+},
+{
+"f": "chat_1_f75",
+"t": "Don't mind me, I'm just pretending I know where I'm going.",
+"g": "f"
+},
+{
+"f": "chat_2_m375",
+"t": "Is it just me, or is everyone in this city a terrible driver?",
+"g": "m"
+},
+{
+"f": "chat_2_f195",
+"t": "Is it just me, or is everyone in this city a terrible driver?",
+"g": "f"
+},
+{
+"f": "chat_3_m870",
+"t": "I went out for milk. That was three hours ago.",
+"g": "m"
+},
+{
+"f": "chat_3_f75",
+"t": "I went out for milk. That was three hours ago.",
+"g": "f"
+},
+{
+"f": "chat_4_m615",
+"t": "My landlord raised the rent again. For the vibes, apparently.",
+"g": "m"
+},
+{
+"f": "chat_4_f75",
+"t": "My landlord raised the rent again. For the vibes, apparently.",
+"g": "f"
+},
+{
+"f": "chat_5_m375",
+"t": "Nice uniform. Very official.",
+"g": "m"
+},
+{
+"f": "chat_5_f255",
+"t": "Nice uniform. Very official.",
+"g": "f"
+},
+{
+"f": "chat_6_m135",
+"t": "If you see my cat, his name is Mister Biscuits.",
+"g": "m"
+},
+{
+"f": "chat_6_f420",
+"t": "If you see my cat, his name is Mister Biscuits.",
+"g": "f"
+},
+{
+"f": "chat_7_m615",
+"t": "Gas prices, man. Gas prices.",
+"g": "m"
+},
+{
+"f": "chat_7_f195",
+"t": "Gas prices, man. Gas prices.",
+"g": "f"
+},
+{
+"f": "chat_8_m435",
+"t": "I'm not lost. I'm exploring.",
+"g": "m"
+},
+{
+"f": "chat_8_f195",
+"t": "I'm not lost. I'm exploring.",
+"g": "f"
+},
+{
+"f": "chat_9_m135",
+"t": "Ten bucks says it rains the second I get home.",
+"g": "m"
+},
+{
+"f": "chat_9_f195",
+"t": "Ten bucks says it rains the second I get home.",
+"g": "f"
+},
+{
+"f": "chat_10_m660",
+"t": "Do you know a good place to eat around here? Not Notaburger. Never again.",
+"g": "m"
+},
+{
+"f": "chat_10_f255",
+"t": "Do you know a good place to eat around here? Not Notaburger. Never again.",
+"g": "f"
+},
+{
+"f": "chat_11_m435",
+"t": "My therapist says I need more fresh air. This is the air. It's not fresh.",
+"g": "m"
+},
+{
+"f": "chat_11_f195",
+"t": "My therapist says I need more fresh air. This is the air. It's not fresh.",
+"g": "f"
+}
+],
+"bump": [
+{
+"f": "bump_0_m375",
+"t": "Hey, watch it!",
+"g": "m"
+},
+{
+"f": "bump_0_f765",
+"t": "Hey, watch it!",
+"g": "f"
+},
+{
+"f": "bump_1_m615",
+"t": "Excuse you!",
+"g": "m"
+},
+{
+"f": "bump_1_f555",
+"t": "Excuse you!",
+"g": "f"
+},
+{
+"f": "bump_2_m435",
+"t": "Whoa, personal space!",
+"g": "m"
+},
+{
+"f": "bump_2_f195",
+"t": "Whoa, personal space!",
+"g": "f"
+},
+{
+"f": "bump_3_m660",
+"t": "Ow! Watch where you're going.",
+"g": "m"
+},
+{
+"f": "bump_3_f75",
+"t": "Ow! Watch where you're going.",
+"g": "f"
+},
+{
+"f": "bump_4_m375",
+"t": "Seriously?",
+"g": "m"
+},
+{
+"f": "bump_4_f75",
+"t": "Seriously?",
+"g": "f"
+}
+],
+"nearmiss": [
+{
+"f": "nearmiss_0_m375",
+"t": "Hey! Watch out!",
+"g": "m"
+},
+{
+"f": "nearmiss_0_f255",
+"t": "Hey! Watch out!",
+"g": "f"
+},
+{
+"f": "nearmiss_1_m870",
+"t": "Slow down, maniac!",
+"g": "m"
+},
+{
+"f": "nearmiss_1_f765",
+"t": "Slow down, maniac!",
+"g": "f"
+},
+{
+"f": "nearmiss_2_m375",
+"t": "Your insurance probably costs more than your house!",
+"g": "m"
+},
+{
+"f": "nearmiss_2_f420",
+"t": "Your insurance probably costs more than your house!",
+"g": "f"
+},
+{
+"f": "nearmiss_3_m135",
+"t": "Are you blind?!",
+"g": "m"
+},
+{
+"f": "nearmiss_3_f420",
+"t": "Are you blind?!",
+"g": "f"
+},
+{
+"f": "nearmiss_4_m375",
+"t": "Fuck you!",
+"g": "m"
+},
+{
+"f": "nearmiss_4_f420",
+"t": "Fuck you!",
+"g": "f"
+},
+{
+"f": "nearmiss_5_m135",
+"t": "It's a sidewalk, not a racetrack!",
+"g": "m"
+},
+{
+"f": "nearmiss_5_f555",
+"t": "It's a sidewalk, not a racetrack!",
+"g": "f"
+},
+{
+"f": "nearmiss_6_m615",
+"t": "Learn to drive!",
+"g": "m"
+},
+{
+"f": "nearmiss_6_f255",
+"t": "Learn to drive!",
+"g": "f"
+},
+{
+"f": "nearmiss_7_m660",
+"t": "Whoa, whoa, whoa!",
+"g": "m"
+},
+{
+"f": "nearmiss_7_f255",
+"t": "Whoa, whoa, whoa!",
+"g": "f"
+},
+{
+"f": "nearmiss_8_m435",
+"t": "Nice driving, genius!",
+"g": "m"
+},
+{
+"f": "nearmiss_8_f195",
+"t": "Nice driving, genius!",
+"g": "f"
+}
+],
+"carhit": [
+{
+"f": "carhit_0_m135",
+"t": "Did you get your driver's license from a cereal box or something?!",
+"g": "m"
+},
+{
+"f": "carhit_0_f195",
+"t": "Did you get your driver's license from a cereal box or something?!",
+"g": "f"
+},
+{
+"f": "carhit_1_m870",
+"t": "Oh my God, my leg!",
+"g": "m"
+},
+{
+"f": "carhit_1_f555",
+"t": "Oh my God, my leg!",
+"g": "f"
+},
+{
+"f": "carhit_2_m660",
+"t": "Somebody call an ambulance!",
+"g": "m"
+},
+{
+"f": "carhit_2_f420",
+"t": "Somebody call an ambulance!",
+"g": "f"
+},
+{
+"f": "carhit_3_m135",
+"t": "You just hit me! You just hit me!",
+"g": "m"
+},
+{
+"f": "carhit_3_f195",
+"t": "You just hit me! You just hit me!",
+"g": "f"
+},
+{
+"f": "carhit_4_m435",
+"t": "Are you kidding me?!",
+"g": "m"
+},
+{
+"f": "carhit_4_f75",
+"t": "Are you kidding me?!",
+"g": "f"
+}
+],
+"gunfear": [
+{
+"f": "gunfear_0_m375",
+"t": "Don't shoot! Don't shoot!",
+"g": "m"
+},
+{
+"f": "gunfear_0_f420",
+"t": "Don't shoot! Don't shoot!",
+"g": "f"
+},
+{
+"f": "gunfear_1_m615",
+"t": "Please! Please, I have kids!",
+"g": "m"
+},
+{
+"f": "gunfear_1_f555",
+"t": "Please! Please, I have kids!",
+"g": "f"
+},
+{
+"f": "gunfear_2_m615",
+"t": "Okay, okay! Easy!",
+"g": "m"
+},
+{
+"f": "gunfear_2_f420",
+"t": "Okay, okay! Easy!",
+"g": "f"
+},
+{
+"f": "gunfear_3_m870",
+"t": "I don't want any trouble!",
+"g": "m"
+},
+{
+"f": "gunfear_3_f75",
+"t": "I don't want any trouble!",
+"g": "f"
+},
+{
+"f": "gunfear_4_m660",
+"t": "Put the gun down, man!",
+"g": "m"
+},
+{
+"f": "gunfear_4_f75",
+"t": "Put the gun down, man!",
+"g": "f"
+},
+{
+"f": "gunfear_5_m375",
+"t": "Oh God, oh God, oh God!",
+"g": "m"
+},
+{
+"f": "gunfear_5_f195",
+"t": "Oh God, oh God, oh God!",
+"g": "f"
+},
+{
+"f": "gunfear_6_m135",
+"t": "Run! He's got a gun!",
+"g": "m"
+},
+{
+"f": "gunfear_6_f555",
+"t": "Run! He's got a gun!",
+"g": "f"
+},
+{
+"f": "gunfear_7_m660",
+"t": "Everybody get down!",
+"g": "m"
+},
+{
+"f": "gunfear_7_f555",
+"t": "Everybody get down!",
+"g": "f"
+}
+],
+"robbed": [
+{
+"f": "robbed_0_m375",
+"t": "Take it! Just take it!",
+"g": "m"
+},
+{
+"f": "robbed_0_f420",
+"t": "Take it! Just take it!",
+"g": "f"
+},
+{
+"f": "robbed_1_m375",
+"t": "Here, here's my wallet!",
+"g": "m"
+},
+{
+"f": "robbed_1_f420",
+"t": "Here, here's my wallet!",
+"g": "f"
+},
+{
+"f": "robbed_2_m435",
+"t": "That's all I have, I swear!",
+"g": "m"
+},
+{
+"f": "robbed_2_f75",
+"t": "That's all I have, I swear!",
+"g": "f"
+},
+{
+"f": "robbed_3_m135",
+"t": "Please don't hurt me.",
+"g": "m"
+},
+{
+"f": "robbed_3_f420",
+"t": "Please don't hurt me.",
+"g": "f"
+},
+{
+"f": "robbed_4_m660",
+"t": "Fine, take it, you creep.",
+"g": "m"
+},
+{
+"f": "robbed_4_f765",
+"t": "Fine, take it, you creep.",
+"g": "f"
+}
+],
+"punched": [
+{
+"f": "punched_0_m435",
+"t": "Ow! What the hell?!",
+"g": "m"
+},
+{
+"f": "punched_0_f75",
+"t": "Ow! What the hell?!",
+"g": "f"
+},
+{
+"f": "punched_1_m660",
+"t": "Are you crazy?!",
+"g": "m"
+},
+{
+"f": "punched_1_f765",
+"t": "Are you crazy?!",
+"g": "f"
+},
+{
+"f": "punched_2_m135",
+"t": "You're gonna regret that!",
+"g": "m"
+},
+{
+"f": "punched_2_f765",
+"t": "You're gonna regret that!",
+"g": "f"
+},
+{
+"f": "punched_3_m375",
+"t": "Help! Police!",
+"g": "m"
+},
+{
+"f": "punched_3_f765",
+"t": "Help! Police!",
+"g": "f"
+},
+{
+"f": "punched_4_m870",
+"t": "What is wrong with you?!",
+"g": "m"
+},
+{
+"f": "punched_4_f555",
+"t": "What is wrong with you?!",
+"g": "f"
+}
+],
+"witness": [
+{
+"f": "witness_0_m660",
+"t": "I'm calling the cops!",
+"g": "m"
+},
+{
+"f": "witness_0_f420",
+"t": "I'm calling the cops!",
+"g": "f"
+},
+{
+"f": "witness_1_m660",
+"t": "Somebody call nine one one!",
+"g": "m"
+},
+{
+"f": "witness_1_f555",
+"t": "Somebody call nine one one!",
+"g": "f"
+},
+{
+"f": "witness_2_m435",
+"t": "Did you see that?!",
+"g": "m"
+},
+{
+"f": "witness_2_f420",
+"t": "Did you see that?!",
+"g": "f"
+}
+],
+"clerk": [
+{
+"f": "clerk_0_m135",
+"t": "Okay, okay, the register's open!",
+"g": "m"
+},
+{
+"f": "clerk_0_f255",
+"t": "Okay, okay, the register's open!",
+"g": "f"
+},
+{
+"f": "clerk_1_m375",
+"t": "Take the money, just go!",
+"g": "m"
+},
+{
+"f": "clerk_1_f75",
+"t": "Take the money, just go!",
+"g": "f"
+},
+{
+"f": "clerk_2_m870",
+"t": "Please, the cameras are off, just take it.",
+"g": "m"
+},
+{
+"f": "clerk_2_f75",
+"t": "Please, the cameras are off, just take it.",
+"g": "f"
+}
+],
+"scream": [
+{
+"f": "scream_0_m615",
+"t": "Aaaaah!",
+"g": "m"
+},
+{
+"f": "scream_0_f555",
+"t": "Aaaaah!",
+"g": "f"
+},
+{
+"f": "scream_1_m615",
+"t": "Help me!",
+"g": "m"
+},
+{
+"f": "scream_1_f765",
+"t": "Help me!",
+"g": "f"
+},
+{
+"f": "scream_2_m615",
+"t": "No, no, no!",
+"g": "m"
+},
+{
+"f": "scream_2_f420",
+"t": "No, no, no!",
+"g": "f"
+}
+],
+"police": [
+{
+"f": "police_0_c90",
+"t": "Put your hands in the air!",
+"g": "m"
+},
+{
+"f": "police_0_c105",
+"t": "Put your hands in the air!",
+"g": "m"
+},
+{
+"f": "police_0_c240",
+"t": "Put your hands in the air!",
+"g": "f"
+},
+{
+"f": "police_1_c90",
+"t": "Freeze! Police!",
+"g": "m"
+},
+{
+"f": "police_1_c105",
+"t": "Freeze! Police!",
+"g": "m"
+},
+{
+"f": "police_1_c240",
+"t": "Freeze! Police!",
+"g": "f"
+},
+{
+"f": "police_2_c90",
+"t": "Drop the weapon!",
+"g": "m"
+},
+{
+"f": "police_2_c105",
+"t": "Drop the weapon!",
+"g": "m"
+},
+{
+"f": "police_2_c240",
+"t": "Drop the weapon!",
+"g": "f"
+},
+{
+"f": "police_3_c90",
+"t": "On the ground, now!",
+"g": "m"
+},
+{
+"f": "police_3_c105",
+"t": "On the ground, now!",
+"g": "m"
+},
+{
+"f": "police_3_c240",
+"t": "On the ground, now!",
+"g": "f"
+},
+{
+"f": "police_4_c90",
+"t": "Hands where I can see them!",
+"g": "m"
+},
+{
+"f": "police_4_c105",
+"t": "Hands where I can see them!",
+"g": "m"
+},
+{
+"f": "police_4_c240",
+"t": "Hands where I can see them!",
+"g": "f"
+},
+{
+"f": "police_5_c90",
+"t": "Stop right there!",
+"g": "m"
+},
+{
+"f": "police_5_c105",
+"t": "Stop right there!",
+"g": "m"
+},
+{
+"f": "police_5_c240",
+"t": "Stop right there!",
+"g": "f"
+},
+{
+"f": "police_6_c90",
+"t": "Don't move!",
+"g": "m"
+},
+{
+"f": "police_6_c105",
+"t": "Don't move!",
+"g": "m"
+},
+{
+"f": "police_6_c240",
+"t": "Don't move!",
+"g": "f"
+},
+{
+"f": "police_7_c90",
+"t": "You're under arrest!",
+"g": "m"
+},
+{
+"f": "police_7_c105",
+"t": "You're under arrest!",
+"g": "m"
+},
+{
+"f": "police_7_c240",
+"t": "You're under arrest!",
+"g": "f"
+},
+{
+"f": "police_8_c90",
+"t": "Pull over! Pull over now!",
+"g": "m"
+},
+{
+"f": "police_8_c105",
+"t": "Pull over! Pull over now!",
+"g": "m"
+},
+{
+"f": "police_8_c240",
+"t": "Pull over! Pull over now!",
+"g": "f"
+},
+{
+"f": "police_9_c90",
+"t": "Taser, taser, taser!",
+"g": "m"
+},
+{
+"f": "police_9_c105",
+"t": "Taser, taser, taser!",
+"g": "m"
+},
+{
+"f": "police_9_c240",
+"t": "Taser, taser, taser!",
+"g": "f"
+}
+],
+"night": [
+{
+"f": "night_0_m870",
+"t": "Evening.",
+"g": "m"
+},
+{
+"f": "night_0_f195",
+"t": "Evening.",
+"g": "f"
+},
+{
+"f": "night_1_m870",
+"t": "Kind of late to be out, huh?",
+"g": "m"
+},
+{
+"f": "night_1_f420",
+"t": "Kind of late to be out, huh?",
+"g": "f"
+},
+{
+"f": "night_2_m375",
+"t": "Stay safe out here tonight.",
+"g": "m"
+},
+{
+"f": "night_2_f195",
+"t": "Stay safe out here tonight.",
+"g": "f"
+},
+{
+"f": "night_3_m615",
+"t": "Can't sleep either?",
+"g": "m"
+},
+{
+"f": "night_3_f255",
+"t": "Can't sleep either?",
+"g": "f"
+},
+{
+"f": "night_4_m375",
+"t": "Nice night, isn't it?",
+"g": "m"
+},
+{
+"f": "night_4_f420",
+"t": "Nice night, isn't it?",
+"g": "f"
+},
+{
+"f": "night_5_m660",
+"t": "The streetlights on this block never work.",
+"g": "m"
+},
+{
+"f": "night_5_f195",
+"t": "The streetlights on this block never work.",
+"g": "f"
+}
+],
+"rain": [
+{
+"f": "rain_0_m615",
+"t": "Ugh, this rain.",
+"g": "m"
+},
+{
+"f": "rain_0_f75",
+"t": "Ugh, this rain.",
+"g": "f"
+},
+{
+"f": "rain_1_m870",
+"t": "Forgot my umbrella. Of course.",
+"g": "m"
+},
+{
+"f": "rain_1_f555",
+"t": "Forgot my umbrella. Of course.",
+"g": "f"
+},
+{
+"f": "rain_2_m615",
+"t": "Hey. Wet enough for you?",
+"g": "m"
+},
+{
+"f": "rain_2_f75",
+"t": "Hey. Wet enough for you?",
+"g": "f"
+},
+{
+"f": "rain_3_m375",
+"t": "Great weather for ducks, huh?",
+"g": "m"
+},
+{
+"f": "rain_3_f765",
+"t": "Great weather for ducks, huh?",
+"g": "f"
+},
+{
+"f": "rain_4_m660",
+"t": "I'm soaked.",
+"g": "m"
+},
+{
+"f": "rain_4_f75",
+"t": "I'm soaked.",
+"g": "f"
+},
+{
+"f": "rain_5_m375",
+"t": "Should have stayed inside today.",
+"g": "m"
+},
+{
+"f": "rain_5_f420",
+"t": "Should have stayed inside today.",
+"g": "f"
+}
+]
+}
