@@ -67,3 +67,15 @@ function jailTick(dt) {
       J.S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }); }
   return true;
 }
+/* the old "you lost" screen is gone: anything that isn't a respawn (fired, the gunmen getting away, taken by the
+   gunmen, the Aftermath) plays its cutscene as before, then fades to black and starts again — from the last
+   Aftermath checkpoint if there is one, otherwise from the beginning. */
+{ const _se = showEnding; showEnding = function (kind, o) {
+  if (kind !== 'lose' || (o && o.mode === 'fired' && !o.afterCut)) return _se(kind, o); /* wins, and the fired → truck cutscene, go through as before */
+  if (G.ended) return; G.ended = true; G.pendingEnd = null; try { AU.stopAll(); } catch (e) {} try { document.exitPointerLock(); } catch (e) {}
+  const S = typeof readSave === 'function' ? readSave() : null, cp = o && o.mode === 'after' && S && (S.pre || S.after) && S.name === G.name;
+  $('fade').style.opacity = 1;
+  if (typeof respawnCard === 'function') later(.6, () => respawnCard(cp ? 'Back to the last checkpoint' : 'Starting over', (o && o.reason ? String(o.reason) : '').slice(0, 140)));
+  if (/\/out\//.test(location.pathname)) { console.log('T ending: ' + (o && o.mode) + ' (restart skipped under tests)'); return; }
+  setTimeout(() => { try { if (cp) sessionStorage.setItem('cp_load', '1'); sessionStorage.setItem('cp_menu', JSON.stringify({ name: G.name, dk: G.dk })); } catch (e) {} location.reload(); }, 4200);
+}; }
