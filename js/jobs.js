@@ -104,12 +104,12 @@ function cashierTick(dt) { const C = JOB.cur; if (!C || C.type !== 'cashier') re
     const items = Array.from({ length: 2 + Math.floor(Math.random() * 4) }, () => { const k = pick(Object.keys(BEH_GOODS).filter(k => k !== 'household' || Math.random() < .3)); const [n, p] = pick(BEH_GOODS[k]); return { n, p }; });
     C.cust = { a, items, scanned: 0, arrived: false, rude: Math.random() < (JOB.rudeChance != null ? JOB.rudeChance : .25) }; }
   const Q = C.cust; if (!Q) return; const a = Q.a;
-  if (!Q.arrived) { const tx = lx - 1.9, tz = lz + .8, d = Math.hypot(tx - a.x, tz - a.z); if (d > .3) { a.x += (tx - a.x) / d * Math.min(d, 1.2 * dt); a.z += (tz - a.z) / d * Math.min(d, 1.2 * dt); a.h = Math.atan2(tx - a.x, tz - a.z); a.extSpd = 1.2; a.extT = G.time + .2; } else { Q.arrived = true; a.h = Math.atan2(P.x - a.x, P.z - a.z); say('Customer', Q.rude ? pick(RUDE.hello) : pick(['Hi. Just these, please.', 'Hey, how\'s it going?', 'Hi there.']), false, 2.5); toast(`E: scan item (0/${Q.items.length})`, 3); } }
+  if (!Q.arrived) { const tx = lx - 1.9, tz = lz + .8, d = Math.hypot(tx - a.x, tz - a.z); if (d > .3) { a.x += (tx - a.x) / d * Math.min(d, 1.2 * dt); a.z += (tz - a.z) / d * Math.min(d, 1.2 * dt); a.h = Math.atan2(tx - a.x, tz - a.z); a.extSpd = 1.2; a.extT = G.time + .2; } else { Q.arrived = true; a.h = Math.atan2(P.x - a.x, P.z - a.z); say('Customer', Q.rude ? pick(RUDE_LINES.hello) : pick(['Hi. Just these, please.', 'Hey, how\'s it going?', 'Hi there.']), false, 2.5); toast(`E: scan item (0/${Q.items.length})`, 3); } }
 }
 addEventListener('keydown', e => { const C = JOB.cur; if (e.code !== 'KeyE' || !C || C.type !== 'cashier' || C.stage !== 'shift' || C.rob || !C.cust || !C.cust.arrived || G.ui) return;
   const Q = C.cust; e.stopImmediatePropagation(); e.preventDefault();
   if (Q.scanned < Q.items.length) { const it = Q.items[Q.scanned++]; AU.tone(1660, .07, 'square', .07); if (typeof handAct === 'function') handAct('reach'); toast(`Scanned ${it.n} — ${money(it.p)} (${Q.scanned}/${Q.items.length})`, 1.6);
-    if (Q.rude && Q.scanned === 2 && Q.items.length > 2) say('Customer', pick(RUDE.scan), false, 2.6);
+    if (Q.rude && Q.scanned === 2 && Q.items.length > 2) say('Customer', pick(RUDE_LINES.scan), false, 2.6);
     if (Q.scanned === Q.items.length) later(.4, () => { const tot = Q.items.reduce((t, i) => t + i.p, 0), wrong = [tot + pick([1, 2, 3, 5]), Math.max(1, tot - pick([1, 2, 3]))];
       dlg('Customer', 'How much do I owe you?', [tot, ...wrong].sort(() => Math.random() - .5).map(v => [`"That'll be ${money(v)}."`, () => { closeUI(); const ok = v === tot, tip = ok && Math.random() < .35 ? Math.round(rand(1, 5)) : 0;
         if (Q.rude) { rudePay(C, Q, ok); return; }
@@ -119,14 +119,14 @@ addEventListener('keydown', e => { const C = JOB.cur; if (e.code !== 'KeyE' || !
         if (C.served >= 8) jobEnd(true, `Shift over: 8 customers. ${money(C.wage)} + ${money(25)} bonus.`, C.wage + 25); }])); }); } }, true);
 
 /* ---------------------------------------------------------------- rude customers */
-const RUDE = {
+const RUDE_LINES = {
   hello: ['Finally. Do you know how long I\'ve been standing in that line?', 'Is this the only register open? Unbelievable.', 'Can we make this quick? I don\'t have all day.', 'Hi. Don\'t talk to me, just scan.'],
   scan: ['Can you go any slower?', 'You scanned that twice. I\'m watching you.', 'Careful with the eggs. God.', 'Are you new or something?'],
   pay: ['There. Keep the receipt, I don\'t want it.', 'Whatever. Worst service in this city.', 'I\'m telling your manager about this.'],
   wrong: ['That\'s wrong. Can you even count? Get me your manager.', 'Are you trying to rip me off? Unbelievable.'],
 };
 function rudePay(C, Q, ok) {
-  say('Customer', ok ? pick(RUDE.pay) : pick(RUDE.wrong), false, 3);
+  say('Customer', ok ? pick(RUDE_LINES.pay) : pick(RUDE_LINES.wrong), false, 3);
   later(.8, () => dlg('Customer', ok ? 'They slap the money on the belt and glare at you.' : 'They\'re not paying until you fix it.', [
     ['"Thanks for shopping at BEH. Have a nice day."', () => { closeUI(); C.wage += ok ? 8 : 2; say('Customer', 'Hmph.', false, 1.5); toast(ok ? 'You kept your cool. +$8 (the manager noticed).' : 'Fixed the total. +$2.', 2.6); custDone(C, Q); }],
     ['"Maybe shop somewhere else, then."', () => { closeUI(); C.wage = Math.max(0, C.wage - 5); say('Customer', 'Excuse me?! MANAGER!', false, 2.2); later(2.4, () => say('Manager', 'Hey — whatever they said, we don\'t talk to customers like that. That comes out of your pay.', false, 3.5)); toast('The customer complained. -$5.', 2.6); custDone(C, Q); }],
@@ -199,7 +199,7 @@ function regrobFinish(C, how) { const R = C.rob; if (!R) return; C.rob = null; J
     later(1.2, () => say('Manager', pick(['Are you okay? That was… I don\'t even know what to say. Here — three hundred, from the store. You earned it.', 'Jesus. You stopped him. Here\'s three hundred for your trouble — take a breather.']), false, 4.5));
     toast('Robber stopped. The manager gives you $300.', 4); }
   else if (how === 'escaped') { const lost = Math.min(G.money, R.cash); G.money -= lost;
-    later(.6, () => say('Manager', `He got away with ${money(R.cash)}? That's coming out of your pay. Store policy.`, false, 3.5));
+    later(.6, () => say('Manager', 'He got away with the till? That\'s coming out of your pay. Store policy.', false, 3.5));
     toast(`He got away. The till is ${money(R.cash)} short — -${money(lost)}.`, 4); if (!a.gone) removeActor(a); }
   else if (a && !a.gone && a.alive) removeActor(a);
   if (how) later(2.2, () => say('Dispatch', 'All units, armed robbery reported at the BEH supermarket, Market District. Officers en route.', true, 4));

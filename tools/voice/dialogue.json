@@ -973,6 +973,15 @@
 ]
 },
 {
+"t": "Good. Keep at it.",
+"who": [
+"Whitfield"
+],
+"kind": [
+"say"
+]
+},
+{
 "t": "Suspect vehicle is disabled! Units boxing it in!",
 "who": [
 "Dispatch"
@@ -2310,6 +2319,517 @@
 ]
 },
 {
+"t": "Pickup? What name is the order under?",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Sorry, nothing under that name.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Finally. It's cold, you know.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Oh, perfect, thank you!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Great, thanks so much.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "That smells amazing. Thanks!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Fare waiting nearby. Pick them up.",
+"who": [
+"Dispatch app"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Jesus. Remind me never to call you again.",
+"who": [
+"Passenger"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Thanks, have a good one.",
+"who": [
+"Passenger"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Perfect, thank you.",
+"who": [
+"Passenger"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Appreciate it!",
+"who": [
+"Passenger"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hi. Just these, please.",
+"who": [
+"Customer"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hey, how's it going?",
+"who": [
+"Customer"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hi there.",
+"who": [
+"Customer",
+"TALK_OPEN"
+],
+"kind": [
+"say",
+"table"
+]
+},
+{
+"t": "How much do I owe you?",
+"who": [
+"Customer"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Here you go. Have a good one.",
+"who": [
+"Customer",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Thanks!",
+"who": [
+"Customer",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Great, thank you.",
+"who": [
+"Customer",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Hm, that doesn't sound right\u2026 whatever.",
+"who": [
+"Customer",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Wrong total. +$2.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "They slap the money on the belt and glare at you.",
+"who": [
+"Customer"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "They're not paying until you fix it.",
+"who": [
+"Customer"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "\"Thanks for shopping at BEH. Have a nice day.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hmph.",
+"who": [
+"Customer",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "You kept your cool. +$8 (the manager noticed).",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Fixed the total. +$2.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Maybe shop somewhere else, then.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Excuse me?! MANAGER!",
+"who": [
+"Customer",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Hey \u2014 whatever they said, we don't talk to customers like that. That comes out of your pay.",
+"who": [
+"Manager",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "The customer complained. -$5.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Oh my God\u2026",
+"who": [
+"Customer"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "He has a pistol pointed at your chest. The register is right there \u2014 and the store keeps a shotgun under the counter.",
+"who": [
+"Masked robber"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Open the register and hand over the cash",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Reach under the counter for the shotgun",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Are you okay? That was\u2026 I don't even know what to say. Here \u2014 three hundred, from the store. You earned it.",
+"who": [
+"Manager"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Jesus. You stopped him. Here's three hundred for your trouble \u2014 take a breather.",
+"who": [
+"Manager"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "He got away with the till? That's coming out of your pay. Store policy.",
+"who": [
+"Manager"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "All units, armed robbery reported at the BEH supermarket, Market District. Officers en route.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "The garage is yours. Drive a car in front of the door and open the Garage menu (E).",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Not now.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "The bay is empty.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "The bay is empty. Bring a car to the door to park it.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Not enough money.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Finally. Do you know how long I've been standing in that line?",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Is this the only register open? Unbelievable.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Can we make this quick? I don't have all day.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hi. Don't talk to me, just scan.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Can you go any slower?",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You scanned that twice. I'm watching you.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Careful with the eggs. God.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Are you new or something?",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There. Keep the receipt, I don't want it.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Whatever. Worst service in this city.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm telling your manager about this.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "That's wrong. Can you even count? Get me your manager.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Are you trying to rip me off? Unbelievable.",
+"who": [
+"RUDE_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
 "t": "Drop 50\u00a2 in. Who do you call?",
 "who": [
 "Payphone"
@@ -2796,15 +3316,6 @@
 },
 {
 "t": "Hi. Coffee hasn't kicked in yet.",
-"who": [
-"TALK_OPEN"
-],
-"kind": [
-"table"
-]
-},
-{
-"t": "Hi there.",
 "who": [
 "TALK_OPEN"
 ],
@@ -3317,6 +3828,24 @@
 ]
 },
 {
+"t": "Take it easy out there, okay? You were lucky.",
+"who": [
+"Nurse"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Go on. Try not to come back.",
+"who": [
+"Guard"
+],
+"kind": [
+"say"
+]
+},
+{
 "t": "What can I get you?",
 "who": [
 "PLAYER"
@@ -3449,25 +3978,7 @@
 ]
 },
 {
-"t": "Not enough money.",
-"who": [
-"PLAYER"
-],
-"kind": [
-"player"
-]
-},
-{
 "t": "Treated. Good as new.",
-"who": [
-"PLAYER"
-],
-"kind": [
-"player"
-]
-},
-{
-"t": "Not now.",
 "who": [
 "PLAYER"
 ],
