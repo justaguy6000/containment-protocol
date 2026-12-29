@@ -1,144 +1,146 @@
 {
- "greet": [
-  "Hey.",
-  "Hi.",
-  "Morning.",
-  "Afternoon.",
-  "Evening.",
-  "How's it going?",
-  "Hey, how are you?",
-  "Excuse me.",
-  "Sorry, after you.",
-  "Have a good one.",
-  "Hi, officer.",
-  "Nice day out.",
-  "Looks like rain."
- ],
- "chat": [
-  "Yeah, I'm almost there. Give me five minutes.",
-  "No, I told him Thursday, not Friday.",
-  "I have to pick up the kids at three.",
-  "Do you know if the pharmacy's still open?",
-  "Traffic on Main Street was terrible this morning.",
-  "I think I left my keys at work.",
-  "We should grab lunch sometime this week.",
-  "Sorry, do you know where the bus stop is?",
-  "Mom, I'll call you back, okay?",
-  "The rent around here keeps going up.",
-  "I've got a meeting at two. I can't be late.",
-  "Is that place on the corner any good?"
- ],
- "night": [
-  "Evening.",
-  "Getting late.",
-  "Have a good night.",
-  "Long day, huh?",
-  "Be careful out here at night.",
-  "Night."
- ],
- "rain": [
-  "Ugh, this rain.",
-  "I forgot my umbrella.",
-  "It's really coming down.",
-  "I'm soaked.",
-  "It's supposed to rain all day.",
-  "Hope it clears up soon."
- ],
- "bump": [
-  "Hey, watch it.",
-  "Excuse me.",
-  "Ow. Watch where you're going.",
-  "Seriously?",
-  "Do you mind?"
- ],
- "nearmiss": [
-  "Hey! Watch it!",
-  "Slow down!",
-  "Are you trying to kill someone?!",
-  "What the hell are you doing?!",
-  "Jesus! Watch where you're going!",
-  "There are people here!",
-  "You almost hit me!",
-  "Fuck you!",
-  "Idiot!",
-  "Did you get your license from a cereal box or something?",
-  "Your insurance bill probably costs more than my house!"
- ],
- "carhit": [
-  "Oh my God, my leg!",
-  "Somebody call an ambulance!",
-  "You just hit me!",
-  "I can't move my leg!",
-  "Help! Somebody help me!"
- ],
- "gunfear": [
-  "Don't shoot! Don't shoot!",
-  "Please! Please, I have kids!",
-  "Okay, okay! Easy!",
-  "I don't want any trouble!",
-  "Put the gun down!",
-  "Oh God, oh God, oh God!",
-  "Run! He's got a gun!",
-  "Everybody get down!"
- ],
- "robbed": [
-  "Take it! Just take it!",
-  "Here, here's my wallet!",
-  "That's all I have, I swear!",
-  "Please don't hurt me.",
-  "Okay, okay, it's yours."
- ],
- "punched": [
-  "Ow! What the hell?!",
-  "Are you crazy?!",
-  "Get away from me!",
-  "Help! Police!",
-  "What is wrong with you?!"
- ],
- "witness": [
-  "I'm calling the cops!",
-  "Somebody call nine one one!",
-  "Did you see that?!"
- ],
- "clerk": [
-  "Okay, okay, the register's open!",
-  "Take the money and go!",
-  "Please, I don't want any trouble."
- ],
- "scream": [
-  "Aaaaah!",
-  "Help me!",
-  "No, no, no!"
- ],
- "police": [
-  "Put your hands in the air!",
-  "Freeze! Police!",
-  "Drop the weapon!",
-  "On the ground, now!",
-  "Hands where I can see them!",
-  "Stop right there!",
-  "Don't move!",
-  "You're under arrest!",
-  "Pull over! Pull over now!",
-  "Taser, taser, taser!"
- ],
- "crashed": [
-  "Are you kidding me?!",
-  "My car! Look at my car!",
-  "What the hell is wrong with you?!",
-  "Did you even look?!",
-  "You just hit my car!",
-  "I'm calling my insurance. And the cops.",
-  "Oh, come on!",
-  "Are you drunk?!"
- ],
- "crashwitness": [
-  "Whoa! Did you see that?",
-  "Oh my God! Are they okay?",
-  "That was a bad one.",
-  "Somebody call an ambulance!",
-  "Holy crap!",
-  "They came out of nowhere!",
-  "Jesus, that was loud."
- ]
+  "greet": [
+    "Hey.",
+    "Hi.",
+    "Morning.",
+    "Afternoon.",
+    "Evening.",
+    "How's it going?",
+    "Hey, how are you?",
+    "Excuse me.",
+    "Sorry, after you.",
+    "Have a good one.",
+    "Hi, officer.",
+    "Nice day out.",
+    "Looks like rain."
+  ],
+  "chat": [
+    "Yeah, I'm almost there. Give me five minutes.",
+    "No, I told him Thursday, not Friday.",
+    "I have to pick up the kids at three.",
+    "Do you know if the pharmacy's still open?",
+    "Traffic on Main Street was terrible this morning.",
+    "I think I left my keys at work.",
+    "We should grab lunch sometime this week.",
+    "Sorry, do you know where the bus stop is?",
+    "Mom, I'll call you back, okay?",
+    "The rent around here keeps going up.",
+    "I've got a meeting at two. I can't be late.",
+    "Is that place on the corner any good?"
+  ],
+  "night": [
+    "Evening.",
+    "Getting late.",
+    "Have a good night.",
+    "Long day, huh?",
+    "Be careful out here at night.",
+    "Night."
+  ],
+  "rain": [
+    "Ugh, this rain.",
+    "I forgot my umbrella.",
+    "It's really coming down.",
+    "I'm soaked.",
+    "It's supposed to rain all day.",
+    "Hope it clears up soon."
+  ],
+  "bump": [
+    "Hey, watch it.",
+    "Excuse me.",
+    "Ow. Watch where you're going.",
+    "Seriously?",
+    "Do you mind?"
+  ],
+  "nearmiss": [
+    "Hey! Watch it!",
+    "Slow down!",
+    "Are you trying to kill someone?!",
+    "What the hell are you doing?!",
+    "Jesus! Watch where you're going!",
+    "There are people here!",
+    "You almost hit me!",
+    "Fuck you!",
+    "Idiot!",
+    "Did you get your license from a cereal box or something?",
+    "Your insurance bill probably costs more than my house!"
+  ],
+  "carhit": [
+    "Oh my God, my leg!",
+    "Somebody call an ambulance!",
+    "You just hit me!",
+    "I can't move my leg!",
+    "Help! Somebody help me!"
+  ],
+  "gunfear": [
+    "Don't shoot! Don't shoot!",
+    "Please! Please, I have kids!",
+    "Okay, okay! Easy!",
+    "I don't want any trouble!",
+    "Put the gun down!",
+    "Oh God, oh God, oh God!",
+    "Run! He's got a gun!",
+    "Everybody get down!"
+  ],
+  "robbed": [
+    "Take it! Just take it!",
+    "Here, here's my wallet!",
+    "That's all I have, I swear!",
+    "Please don't hurt me.",
+    "Okay, okay, it's yours."
+  ],
+  "punched": [
+    "Ow! What the hell?!",
+    "Are you crazy?!",
+    "Get away from me!",
+    "Help! Police!",
+    "What is wrong with you?!"
+  ],
+  "witness": [
+    "I'm calling the cops!",
+    "Somebody call nine one one!",
+    "Did you see that?!"
+  ],
+  "clerk": [
+    "Okay, okay, the register's open!",
+    "Take the money and go!",
+    "Please, I don't want any trouble."
+  ],
+  "scream": [
+    "Aaaaah!",
+    "Help me!",
+    "No, no, no!"
+  ],
+  "police": [
+    "Put your hands in the air!",
+    "Freeze! Police!",
+    "Drop the weapon!",
+    "On the ground, now!",
+    "Hands where I can see them!",
+    "Stop right there!",
+    "Don't move!",
+    "You're under arrest!",
+    "Pull over! Pull over now!",
+    "Taser, taser, taser!"
+  ],
+  "crashed": [
+    "Are you kidding me?!",
+    "My car! Look at my car!",
+    "What the hell is wrong with you?!",
+    "Did you even look?!",
+    "You just hit my car!",
+    "I'm calling my insurance. And the cops.",
+    "Oh, come on!",
+    "Are you drunk?!",
+    "Did you get your license from a cereal box or something?",
+    "Your insurance bill probably costs more than my house!"
+  ],
+  "crashwitness": [
+    "Whoa! Did you see that?",
+    "Oh my God! Are they okay?",
+    "That was a bad one.",
+    "Somebody call an ambulance!",
+    "Holy crap!",
+    "They came out of nowhere!",
+    "Jesus, that was loud."
+  ]
 }
