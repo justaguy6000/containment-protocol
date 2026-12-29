@@ -1047,7 +1047,7 @@ function updateVehicles(dt) {
     const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) { block = true; return true; } return false; };
     if (pan) { for (const U of VEH) if (U !== V && U.g.visible && !U.gone && dist2(U.x, U.z, V.x, V.z) < 6 && chk(U.x, U.z, 3.6)) hitU = U; block = false;
       if (hitU && (V.cur || 0) > 6) { V.crashed = true; V.cur = 0; V.v = 0; V.dmg = Math.max(V.dmg || 0, .6); if (hitU.traffic) { hitU.crashed = true; hitU.cur = 0; } hitU.dmg = Math.max(hitU.dmg || 0, .5); const d = Math.hypot(V.x - P.x, V.z - P.z); if (d < 140) { AU.tone(55, .5, 'square', clamp(.35 * (1 - d / 140), .03, .35)); AU.tone(140, .25, 'sawtooth', .12, .03); } continue; } }
-    else { chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11) && !(V.elev && U.elev && Math.cos(U.h - V.h) < .7) && Math.abs((U.y || 0) - (V.y || 0)) < 3) chk(U.x, U.z, 9); /* highway cars only brake for their own lane; nothing brakes for a car on another level */
+    else { if (Math.abs((P.y || 0) - (V.y || 0)) < 2.5) chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11) && !(V.elev && U.elev && Math.cos(U.h - V.h) < .7) && Math.abs((U.y || 0) - (V.y || 0)) < 3) chk(U.x, U.z, 9); /* highway cars only brake for their own lane; nothing brakes for a car on another level */
       for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
       if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */ }
     V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (pan ? 2.3 : 1) * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : pan ? 2 : 1.2)));
@@ -1198,7 +1198,7 @@ function updatePlayerCar(dt) {
   }
   collideCircle.car = null;
   for (const U of VEH) {
-    if (U === V || !U.g.visible) continue; const d = dist2(V.x, V.z, U.x, U.z); if (!(d <= 3.4) || d < 1e-3) continue; /* !(<=) also skips a NaN distance */
+    if (U === V || !U.g.visible || Math.abs((U.y || 0) - (V.y || 0)) > 2.5) continue; const d = dist2(V.x, V.z, U.x, U.z); if (!(d <= 3.4) || d < 1e-3) continue; /* !(<=) also skips a NaN distance */
     const nx = (V.x - U.x) / d, nz = (V.z - U.z) / d; V.x += nx * (3.4 - d); V.z += nz * (3.4 - d);
     const rel = Math.abs((fx * V.v - Math.sin(U.h) * (U.v || 0)) * nx + (fz * V.v - Math.cos(U.h) * (U.v || 0)) * nz); const im = rel * (U.pursuer ? .45 : .9); if (im > impact) { impact = im; idx = -nx; idz = -nz; } if (rel > 3) deformCar(U, nx, nz, rel * .8); if (rel > 5 && !U.pursuer && typeof recklessEvent === 'function') recklessEvent('crash'); if (U.pursuer && rel > 4) { U.v *= .5; P.kick += .03; }
   }
@@ -1486,7 +1486,7 @@ function updatePursuer(V, dt) {
   const target = want * (Math.abs(diff) > .7 ? .45 : 1);
   V.v = lerp(V.v, target, Math.min(1, dt * (target < V.v ? 2.5 : 1.2)));
   const ox = V.x, oz = V.z; V.x += Math.sin(V.h) * V.v * dt; V.z += Math.cos(V.h) * V.v * dt;
-  collideCircle.car = { v: V.v, h: V.h, V }; const r = collideCircle(V, 1.2, 0, 1.4); collideCircle.car = null; if (r.hit) V.v *= .6;
+  vehHeightAt(V, dt); collideCircle.car = { v: V.v, h: V.h, V }; const r = collideCircle(V, 1.2, V.y || 0, (V.y || 0) + 1.4); collideCircle.car = null; if (r.hit) V.v *= .6;
   for (const U of PURSUERS) if (U !== V) { const dd = dist2(V.x, V.z, U.x, U.z); if (dd < 3.6 && dd > 1e-3) { V.x += (V.x - U.x) / dd * (3.6 - dd) * .5; V.z += (V.z - U.z) / dd * (3.6 - dd) * .5; } }
   const moved = Math.hypot(V.x - ox, V.z - oz); if (want > 10 && moved < dt * 2) V.stuckT += dt; else V.stuckT = Math.max(0, V.stuckT - dt);
   if (V.stuckT > 2.5) { V.h += Math.PI * .6; V.stuckT = 0; V.v = 4; }
@@ -1811,7 +1811,7 @@ function updateRaid(dt) {
 }
 
 // ---------------------------------------------------------------- endings
-function win(kind, text) { if (G.rogue) { endGame('lose', { mode: 'fired', reason: 'You turned your weapon on your own people. When the shooting stopped, the police arrested you on the spot.' }, 2.5); return; } endGame(kind, { text }, 2.5); }
+function win(kind, text) { if (G.rogue) { endGame('lose', { mode: 'fired', afterCut: true, reason: 'You turned your weapon on your own people. When the shooting stopped, the police arrested you on the spot.' }, 2.5); return; } endGame(kind, { text }, 2.5); }
 function endGame(kind, o, delay) {
   if (G.pendingEnd || G.ended) return; G.pendingEnd = { t: delay || 0, kind, o };
 }
@@ -1994,7 +1994,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof musicTick === 'function') musicTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;

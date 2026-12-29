@@ -7,7 +7,7 @@
 //  opens with the manager's keycard (rob him: aim + E) or a 60 s drill.
 //  Inside: cash pallets and gold bars. Opening the vault = 5 stars.
 // ======================================================================
-const BANK = { s: null, heist: false, alarmT: null, door: null, open: 0, drill: null, cash: [], gold: [] };
+const BANK = { s: null, heist: false, alarmT: null, door: null, open: 0, drill: null, cash: [], gold: [], taken: new Set(), opened: false, heistT: 0 };
 SERVICE_LABEL.bank = 'First City Bank — teller';
 SERVICES.bank = s => dlg('Teller', BANK.heist ? '"Please… please, just take it and go."' : '"Welcome to First City. Deposits, withdrawals, a new account?"', BANK.heist ? [['Leave.', closeUI]] :
   [['"Just looking around."', closeUI], ['"How safe is your vault?"', () => dlg('Teller', '"Three feet of steel and a time lock. Only the manager\'s card opens it after hours. Why do you ask?"', [['"No reason."', closeUI]])], ['Leave.', closeUI]]);
@@ -31,16 +31,16 @@ function bankLot(bx, bz, rec) {
   const slab = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, .45, 40), steel); slab.rotation.x = Math.PI / 2; slab.position.set(1.3, 1.3, -.1); piv.add(slab);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .2, 16), steel); hub.rotation.x = Math.PI / 2; hub.position.set(1.3, 1.3, -.38); piv.add(hub);
   for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(1.1, .06, .06), steel); sp.position.set(1.3, 1.3, -.45); sp.rotation.z = k * Math.PI / 3; piv.add(sp); }
-  solid(vcx - 1.4, 0, vz0, vcx + 1.4, 2.6, vz0 + .6); const doorCol = BOXES[BOXES.length - 1]; /* solid() doesn't hand back the collider */ BANK.door = { piv, col: doorCol, x: vcx, z: vz0 - .8 }; BANK.open = 0;
+  solid(vcx - 1.4, 0, vz0, vcx + 1.4, 2.6, vz0 + .6); const doorCol = BOXES[BOXES.length - 1]; BANK.door = { piv, col: doorCol, x: vcx, z: vz0 - .8 }; BANK.open = BANK.opened ? 1 : 0; if (BANK.opened) { doorCol.off = true; piv.rotation.y = -1.75; } /* a rebuilt bank remembers its vault */
   /* inside: deposit boxes, cash pallets, gold */
   for (let r = 0; r < 6; r++) for (let c = 0; c < 10; c++) sbox(vx1 - .7, .4 + r * .42, vz0 + 1.2 + c * .45, .1, .38, .41, MAT.chrome || MAT.steel, false);
   const cashMat = new THREE.MeshStandardMaterial({ map: ctex(64, 64, (x, w, h) => { x.fillStyle = '#5d7a52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#c9b98a' : '#4b6642'; x.fillRect(0, i * 8 + 3, w, 2); } }), roughness: .8 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a62a, metalness: .9, roughness: .25 });
   BANK.cash = []; BANK.gold = [];
   for (let i = 0; i < 6; i++) { const cx = vx0 + 2 + (i % 3) * 2.6, cz = vz0 + 3 + Math.floor(i / 3) * 3.2; const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, .7, .8), cashMat); m.position.set(cx, .35, cz); scene.add(m); solid(cx - .55, 0, cz - .4, cx + .55, .7, cz + .4, { cover: true });
-    const it = { m, x: cx, z: cz, taken: false }; BANK.cash.push(it); addInteract(cx, .9, cz, '', () => bankTake(it), { r: 1.4, cond: () => BANK.open > .8 && !it.taken, dyn: () => 'Grab the cash' }); }
+    const it = { m, x: cx, z: cz, taken: BANK.taken.has('c' + i), key: 'c' + i }; m.visible = !it.taken; BANK.cash.push(it); addInteract(cx, .9, cz, '', () => bankTake(it), { r: 1.4, cond: () => BANK.open > .8 && !it.taken, dyn: () => 'Grab the cash' }); }
   for (let i = 0; i < 2; i++) { const gx = vx0 + 10.5, gz = vz0 + 3 + i * 3; const g = new THREE.Group(); for (let k = 0; k < 9; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.26, .08, .12), goldMat); b.position.set((k % 3 - 1) * .28, .04 + Math.floor(k / 3) * .085, (k % 2) * .13 - .06); g.add(b); } g.position.set(gx, .8, gz); scene.add(g); sbox(gx, 0, gz, .9, .8, .6, MAT.dark, { cover: true });
-    const it = { m: g, x: gx, z: gz, taken: false, gold: true }; BANK.gold.push(it); addInteract(gx, 1.1, gz, '', () => bankTake(it), { r: 1.4, cond: () => BANK.open > .8 && !it.taken, dyn: () => 'Take the gold bars (heavy)' }); }
+    const it = { m: g, x: gx, z: gz, taken: BANK.taken.has('g' + i), gold: true, key: 'g' + i }; g.visible = !it.taken; BANK.gold.push(it); addInteract(gx, 1.1, gz, '', () => bankTake(it), { r: 1.4, cond: () => BANK.open > .8 && !it.taken, dyn: () => 'Take the gold bars (heavy)' }); }
   addInteract(vcx, 1.3, vz0 - .7, '', bankDoorUse, { r: 2.2, cond: () => BANK.open < .05, dyn: () => BANK.drill ? 'Drilling…' : hasVaultCard() ? 'Swipe the manager\'s keycard' : 'Vault — drill it open (about a minute, loud)' });
   s.bankManagerPos = [x0 + 5, z1 - 6]; s.guardPos = [bx + 8, z0 + 4];
 }
@@ -53,12 +53,13 @@ DISTRICT_SPECIALS.commerce['90,585'] = (bx, bz, rec) => bankLot(bx, bz, rec);
 function hasVaultCard() { return typeof INV !== 'undefined' && INV.slots.some(it => it && it.vaultCard); }
 /* the heist begins: a teller is held up */
 function startBankHeist(s, teller) {
-  if (BANK.heist) { voiceLine(teller, 'clerk', { force: true }); return; } BANK.heist = true; BANK.alarmT = G.time + 20;
+  if (BANK.heist) { voiceLine(teller, 'clerk', { force: true }); return; } if (BANK.opened && G.time - BANK.heistT < 900) { toast('The bank was cleaned out recently — the drawers are empty.', 3); return; } BANK.heist = true; BANK.heistT = G.time; BANK.alarmT = G.time + 20;
   toast('"EVERYBODY ON THE FLOOR!" — the bank is yours. Silent alarm in about 20 seconds.', 4); voiceLine(teller, 'clerk', { force: true });
   for (const a of ACTORS) if (a.alive && !a.gone && a.team === 'civ' && Math.hypot(a.x - teller.x, a.z - teller.z) < 40) { a.sit = false; a.scaredT = 60; a.scaredPose = Math.random() < .5 ? 'cower' : 'handsup'; a.path.length = 0; if (Math.random() < .3) scream(a, .7); }
   later(2, () => { if (!P.alive || G.arrest) return; const cash = Math.round(rand(800, 2400)); G.money += cash; toast(`The tellers empty their drawers: $${cash}.`, 3); AU.ok && AU.ok(); });
 }
 function bankTick(dt) {
+  if (BANK.heist && !BANK.alarmT && G.time - BANK.heistT > 900) { BANK.heist = false; if (BANK.opened) { BANK.opened = false; BANK.taken.clear(); } } /* fifteen minutes on, the bank restocks */
   if (BANK.heist && BANK.alarmT && G.time > BANK.alarmT) { BANK.alarmT = null; crime(Math.max(WANTED.stars, 4), 'robbing First City Bank'); say('Dispatch', 'All units: 211 in progress at First City Bank, Civic District. Armed suspect inside.', true, 5); }
   const D = BANK.door; if (!D || !D.piv.parent) return;
   if (BANK.drill) { const R = BANK.drill; if (Math.hypot(P.x - D.x, P.z - D.z) > 4 || !P.alive) { BANK.drill = null; $('prog').classList.remove('on'); toast('You left the drill.', 2); }
@@ -67,10 +68,10 @@ function bankTick(dt) {
   if (BANK.openT != null) { BANK.open = Math.min(1, BANK.open + dt / 3); D.piv.rotation.y = -BANK.open * 1.75; if (BANK.open >= 1) BANK.openT = null; }
 }
 function bankDoorUse() { if (BANK.open > .05 || BANK.drill) return; if (hasVaultCard()) { handAct && handAct('push'); AU.tone(1500, .1, 'square', .06); later(.4, bankOpen); return; } BANK.drill = { t: 0 }; toast('You set up the thermal drill. Stay close — about a minute.', 3); }
-function bankOpen() { BANK.openT = 0; D_col_off(); AU.tone(90, 1.2, 'sawtooth', .2); sfx && sfx('metal_fall', BANK.door.x, BANK.door.z, 1, 60); crime(5, 'breaking into the First City Bank vault'); toast('The vault door swings open.', 3); }
+function bankOpen() { BANK.openT = 0; BANK.opened = true; if (typeof INV !== 'undefined') { const i = INV.slots.findIndex(x => x && x.vaultCard); if (i >= 0) INV.slots[i] = null; } /* the card is spent */ D_col_off(); AU.tone(90, 1.2, 'sawtooth', .2); sfx && sfx('metal_fall', BANK.door.x, BANK.door.z, 1, 60); crime(5, 'breaking into the First City Bank vault'); toast('The vault door swings open.', 3); }
 function D_col_off() { if (BANK.door && BANK.door.col) BANK.door.col.off = true; }
 function bankTake(it) {
   if (it.taken) return; if (it.gold) { if (!INV.add({ t: 'loot', name: 'Gold bars', value: 9000, wt: 12 })) { toast('Too heavy — make room first.', 2); return; } }
   else { const cash = Math.round(rand(4000, 7000)); G.money += cash; toast(`$${cash} in the bag.`, 2); handAct && handAct('reach'); }
-  it.taken = true; it.m.visible = false; AU.ok && AU.ok();
+  it.taken = true; BANK.taken.add(it.key); it.m.visible = false; AU.ok && AU.ok();
 }

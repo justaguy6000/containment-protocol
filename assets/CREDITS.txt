@@ -159,3 +159,15 @@ sfx/punch_*: "37 hits/punches" (Independent.nu ljudbank) — https://opengameart
 sfx/crash_0: "Crash Collision" by qubodup — https://opengameart.org/content/crash-collision — CC0.
 sfx/scream_f*: "female screams" — https://opengameart.org/content/female-screams — CC-BY 3.0 / CC0 (thanvannispen, tcrocker68 and others on freesound.org; see the pack's license.txt).
 sfx/scream_m*: "Male Grunt/Yelling sounds" — https://opengameart.org/content/male-gruntyelling-sounds — CC0 / OGA-BY 3.0.
+music/track0: "Midnight Cruiser" by Zane Little Music — https://opengameart.org/content/midnight-cruiser — CC0.
+music/track1: "Lofi Hip Hop Loop" by omfgdude — https://opengameart.org/content/lofi-hip-hop-loop — CC0.
+music/track2: "Chill lofi inspired" by omfgdude — https://opengameart.org/content/chill-lofi-inspired — CC0.
+vehicles/x_cybertruck: "Tesla Cybertruck" by hashikemu — https://sketchfab.com/3d-models/tesla-cybertruck-657e71b3e2ad468196668e9c9df708fb — CC BY 4.0.
+vehicles/x_model3: "VEHICLE - TESLA MODEL 3" by Thcyrax — https://sketchfab.com/3d-models/vehicle-tesla-model-3-43512c27667f412297bced6b9857a735 — CC BY 4.0.
+vehicles/x_corolla: "Toyota Corola" by danieljorge435 — https://sketchfab.com/3d-models/toyota-corola-aab1b90a73f7416890c31a8927cc5038 — CC BY 4.0.
+vehicles/x_smart: "Smart Fortwo 2008" by LEON elenaisakova248 — https://sketchfab.com/3d-models/smart-fortwo-2008-2ed3b1fb88004e0b83c54620b421ff24 — CC BY 4.0.
+vehicles/x_escalade: "2015 Cadillac Escalade ESV" by Ddiaz Design — https://sketchfab.com/3d-models/2015-cadillac-escalade-esv-57204780d10648c59ceb3021e6f66116 — CC BY-NC-SA 4.0.
+props/scooter: "Old Scooter" by Nadia Ribitis — https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9 — CC BY 4.0.
+props/bicycle: "Old red bicycle" by patrakeevasveta — https://sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489 — CC BY 4.0.
+props/plane_cessna: "Cessna 172Kr (with cockpit) (ver III)" by TonyWony — https://sketchfab.com/3d-models/cessna-172kr-with-cockpit-ver-iii-e104f0a64da5499d9b8b9d60dc896cf8 — CC BY 4.0.
+props/plane_jet: "Private Jet" by bacelM — https://sketchfab.com/3d-models/private-jet-cbdd1de6ced9461e950eafaa302cc82b — CC BY 4.0.

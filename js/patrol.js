@@ -149,7 +149,7 @@ const inFootprint = (V, x, z, pad) => { const dx = x - V.x, dz = z - V.z; if (Ma
 function vehiclesHitPlayer() {
   if (P.inCar || !P.alive || G.arrest || (P.carHitT || 0) > G.time || (typeof INTERIOR !== 'undefined' && INTERIOR.on)) return;
   for (const V of VEH) {
-    const sp = Math.abs(V.v || 0); if (sp < 2.5 || V.gone || !V.g.visible || (V === PCAR && !P.inCar && sp < 4)) continue;
+    const sp = Math.abs(V.v || 0); if (sp < 2.5 || V.gone || !V.g.visible || (V === PCAR && !P.inCar && sp < 4) || Math.abs((V.y || 0) - (P.y || 0)) > 2.5) continue; /* a car on the deck above isn't hitting you */
     const f = inFootprint(V, P.x, P.z, .3); if (!f) continue;
     P.carHitT = G.time + 1.2; const kmh = Math.round(sp * 3.6), dmg = clamp((sp - 2) * 5.5, 6, 140);
     // thrown forward and to the side, off your feet for a moment
@@ -165,7 +165,7 @@ function carHitsPeople() {
   if (!P.inCar || !PCAR) return; const V = PCAR, sp = Math.abs(V.v); if (sp < 3) return;
   if (typeof AMB !== 'undefined' && AMB.peds && AMB.peds.length) for (const p of AMB.peds) { if (p.dead || p.a || Math.abs(p.x - V.x) > 4 || Math.abs(p.z - V.z) > 4) continue; if (inFootprint(V, p.x, p.z, .35)) ambPromotePed(p); } // the crowd sprite becomes a real person first
   for (const a of ACTORS) {
-    if (!a.alive || a.gone || (a.carHitT || 0) > G.time || Math.abs((a.y || 0)) > 1) continue;
+    if (!a.alive || a.gone || (a.carHitT || 0) > G.time || Math.abs((a.y || 0) - (V.y || 0)) > 1.5) continue;
     const f = inFootprint(V, a.x, a.z, .3); if (!f) continue;
     a.carHitT = G.time + 1.5; const side = f.lx >= 0 ? 1 : -1;
     a.x += f.fx * Math.min(5, sp * .35) + f.fz * side * 1.4; a.z += f.fz * Math.min(5, sp * .35) - f.fx * side * 1.4; collideCircle(a, .3, a.y || 0, (a.y || 0) + 1.7, true);
@@ -224,11 +224,11 @@ function vehicleSeparation(dt) {
   const L = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !(V.traffic && !V.pursuer && !V.patrol) && Math.abs(V.v || 0) > .2); if (!L.length) return;
   const circ = (V, o) => [V.x + Math.sin(V.h) * o, V.z + Math.cos(V.h) * o];
   for (const V of L) { const off = Math.max(.6, (V.l || 4.6) / 2 - 1.1);
-    for (const U of VEH) { if (U === V || U.gone || !U.g.visible || U.flying) continue; if (Math.abs(U.x - V.x) > 7 || Math.abs(U.z - V.z) > 7) continue; const uo = Math.max(.6, (U.l || 4.6) / 2 - 1.1);
+    for (const U of VEH) { if (U === V || U.gone || !U.g.visible || U.flying) continue; if (Math.abs(U.x - V.x) > 7 || Math.abs(U.z - V.z) > 7 || Math.abs((U.y || 0) - (V.y || 0)) > 2.5) continue; const uo = Math.max(.6, (U.l || 4.6) / 2 - 1.1);
       for (const a of [off, -off]) for (const b of [uo, -uo]) { const [ax, az] = circ(V, a), [bx, bz] = circ(U, b), dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz), R = 2.15; if (!(d < R) || d < 1e-4) continue;
         const push = R - d, nx = dx / d, nz = dz / d; V.x += nx * push; V.z += nz * push; const rel = Math.abs((V.v || 0) - (U.v || 0) * Math.cos(U.h - V.h));
         if (rel > 6 && !(V.sepT > G.time)) { V.sepT = G.time + .6; if (typeof deformCar === 'function') { deformCar(V, -nx, -nz, rel * .6); deformCar(U, nx, nz, rel * .5); } AU.tone(70, .25, 'sawtooth', clamp(rel / 30, .05, .3)); }
         V.v *= .6; if (typeof placeVehicle === 'function') placeVehicle(V); } }
     /* you, on foot: a slow car stops against you; a fast one hits you (vehiclesHitPlayer) */
-    if (!P.inCar && P.alive && Math.abs(V.v) < 4) for (const a of [off, -off]) { const [ax, az] = circ(V, a), dx = ax - P.x, dz = az - P.z, d = Math.hypot(dx, dz); if (d < 1.45 && d > 1e-4) { V.x += dx / d * (1.45 - d); V.z += dz / d * (1.45 - d); V.v *= .3; placeVehicle(V); } } }
+    if (!P.inCar && P.alive && Math.abs(V.v) < 4 && Math.abs((V.y || 0) - (P.y || 0)) < 2.5) for (const a of [off, -off]) { const [ax, az] = circ(V, a), dx = ax - P.x, dz = az - P.z, d = Math.hypot(dx, dz); if (d < 1.45 && d > 1e-4) { V.x += dx / d * (1.45 - d); V.z += dz / d * (1.45 - d); V.v *= .3; placeVehicle(V); } } }
 }

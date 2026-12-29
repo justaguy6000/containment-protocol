@@ -60,7 +60,7 @@ function loadAssets(onProgress) {
     const fail = k => e => { failed++; console.warn('asset failed', k, e); done(); };
     for (const n of AVATAR_FILES) { start(); total[n] = 2e6; gl.load('assets/avatars/' + n + '.glb', g => { prep(g.scene); ASSETS.avatars[n] = g; done(); }, prog(n), fail(n)); }
     start(); gl.load('assets/avatars/anims.glb', g => { for (const c of g.animations) ASSETS.clips[c.name] = cleanClip(c); done(); }, prog('anims'), fail('anims'));
-    for (const k in PROP_FILES) { start(); gl.load('assets/props/' + PROP_FILES[k][0] + '.glb', g => { ASSETS.props[k] = normProp(g.scene, PROP_FILES[k][1]); if (k === 'treeM') for (const p of ASSETS.props[k].parts) { const m = p.mat; if (m.transparent || m.alphaMode === 'BLEND') { m.transparent = false; m.alphaTest = .5; m.depthWrite = true; } m.side = THREE.DoubleSide; m.needsUpdate = true; } done(); }, prog(k), fail(k)); }
+    for (const k in PROP_FILES) { start(); gl.load('assets/props/' + PROP_FILES[k][0] + '.glb', g => { ASSETS.props[k] = mergePropParts(normProp(g.scene, PROP_FILES[k][1])); if (k === 'treeM') for (const p of ASSETS.props[k].parts) { const m = p.mat; if (m.transparent || m.alphaMode === 'BLEND') { m.transparent = false; m.alphaTest = .5; m.depthWrite = true; } m.side = THREE.DoubleSide; m.needsUpdate = true; } done(); }, prog(k), fail(k)); }
     for (const t of TEX_FILES) for (const s of ['diff', 'nor', 'rough']) { start(); tl.load('assets/tex/' + t + '_' + s + '.jpg', tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (s === 'diff') tx.encoding = THREE.sRGBEncoding; (ASSETS.tex[t] = ASSETS.tex[t] || {})[s] = tx; done(); }, undefined, () => { done(); }); }
     if (typeof loadVehicleModels === 'function') loadVehicleModels(gl, start, done, prog);
     if (typeof loadGunModels === 'function') loadGunModels(gl, start, done);
@@ -94,6 +94,9 @@ function cleanClip(c) {
   }
   return c;
 }
+/* a prop made of dozens of meshes becomes one mesh per material (fewer draw calls) */
+function mergePropParts(P_) { if (!P_ || P_.parts.length <= 24 || typeof mergeGeos !== 'function') return P_; const by = new Map(); for (const p of P_.parts) (by.get(p.mat) || by.set(p.mat, []).get(p.mat)).push([p.geo, p.m]);
+  P_.parts = [...by].map(([mat, l]) => { mat.vertexTangents = false; mat.vertexColors = false; return { geo: mergeGeos(l), mat, m: new THREE.Matrix4() }; }); return P_; }
 function normProp(root, targetH) {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y || 1, s = targetH ? targetH / h : 1;

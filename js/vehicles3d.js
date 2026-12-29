@@ -10,7 +10,7 @@
 const VEHICLE_FILES = ['fairheaven', 'cop', 'negotiator', 'lct95', 'shvan', 'armored', 'taxi', 'ambulance', 'riverside', 'kiri'];
 /* newer real-world cars (Sketchfab, CC-BY / CC-BY-NC-SA): fronts on +z in the files, so turned a quarter and scaled to their real length */
 const VEHICLE_EXTRA = { x_model3: { len: 4.69 }, x_corolla: { len: 4.55 }, x_smart: { len: 2.7 }, x_cybertruck: { len: 5.68, oneOfTwo: true }, x_escalade: { len: 5.7 } };
-const VEHICLE_MODELS = { sedan: ['fairheaven', 'negotiator', 'riverside', 'kiri', 'fairheaven', 'taxi', 'x_model3', 'x_corolla', 'x_smart', 'x_model3'], police: ['cop'], interceptor: ['negotiator'], suv: ['shvan', 'x_cybertruck', 'x_escalade', 'x_escalade'], van: ['lct95', 'shvan', 'ambulance'], swat: ['armored'] };
+const VEHICLE_MODELS = { sedan: ['fairheaven', 'negotiator', 'riverside', 'kiri', 'fairheaven', 'taxi', 'x_model3', 'x_corolla', 'x_smart', 'x_model3'], police: ['cop'], interceptor: ['negotiator'], suv: ['shvan', 'x_cybertruck', 'x_escalade', 'shvan'], van: ['lct95', 'shvan', 'ambulance'], swat: ['armored'] };
 const NO_TINT = new Set(['cop', 'taxi', 'ambulance', 'armored']);
 const VEH_NEAR = 45, _vfr = new THREE.Frustum(), _vpm = new THREE.Matrix4(), _vsp = new THREE.Sphere();
 function loadVehicleModels(gl, start, done, prog) {
@@ -29,7 +29,7 @@ function prepVehicle(root, name) {
     if (!o.isMesh) return;
     const m = base.clone().multiply(o.matrixWorld), names = [o.name, o.parent && o.parent.name, o.parent && o.parent.parent && o.parent.parent.name].join(' ').toLowerCase();
     o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(m), cc = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
-    if (/wheel|tire|tyre|rim|hubcap/.test(names) && cc.y < .75 && sz.y < 1.3) { wparts.push({ geo: o.geometry, mat: o.material, m, c: cc }); return; }
+    if (/wheel|tire|tyre|rim|hubcap/.test(names) && cc.y < .75 && sz.y < 1.3 && sz.z < 1.5 && sz.x < 1.2) { /* one wheel; a mesh spanning the car is body */ wparts.push({ geo: o.geometry, mat: o.material, m, c: cc }); return; }
     if (/steer|wheel/.test(names) && cc.y >= .75 && !steer) steer = cc.clone();
     if (name === 'cop' && /lightbar/.test(names)) return; // the police cruiser gets the game's own flashing bar instead
     const mn = (o.material.name || '').toLowerCase();
@@ -56,7 +56,7 @@ function pickVehicleModel(type) { const L = VEHICLE_MODELS[type]; if (!L || !ASS
 /* a downloaded car in its own frame → the game's: front +x, real length; keep only one if the file holds a pair */
 function normExtraVehicle(root, cfg) {
   root.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(root);
-  if (cfg.oneOfTwo) { const mid = (b.min.x + b.max.x) / 2, kill = []; root.traverse(o => { if (o.isMesh) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (c.x > mid) kill.push(o); } }); for (const o of kill) o.parent.remove(o); root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); }
+  if (cfg.oneOfTwo) { const mid = (b.min.x + b.max.x) / 2, side = { lo: [], hi: [] }, tri = { lo: 0, hi: 0 }; root.traverse(o => { if (o.isMesh) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), k = c.x > mid ? 'hi' : 'lo'; side[k].push(o); tri[k] += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); for (const o of side[tri.hi >= tri.lo ? 'lo' : 'hi']) o.parent.remove(o); /* keep the detailed truck */ root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); }
   const s = cfg.len / Math.max(b.max.z - b.min.z, .001), w = new THREE.Group(); w.add(root); root.scale.multiplyScalar(s); w.rotation.y = Math.PI / 2; /* +z (front) → +x */ w.updateMatrixWorld(true); return w;
 }
 function attachVehicleModel(V, type, color, loList) {

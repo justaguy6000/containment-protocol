@@ -114,7 +114,7 @@ function robTarget() {
 }
 function robNow() {
   const T = robTarget(); if (!T) return false; const a = T.a; pedToCiv(a); a.scaredT = 14; a.scaredPose = 'handsup'; a.sit = false; a.path.length = 0; a.fleeing = false;
-  if (T.manager) { a.cardTaken = true; voiceLine(a, 'robbed', { force: true }); later(1.2, () => { if (!a.alive || !P.alive) return; if (INV.add({ t: 'loot', name: 'Vault keycard', value: 0, wt: .05, vaultCard: true })) toast('Hollis hands over the vault keycard.', 3); }); return true; }
+  if (T.manager) { voiceLine(a, 'robbed', { force: true }); witnessCrime(3, 'armed robbery at First City Bank', 30); later(1.2, () => { if (!a.alive || !P.alive || G.arrest) return; if (INV.add({ t: 'loot', name: 'Vault keycard', value: 0, wt: .05, vaultCard: true })) { a.cardTaken = true; toast('Hollis hands over the vault keycard.', 3); } else toast('Your hands are full — make room for the keycard.', 3); }); return true; }
   if (T.shop && T.shop.bank && typeof startBankHeist === 'function') { startBankHeist(T.shop, a); return true; }
   if (T.shop && T.shop.armed && typeof startRobbery === 'function') { startRobbery(T.shop); return true; } /* an armed owner: the shop's own stand-off */
   if (T.shop) { T.shop.robbedAt = G.time; voiceLine(a, 'clerk', { force: true }); toast('"Okay, okay!" — the clerk empties the register…', 3);

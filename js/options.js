@@ -19,6 +19,8 @@ const VOPTS = [
   ['smooth', 'Smooth Lighting', 'toggle', null, 'Ambient occlusion: soft shadows in corners and under objects (only with Fabulous! graphics).'],
   ['shadows', 'Shadows', 'toggle', null, 'Sun shadows (Fancy and Fabulous! graphics).'],
   ['fog', 'Fog', 'toggle', null, 'Distance haze. With it off you can see to the edge of the map.'],
+  ['music', 'Music Volume', 'slider', [0, 1, .05], 'The car radio (N: next track · Shift+N: radio on/off). Paste your own playlist link below the settings.'],
+  ['musicFoot', 'Music On Foot', 'toggle', null, 'Keep the music playing when you get out of the car.'],
   ['fov', 'FOV', 'slider', [30, 110, 1], 'Field of view. Normal is 70–75.'],
   ['bright', 'Brightness', 'slider', [0, 100, 5], 'Moody to Bright.'],
   ['bob', 'View Bobbing', 'toggle', null, 'The camera bobs while you walk.'],
@@ -27,7 +29,7 @@ const VOPTS = [
   ['aniso', 'Anisotropic Filtering', 'cycle', [[1, 'Off'], [2, '2x'], [4, '4x'], [8, '8x']], 'Sharper textures on roads and floors at an angle.'],
 ];
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Left click', 'Fire'], ['V', 'Punch'], ['E (while aiming at someone)', 'Rob them / rob the shop clerk'], ['Space (at a low fence or wall)', 'Climb over'], ['Right click', 'Aim down sights'], ['Shift', 'Sprint'], ['C / Ctrl', 'Crouch'], ['Space', 'Jump'], ['R', 'Reload'], ['1 / 2 / 3', 'Primary / sidearm / holster'], ['E', 'Interact: talk, doors, pick locks, search, buy, enter buildings and cars'], ['H', 'Use a trauma kit (IFAK)'], ['G', 'Surrender (hands up)']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Left click', 'Fire'], ['V', 'Punch'], ['E (while aiming at someone)', 'Rob them / rob the shop clerk'], ['Space (at a low fence or wall)', 'Climb over'], ['N / Shift+N', 'Next track or station / radio on-off'], ['Right click', 'Aim down sights'], ['Shift', 'Sprint'], ['C / Ctrl', 'Crouch'], ['Space', 'Jump'], ['R', 'Reload'], ['1 / 2 / 3', 'Primary / sidearm / holster'], ['E', 'Interact: talk, doors, pick locks, search, buy, enter buildings and cars'], ['H', 'Use a trauma kit (IFAK)'], ['G', 'Surrender (hands up)']]],
   ['Driving', [['W / ↑', 'Accelerate'], ['S / ↓', 'Brake · reverse'], ['A D / ← →', 'Steer'], ['Shift', 'Handbrake'], ['V', 'Switch driver / chase camera'], ['Mouse', 'Look around'], ['E', 'Get out'], ['Space (mash)', 'PIT manoeuvre when prompted']]],
   ['Arrests & fights', [['F', 'Break free at the right moment when you are being cuffed'], ['Space (mash)', 'Struggle']]],
   ['Menus', [['Esc', 'Pause · Video Settings · Controls · Save / Load'], ['I', 'Inventory'], ['M / Tab', 'City map'], ['Q', 'Radio'], ['1–9', 'Choose a dialogue option'], ['F1', 'This controls list'], ['F3', 'Debug screen (FPS, position, chunks)'], ['`', 'Cheat menu']]],
@@ -52,6 +54,7 @@ function optLabel(o) {
   if (k === 'entity') return `${name}: ${v}%`;
   if (k === 'carDetail') return `${name}: ${v} m`;
   if (k === 'infected') return `${name}: ${v}`;
+  if (k === 'music') return `${name}: ${v <= 0 ? 'OFF' : Math.round(v * 100) + '%'}`;
   if (k === 'crowd') return `${name}: ${v <= 0 ? 'OFF' : Math.round(v * 100) + '%'}`;
   if (k === 'fov') return `${name}: ${v >= 70 && v <= 75 ? 'Normal (' + v + ')' : v >= 110 ? 'Quake Pro' : v}`;
   if (k === 'bright') return `${name}: ${v <= 0 ? 'Moody' : v >= 100 ? 'Bright' : v + '%'}`;

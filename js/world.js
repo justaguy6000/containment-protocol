@@ -936,7 +936,7 @@ function streetFurniture(bx, bz) {
     trashCan(...along(rand(-28, 28), .8));
     if (Math.random() < .5) { const [x, z] = along(rand(-26, 26), 1.0); placeProp(Math.random() < .5 ? 'ubox1' : 'ubox2', x, 0, z, r + Math.PI); solid(x - .45, 0, z - .45, x + .45, 1.3, z + .45, { cover: true }); }
     if (Math.random() < .45) { const [x, z] = along(rand(-20, 20), 2.6); streetBench(x, z, r); }
-    if (Math.random() < .35) { const [x, z] = along(rand(-24, 24), 1.3); const k = Math.random() < .5 ? 'scooter' : 'bicycle'; if (placeProp(k, x, 0, z, r + Math.PI / 2 + rand(-.2, .2))) breakable(k, x, z, .4, 1.1); } /* parked two-wheelers */
+    { const hr = (q => q - Math.floor(q))(Math.sin(bx * 12.9898 + bz * 78.233 + sx * 3.1 + sz * 7.7) * 43758.5453); if (hr < .35) { const [x, z] = along(-24 + hr * 137 % 48, 1.3); const k = hr < .175 ? 'scooter' : 'bicycle'; if (placeProp(k, x, 0, z, r + Math.PI / 2 + (hr - .17))) breakable(k, x, z, .4, 1.1); } } /* parked two-wheelers (own hash: doesn't disturb the block's random sequence) */
     if (Math.random() < .3) { const [x, z] = along(rand(-15, 15), 2.4); busShelter(x, z, r); }
     if (Math.random() < .4) for (let i = 0; i < 4; i++) { const [x, z] = along(-12 + i * 7, .7); sgeo(new THREE.CylinderGeometry(.04, .04, 1.2, 6), MAT.dsteel, x, .6, z); solid(x - .08, 0, z - .08, x + .08, 1.3, z + .08); sgeo(new THREE.BoxGeometry(.18, .28, .12), MAT.dark, x, 1.3, z, 0, r); }
   }

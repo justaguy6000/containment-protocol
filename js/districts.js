@@ -148,7 +148,7 @@ function worldTick(raw) {
 // world props (lamps, hydrants, benches, trees…): one instanced mesh per model for everything loaded and in range
 // ---------- far trees: a picture of the real tree on two crossed cards, rendered once from the model ----------
 /* heavy indoor fittings (shop shelves are ~15k triangles each, and there are hundreds): drawn only within this many metres of you */
-const PROP_NEAR = { lamp: 200, snackshelf: 45, cafechair: 50, cafetable: 50, register: 55, shelfW: 50, payphone: 70, plant: 60, plant2: 60, plant3: 60, armchair: 50, microscope: 40, chemset: 40 };
+const PROP_NEAR = { lamp: 200, snackshelf: 45, bicycle: 70, scooter: 70, cafechair: 50, cafetable: 50, register: 55, shelfW: 50, payphone: 70, plant: 60, plant2: 60, plant3: 60, armchair: 50, microscope: 40, chemset: 40 };
 const TREE_NEAR = 70; let _treeImp = null;
 function treeImpostor() {
   if (_treeImp !== null) return _treeImp; const T = ASSETS.props.treeM; if (!T || !renderer) return null;
@@ -329,7 +329,7 @@ function newDistrictBase(id, rec) {
     for (const [sx, sz] of [[1, 1], [-1, -1]]) { const px = x + sx * 9.2, pz = z + sz * 9.2; sbox(px, 0, pz, .2, 4.6, .2, MAT.dark, false); sbox(px - sx * .6, 4.2, pz, .36, .9, .36, MAT.yellow, false); }
   }
   // the outer edge of the map: road ends and barricades
-  for (const z of D.zr) if (D.x1 > 900) { sbox(912, 0, z, .6, .95, 12, MAT.jersey, { barricade: true }); sbox(912, .7, z, .1, .3, 10, MAT.hazard, false, 1); }
+  for (const z of D.zr) if (D.x1 > 900) { if (typeof AIRPORT_ROAD_Z !== 'undefined' && Math.abs(z - AIRPORT_ROAD_Z) < 1) { sbox(926, -.06, z, 40, .12, 14, MAT.road, false, 10); continue; } /* open through to the airport road */ sbox(912, 0, z, .6, .95, 12, MAT.jersey, { barricade: true }); sbox(912, .7, z, .1, .3, 10, MAT.hazard, false, 1); }
   for (const x of D.xr) if (D.z1 > 900) { sbox(x, 0, 912, 12, .95, .6, MAT.jersey, { barricade: true }); sbox(x, .7, 912, 10, .3, .1, MAT.hazard, false, 1); }
   // city-limit ring on the outside edges
   const ring = (x0, z0, x1, z1) => { const h = rand(14, 36); sbox((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.abs(x1 - x0), h, Math.abs(z1 - z0), pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]), true, 8); };

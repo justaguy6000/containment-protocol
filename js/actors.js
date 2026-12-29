@@ -450,7 +450,7 @@ function makeVehicle(type, color) {
   if (typeof attachVehicleModel === 'function' && ASSETS.veh) attachVehicleModel(V, type, pc, g.children.filter(o => !o.userData.barPart));
   return V;
 }
-function placeVehicle(V) { V.g.position.set(V.x, V.y || 0, V.z); if (V.pitch) { V.g.rotation.order = 'YXZ'; V.g.rotation.set(-V.pitch, V.h, 0); } else V.g.rotation.y = V.h; }
+function placeVehicle(V) { V.g.position.set(V.x, V.y || 0, V.z); if (V.pitch || V.g.rotation.x) { V.g.rotation.order = 'YXZ'; V.g.rotation.set(-(V.pitch || 0), V.h, 0); } else V.g.rotation.y = V.h; }
 /* height of the road under a car (the floor system: ground, highway deck, ramps), with a little gravity off edges */
 function vehHeightAt(V, dt) { const y = V.y || 0, f = floorY(V.x, V.z, y); if (f < y - .05) { V.vy = (V.vy || 0) - 9.8 * dt; V.y = Math.max(f, y + V.vy * dt); } else { V.y = f; V.vy = 0; }
   const fx = Math.sin(V.h), fz = Math.cos(V.h), L = (V.l || 4.6) / 2, a = floorY(V.x + fx * L, V.z + fz * L, V.y), b = floorY(V.x - fx * L, V.z - fz * L, V.y); V.pitch = Math.abs(a - b) < 3 ? Math.atan2(a - b, 2 * L) : 0; }
