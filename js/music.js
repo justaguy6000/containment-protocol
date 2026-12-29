@@ -46,16 +46,30 @@ function musicTick() {
   /* your playlist: the service's own player in a small off-screen frame; we listen for it actually playing */
   if (want && ext) { if (!MUS.frame || MUS.frameUrl !== ext) { musicFrameClose(); const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.src = ext; f.title = 'music';
       f.style.cssText = 'position:fixed;left:-420px;bottom:0;width:400px;height:240px;border:0;opacity:.01;pointer-events:none'; document.body.appendChild(f); MUS.frame = f; MUS.frameUrl = ext; MUS.frameUrlSrc = u; MUS.frameT = performance.now(); MUS.playing = false;
-      if (/youtube/.test(ext)) f.addEventListener('load', () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); } catch (e) {} }); }
+      MUS.api = false; MUS.errs = 0; if (/youtube/.test(ext)) f.addEventListener('load', () => ytHello(f)); }
     /* YouTube: set the volume (24% indoors); give up after 10 s of silence and fall back to Helix FM */
     if (/youtube/.test(MUS.frameUrl) && MUS.frame.contentWindow) { const pct = Math.round(indoor ? 24 : clamp(VIDEO.music, 0, 1) * 100); if (MUS.ytVol !== pct) { MUS.ytVol = pct; try { MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [pct] }), '*'); } catch (e) {} } }
-    if (!MUS.playing && performance.now() - MUS.frameT > 10000 && /youtube/.test(MUS.frameUrl)) { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ Your playlist couldn\'t start here (YouTube blocked it or the link is wrong). Playing Helix FM instead.', 4); } }
+    if (!MUS.playing && /youtube/.test(MUS.frameUrl)) { const w = performance.now() - MUS.frameT;
+      if (MUS.api && w > 6000 && !MUS.shown) ytShow(true); /* YouTube answers but won't start on its own (the browser blocks autoplay): show the player so one click starts it */
+      else if (!MUS.api && w > 12000) { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ YouTube didn\'t load here (blocked or offline). Playing Helix FM instead.', 4); } } }
   else if (MUS.frame && (!want || !ext)) musicFrameClose();
 }
 addEventListener('message', e => { if (!MUS.frame || e.source !== MUS.frame.contentWindow) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (er) { return; }
-  if (d && (d.event === 'onStateChange' && d.info === 1 || d.event === 'infoDelivery' && d.info && d.info.playerState === 1)) MUS.playing = true;
+  if (d && d.event) { if (!MUS.api) { MUS.api = true; ytSend('playVideo'); MUS.ytVol = null; } }
+  if (d && (d.event === 'onStateChange' && d.info === 1 || d.event === 'infoDelivery' && d.info && d.info.playerState === 1)) { if (!MUS.playing && MUS.shown) { ytShow(false); try { lockPointer(); } catch (er) {} } MUS.playing = true; MUS.errs = 0; }
+  if (d && d.event === 'onError' && ++MUS.errs <= 8) { ytSend('nextVideo'); return; } /* one song that can't play outside YouTube: skip it, not the whole playlist */
   if (d && d.event === 'onError') { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ YouTube won\'t play that playlist here (error ' + d.info + '). Playing Helix FM instead.', 4); } });
-function musicFrameClose() { if (MUS.frame) { MUS.frame.remove(); MUS.frame = null; MUS.frameUrl = ''; } }
+function musicFrameClose() { if (MUS.frame) { MUS.frame.remove(); MUS.frame = null; MUS.frameUrl = ''; } clearInterval(MUS.hello); ytShow(false); }
+/* the YouTube player only reports its state after we say hello, and it may load slowly: keep saying it until it answers */
+function ytSend(func, args) { try { MUS.frame && MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} }
+function ytHello(f) { clearInterval(MUS.hello); let n = 0; const hi = () => { if (MUS.frame !== f || MUS.api || ++n > 40) { clearInterval(MUS.hello); return; } try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {} }; hi(); MUS.hello = setInterval(hi, 400); }
+function ytShow(on) { const f = MUS.frame; MUS.shown = on && !!f; let tip = document.getElementById('musTip');
+  if (on && f) { f.style.cssText = 'position:fixed;left:12px;bottom:12px;width:256px;height:144px;border:2px solid #fff3;border-radius:8px;z-index:60;opacity:1;pointer-events:auto';
+    if (!tip) { tip = document.createElement('div'); tip.id = 'musTip'; tip.style.cssText = 'position:fixed;left:12px;bottom:162px;z-index:60;font:600 12px system-ui;color:#fff;background:#000a;padding:4px 8px;border-radius:6px'; document.body.appendChild(tip); }
+    tip.textContent = '♪ Click ▶ to start your playlist (your browser blocked autoplay)'; try { document.exitPointerLock(); } catch (e) {} }
+  else { if (f) f.style.cssText = 'position:fixed;left:-420px;bottom:0;width:400px;height:240px;border:0;opacity:.01;pointer-events:none'; if (tip) tip.remove(); } }
+/* any click or key in the game is a chance to start a stalled player */
+addEventListener('pointerdown', () => { if (MUS.frame && MUS.api && !MUS.playing) ytSend('playVideo'); }, true);
 function musicNext(auto) {
   if (!auto && musicEmbed(moodUrl(MUS.mood) || '')) { MUS.station = 1 - MUS.station; toast(MUS.station ? '♪ Your playlists — ' + MOODS.find(m => m[0] === MUS.mood)[1] : '♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5); return; }
   MUS.i = (MUS.i + 1) % MUSIC_TRACKS.length; if (MUS.el) { MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (musicWanted()) MUS.el.play().catch(() => {}); } if (!auto) toast('♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5);
