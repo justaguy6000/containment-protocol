@@ -17,7 +17,7 @@ function musicEmbed(url) {
     if (/soundcloud\.com$/.test(h)) return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.trim())}&auto_play=true`;
   } catch (e) {} return null;
 }
-function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && (P.inCar || VIDEO.musicFoot); }
+function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot); }
 function musicTick() {
   const want = musicWanted(), ext = MUS.station === 1 && VIDEO.playlist && musicEmbed(VIDEO.playlist);
   /* built-in radio */
@@ -34,7 +34,7 @@ function musicNext(auto) {
   if (!auto && VIDEO.playlist && musicEmbed(VIDEO.playlist)) { MUS.station = 1 - MUS.station; toast(MUS.station ? '♪ Your playlist' : '♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5); return; }
   MUS.i = (MUS.i + 1) % MUSIC_TRACKS.length; if (MUS.el) { MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (musicWanted()) MUS.el.play().catch(() => {}); } if (!auto) toast('♪ Helix FM — ' + MUSIC_TRACKS[MUS.i][1], 2.5);
 }
-addEventListener('keydown', e => { if (!G || G.ended || G.ui || (e.target && e.target.tagName === 'INPUT')) return; if (e.code !== 'KeyN') return;
+addEventListener('keydown', e => { if (!G || G.ended || G.ui || G.paused || e.repeat || (e.target && e.target.tagName === 'INPUT')) return; if (e.code !== 'KeyN') return;
   if (e.shiftKey) { MUS.on = !MUS.on; toast(MUS.on ? '♪ Radio on' : 'Radio off', 1.5); } else { if (!MUS.on) { MUS.on = true; } musicNext(false); } });
 /* the playlist box under the video settings */
 { const _do = drawOptions; drawOptions = function (tab) { _do(tab); if (tab !== 'video') return; const body = $('obody'); if (!body) return;

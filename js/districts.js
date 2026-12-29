@@ -81,6 +81,7 @@ function unloadDistrict(id) {
     for (let ix = Math.floor(b.x0 / CELL); ix <= Math.floor(b.x1 / CELL); ix++) for (let iz = Math.floor(b.z0 / CELL); iz <= Math.floor(b.z1 / CELL); iz++) { const a = GRID.get(gkey(ix, iz)); if (a) { const j = a.indexOf(b); if (j >= 0) a.splice(j, 1); } } }
   const drop = (arr, list) => { const S = new Set(list); for (let i = arr.length - 1; i >= 0; i--) if (S.has(arr[i])) arr.splice(i, 1); };
   drop(LIGHTPTS, rec.lightList); drop(DOORS, rec.doorList); drop(PANES, rec.paneList); drop(INTERACTS, rec.interList); drop(COVER, rec.coverList);
+  for (const V of rec.vehicles || []) if (V !== PCAR && !V.owned) V.g.traverse(o => { if (o.userData && o.userData.dg && o.geometry) o.geometry.dispose(); }); /* dented clones */
   for (const a of rec.actors.concat(rec.peds)) if (!a.gone) removeActor(a);
   for (const V of rec.vehicles) { if (V === PCAR || V.owned) continue; scene.remove(V.g); V.gone = true; drop(VEH, [V]); drop(TRAFFIC, [V]); V.g.traverse(o => { if (o.material && o.material.userData && o.material.userData.cloned) o.material.dispose(); }); } // the car you're driving (or own) comes with you
   for (const s of rec.shops) shopDespawn(s); drop(SHOPLIST, rec.shops);

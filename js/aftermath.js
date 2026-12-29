@@ -245,7 +245,7 @@ function blastTick(dt) {
 
 // ---------------------------------------------------------------- towers coming down
 // every library building registers itself (citylib.js); a collapsed one is remembered, so a reloaded unit shows rubble
-function aftRegister(rec) { AFTER.reg.push(rec); if (AFTER.reg.length > 2500) AFTER.reg = AFTER.reg.filter(r => DIST.built[r.uid]); }
+function aftRegister(rec) { AFTER.reg = AFTER.reg.filter(q => !(q.uid === rec.uid && Math.abs(q.x - rec.x) < .5 && Math.abs(q.z - rec.z) < .5)); /* a rebuilt block replaces its old entries */ AFTER.reg.push(rec); if (AFTER.reg.length > 2500) AFTER.reg = AFTER.reg.filter(r => DIST.built[r.uid]); }
 const rubbleKey = (x, z) => Math.round(x) + ',' + Math.round(z);
 function markDamagedTowers() {
   const [bx, bz] = AFTER.blast; AFTER.reg = AFTER.reg.filter(r => DIST.built[r.uid]);
@@ -446,7 +446,7 @@ function damageBuilding(R, r) {
   }
   const burn = Math.random() < .25, roof = Math.random() < .33; if (!burn && !roof) return;
   const f = pick(faces), t = r(.2, .8), y = burn ? r(4, Math.min(H * .7, 30)) : R.h, fx = burn ? f[0] + (f[2] - f[0]) * t + f[4] * .4 : (x0 + x1) / 2, fz = burn ? f[1] + (f[3] - f[1]) * t + f[5] * .4 : (z0 + z1) / 2;
-  const F = { x: fx, y, z: fz, glow: null, fumes: [], burn, t: r(0, 10) };
+  const F = { x: fx, y, z: fz, glow: null, fumes: [], burn, t: r(0, 10), uid: BUILD_DIST };
   if (burn) { const g = new THREE.Sprite(glowMat()); g.position.set(fx, y, fz); g.scale.setScalar(5); scene.add(g); F.glow = g; }
   for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(fumeMat()); s.userData = { k: i / 6 }; s.position.set(fx, y, fz); scene.add(s); F.fumes.push(s); }
   (AFTER.fires = AFTER.fires || []).push(F);
@@ -454,7 +454,7 @@ function damageBuilding(R, r) {
 /* the fires flicker and their smoke climbs and leans with the wind; far ones are left alone */
 function firesTick(dt) {
   if (!AFTER.fires || !AFTER.fires.length) return; const [px, pz] = playerXZ();
-  AFTER.fires = AFTER.fires.filter(F => (F.glow || F.fumes[0]).parent); // unloaded with their unit
+  if ((AFTER.firePrune = (AFTER.firePrune || 0) - dt) <= 0) { AFTER.firePrune = 1; AFTER.fires = AFTER.fires.filter(F => !F.uid || DIST.built[F.uid]); } // unloaded with their unit
   for (const F of AFTER.fires) { const d = Math.hypot(F.x - px, F.z - pz), on = d < 160; if (F.glow) F.glow.visible = on; for (const q of F.fumes) q.visible = on && (q.userData.k < .67 || QUALITY.tier !== 'low'); if (!on) continue; F.t += dt;
     if (F.glow && !F.lamp) { const b = F.barrel ? 2.2 : 4.5; F.glow.scale.setScalar(b + Math.sin(F.t * 9) * b * .13 + Math.sin(F.t * 23) * b * .09); F.glow.material.opacity = .85; }
     for (const s of F.fumes) { const k = (s.userData.k + F.t * .05) % 1, h = k * 55; s.position.set(F.x + h * .35 + Math.sin(F.t + k * 6) * 1.5, F.y + h, F.z + h * .12); s.scale.setScalar(4 + k * 13); } }

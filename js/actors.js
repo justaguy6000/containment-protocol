@@ -19,7 +19,7 @@ function spawnActor(o) {
   const avn = ASSETS.ok ? pickAvatar(o.look, fem, app) : null;
   const m = avn ? makeAvatar(avn, look) : makeHuman(look, app); scene.add(m.g);
   const a = Object.assign({
-    id: ACTORS.length, x: 0, z: 0, h: 0, hp: 100, maxHp: 100, alive: true, crouch: 0, aiming: false, walkPh: rand(0, 6), moveSpd: 0,
+    id: (spawnActor.n = (spawnActor.n || 0) + 1), x: 0, z: 0, h: 0, hp: 100, maxHp: 100, alive: true, crouch: 0, aiming: false, walkPh: rand(0, 6), moveSpd: 0,
     path: [], goalKey: null, goal: null, repathT: 0, target: null, targetVis: false, fireCd: rand(.4, .8), burstLeft: 0, reloadT: 0,
     mode: 'peek', modeT: 1, thinkT: rand(0, .3), lastSeen: null, lastSeenT: -99, coverPt: null, coverT: 0, deadT: 0, speed: 3.4,
     stuckT: 0, lastX: 0, lastZ: 0, gone: false, wpn: null, role: 'idle', team: 'civ', home: null, chatIdx: 0, sitK: 0, drawn: false, drawT: 0, pose: null, lookAt: null, headY: 0, headX: 0, idleT: rand(0, 9), alertT: 0,

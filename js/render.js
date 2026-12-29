@@ -51,7 +51,7 @@ function liteSweep() { if (LITE) liteSync();
   /* moving things: no real-time shadow casting below High; a soft blob underneath instead */
   const hi = QUALITY.cur === 'high';
   for (const V of (typeof VEH !== 'undefined' ? VEH : [])) { if (!V.g) continue; if (!V.blob) V.blob = blobShadow(V.g, (V.w || 1.9) * 1.25, (V.l || 4.6) * 1.15); V.blob.visible = !hi; if (V.shadowMode !== hi) { V.shadowMode = hi; V.g.traverse(o => { if (o.isMesh && !o.userData.blob) o.castShadow = hi; }); } }
-  for (const a of (typeof ACTORS !== 'undefined' ? ACTORS : [])) { if (!a.m || !a.m.g || a.gone) continue; if (!a.blob) a.blob = blobShadow(a.m.g, .9, .9); a.blob.visible = !hi; if (a.shadowMode !== hi) { a.shadowMode = hi; a.m.g.traverse(o => { if (o.isMesh && !o.userData.blob) o.castShadow = hi; }); } }
+  for (const a of (typeof ACTORS !== 'undefined' ? ACTORS : [])) { if (!a.m || !a.m.g || a.gone) continue; if (!a.blob) a.blob = blobShadow(a.m.g, .9, .9); a.blob.visible = !hi && a.alive && !a.downed && !a.crawling; if (a.shadowMode !== hi) { a.shadowMode = hi; a.m.g.traverse(o => { if (o.isMesh && !o.userData.blob) o.castShadow = hi; }); } }
 }
 function liteTick(dt) { liteTick.t = (liteTick.t || 0) - dt; if (liteTick.t > 0) return; liteTick.t = 1.5; if (scene) liteSweep(); }
 function setQuality(q, why) {

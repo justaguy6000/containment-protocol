@@ -321,7 +321,7 @@ function ambPromoteCar(c) {
   if (c.model === 'cop') { V.patrol = true; V.lightsOn = false; }
   V.amb = c; V.traffic = true; V.cur = c.v; V.v = c.v; V.x = c.x; V.z = c.z; V.h = c.h; placeVehicle(V); VEH.push(V); c.V = V; AMB.carProm.add(c);
 }
-function ambDisposeV(V) { scene.remove(V.g); V.gone = true; const i = VEH.indexOf(V); if (i >= 0) VEH.splice(i, 1); V.g.traverse(o => { if (o.material && o.material.userData && o.material.userData.cloned) o.material.dispose(); }); }
+function ambDisposeV(V) { scene.remove(V.g); V.g.traverse(o => { if (o.userData && o.userData.dg && o.geometry) o.geometry.dispose(); }); V.gone = true; const i = VEH.indexOf(V); if (i >= 0) VEH.splice(i, 1); V.g.traverse(o => { if (o.material && o.material.userData && o.material.userData.cloned) o.material.dispose(); }); }
 function ambDemoteCar(c) { const V = c.V; AMB.carProm.delete(c); c.V = null; if (V && V !== PCAR && !V.owned) ambDisposeV(V); }
 function ambRemoveCar(c) { c.dead = true; const L = c.L, i = L.cars.indexOf(c); if (i >= 0) L.cars.splice(i, 1); }
 function ambDrivePromoted(dt) {

@@ -249,7 +249,7 @@ function pickTick(dt) {
 }
 function carjack(V) {
   const i = TRAFFIC.indexOf(V); if (i >= 0) TRAFFIC.splice(i, 1); V.traffic = false;
-  const a = spawnActor({ look: 'civilian', name: 'Driver', team: 'civ', role: 'civ', x: V.x + Math.cos(V.h) * 1.4, z: V.z - Math.sin(V.h) * 1.4, h: V.h + Math.PI / 2, hp: 60, speed: 3.4, app: { fem: Math.random() < .4 } });
+  const a = spawnActor({ look: 'civilian', name: 'Driver', team: 'civ', role: 'civ', y: V.y || 0, x: V.x + Math.cos(V.h) * 1.4, z: V.z - Math.sin(V.h) * 1.4, h: V.h + Math.PI / 2, hp: 60, speed: 3.4, app: { fem: Math.random() < .4 } });
   a.fleeing = true; a.home = null; say('Driver', pick(['Hey! That\'s my car!', 'Help! Somebody help!', 'Take it, just don\'t hurt me!']), false, 2.5);
   crime(4, 'carjacking'); takeCar(V);
 }

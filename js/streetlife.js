@@ -13,7 +13,7 @@
 { const _sa = screamAt; screamAt = function (x, z, loud) { let best = null, bd = 6; for (const a of ACTORS) { if (!a.alive || a.gone || a.team !== 'civ') continue; const d = Math.hypot(a.x - x, a.z - z); if (d < bd) { bd = d; best = a; } }
   if (best && SND.buf.scream_f0) scream(best, loud ? 1 : .7); else _sa(x, z, loud); }; }
 /* witnesses say it out loud */
-{ const _wc = witnessCrime; witnessCrime = function (level, desc, radius) { const r = _wc(level, desc, radius); if (r) { let w = null, bd = 30; for (const a of ACTORS) { if (!a.alive || a.gone || a.team !== 'civ' || a.downed) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; w = a; } } if (w) later(rand(.6, 1.4), () => voiceLine(w, 'witness', { force: true })); } return r; }; }
+{ const _wc = witnessCrime; witnessCrime = function (level, desc, radius) { const r = _wc(level, desc, radius); if (r) { let w = null, bd = 30; for (const a of ACTORS) { if (!a.alive || a.gone || a.team !== 'civ' || a.downed) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; w = a; } } if (w) later(rand(.6, 1.4), () => { if (w.alive && !w.gone) voiceLine(w, 'witness', { force: true }); }); } return r; }; }
 
 /* the world's own sounds get real samples */
 { const _cg = carGlass; carGlass = function (V, level, lx, lz) { const was = V.glassHits || 0; _cg(V, level, lx, lz); if ((V.glassHits || 0) > was) sfx(level >= 2 ? 'glass_break' : 'glass_hit', V.x, V.z, 1, 50); }; }
@@ -25,6 +25,8 @@
 const SL = { greetT: 0, punchCd: 0, climb: null, lastHit: new WeakMap() };
 function streetlifeTick(dt) {
   if (!G || G.ended) return; SL.greetT -= dt; SL.punchCd -= dt;
+  if (SL.climb && (!P.alive || P.inCar)) SL.climb = null;
+  if ((SL.compactT = (SL.compactT || 0) - dt) <= 0) { SL.compactT = 5; for (let i = ACTORS.length - 1; i >= 0; i--) if (ACTORS[i].gone) ACTORS.splice(i, 1); } /* removed people leave the list */
   const inCar = !!P.inCar, sp = inCar && PCAR ? Math.abs(PCAR.v) : 0;
   for (const a of ACTORS) {
     if (!a.alive || a.gone || a.hostage) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d > 30) continue;
@@ -97,7 +99,7 @@ function carjackAnim(V) {
   const i = TRAFFIC.indexOf(V); if (i >= 0) TRAFFIC.splice(i, 1); V.traffic = false; V.v = 0; V.cur = 0; V.owned = true; if (V.amb) V.amb.v = 0; /* held still while you haul them out */
   let fem = Math.random() < .4; if (V.driver) { fem = !!(V.driver.m && V.driver.m.fem); V.driver.m.g.visible = false; V.driver.V = null; V.driver = null; }
   const c = Math.cos(V.h), s_ = Math.sin(V.h), seat = [V.x + .37 * c, V.z - .37 * s_], out = [V.x + 2.1 * c, V.z - 2.1 * s_];
-  const a = spawnActor({ look: 'civilian', name: 'Driver', team: 'civ', role: 'civ', x: seat[0], z: seat[1], h: V.h + Math.PI / 2, hp: 60, speed: 3.4, app: { fem } }); a.home = null; a.dragT = 0; a.dragFrom = seat; a.dragTo = out; SL.dragged = a;
+  const a = spawnActor({ look: 'civilian', name: 'Driver', team: 'civ', role: 'civ', x: seat[0], z: seat[1], y: V.y || 0, h: V.h + Math.PI / 2, hp: 60, speed: 3.4, app: { fem } }); a.home = null; a.dragT = 0; a.dragFrom = seat; a.dragTo = out; SL.dragged = a;
   handAct('grab'); voiceLine(a, Math.random() < .5 ? 'robbed' : 'gunfear', { force: true });
   crime(4, 'carjacking'); later(1.1, () => { if (P.alive && !G.arrest && !V.gone && Math.hypot(V.x - P.x, V.z - P.z) < 4) takeCar(V); if (a.alive) { a.fleeing = true; a.fleeT = 0; if (Math.random() < .5) scream(a, .9); } SL.dragged = null; });
 }

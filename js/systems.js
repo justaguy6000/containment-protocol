@@ -147,7 +147,8 @@ function saveGame(auto) { /* auto: 'preblast' (checkpoint before the bomb) or 'a
     inv: typeof INV !== 'undefined' ? INV.save() : null, hotelRoom: G.hotelRoom || null, rooms: typeof ROOMSTATE !== 'undefined' ? ROOMSTATE : null, mags: G.mags,
     pre: auto === 'preblast' ? { hideT: Math.max(5, G.hideT || 30) } : null,
     after: typeof AFTER !== 'undefined' && ['hospital', 'mission'].includes(AFTER.phase) ? { phase: AFTER.phase, briefed: !!AFTER.briefed, kit: AFTER.kit, bites: AFTER.bites || 0, infected: !!AFTER.infected, infT: AFTER.infT || 0, vial: !!AFTER.vial, rubble: [...AFTER.rubble], shieldHp: AFTER.shield ? AFTER.shield.hp : null } : null };
-  if (S.pre) { const [x, z] = playerXZ(); S.p = { x, y: 0, z, yaw: P.yaw, hp: P.hp }; } /* in a car or a building: back on the street where you are */
+  if (S.pre && P.inCar) { const [x, z] = playerXZ(); S.p = { x, y: 0, z, yaw: P.yaw, hp: P.hp }; } /* in a car: on the street where you are (in a building, S.p is already its door) */
+  if (typeof BANK !== 'undefined') S.bank = { opened: BANK.opened, taken: [...BANK.taken], heistT: BANK.heistT };
   try { localStorage.setItem('cp_save', JSON.stringify(S)); } catch (e) { toast('Could not save — this browser is blocking storage.', 3); return false; }
   toast(auto ? 'Checkpoint saved.' : 'Game saved.', 2); if (!auto) AU.ok(); return true;
 }
@@ -161,6 +162,7 @@ function applySave(S) {
   if (S.hotelRoom) G.hotelRoom = S.hotelRoom; if (S.rooms && typeof ROOMSTATE !== 'undefined') Object.assign(ROOMSTATE, S.rooms);
   if (S.wanted && S.wanted.knownLook) WANTED.knownLook = S.wanted.knownLook;
   if (S.mags) G.mags = S.mags;
+  if (S.bank && typeof BANK !== 'undefined') { BANK.opened = !!S.bank.opened; BANK.taken = new Set(S.bank.taken || []); BANK.heistT = S.bank.heistT || 0; }
   setViewWeapon(curId()); toast('Save loaded.', 2);
   setObj(G.raidDone ? 'Free roam. Stay out of trouble — or don\'t.' : 'Your shift continues. Patrol the institute.');
   if (S.pre) { /* the checkpoint before the bomb: the clock is still running */

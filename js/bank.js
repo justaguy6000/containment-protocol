@@ -27,15 +27,15 @@ function bankLot(bx, bz, rec) {
   sbox(vcx, 2.6, vz0 + .3, 2.8, .8, .6, MAT.concrete, false); /* lintel over the vault door */
   /* the door: a round steel slab on a hinge */
   const piv = new THREE.Group(); piv.position.set(vcx - 1.3, 0, vz0 + .05); scene.add(piv);
-  const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: .85, roughness: .32 });
+  const steel = BANK.steel || (BANK.steel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: .85, roughness: .32 }));
   const slab = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, .45, 40), steel); slab.rotation.x = Math.PI / 2; slab.position.set(1.3, 1.3, -.1); piv.add(slab);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .2, 16), steel); hub.rotation.x = Math.PI / 2; hub.position.set(1.3, 1.3, -.38); piv.add(hub);
   for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(1.1, .06, .06), steel); sp.position.set(1.3, 1.3, -.45); sp.rotation.z = k * Math.PI / 3; piv.add(sp); }
   solid(vcx - 1.4, 0, vz0, vcx + 1.4, 2.6, vz0 + .6); const doorCol = BOXES[BOXES.length - 1]; BANK.door = { piv, col: doorCol, x: vcx, z: vz0 - .8 }; BANK.open = BANK.opened ? 1 : 0; if (BANK.opened) { doorCol.off = true; piv.rotation.y = -1.75; } /* a rebuilt bank remembers its vault */
   /* inside: deposit boxes, cash pallets, gold */
   for (let r = 0; r < 6; r++) for (let c = 0; c < 10; c++) sbox(vx1 - .7, .4 + r * .42, vz0 + 1.2 + c * .45, .1, .38, .41, MAT.chrome || MAT.steel, false);
-  const cashMat = new THREE.MeshStandardMaterial({ map: ctex(64, 64, (x, w, h) => { x.fillStyle = '#5d7a52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#c9b98a' : '#4b6642'; x.fillRect(0, i * 8 + 3, w, 2); } }), roughness: .8 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a62a, metalness: .9, roughness: .25 });
+  const cashMat = BANK.cashMat || (BANK.cashMat = new THREE.MeshStandardMaterial({ map: ctex(64, 64, (x, w, h) => { x.fillStyle = '#5d7a52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#c9b98a' : '#4b6642'; x.fillRect(0, i * 8 + 3, w, 2); } }), roughness: .8 }));
+  const goldMat = BANK.goldMat || (BANK.goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a62a, metalness: .9, roughness: .25 }));
   BANK.cash = []; BANK.gold = [];
   for (let i = 0; i < 6; i++) { const cx = vx0 + 2 + (i % 3) * 2.6, cz = vz0 + 3 + Math.floor(i / 3) * 3.2; const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, .7, .8), cashMat); m.position.set(cx, .35, cz); scene.add(m); solid(cx - .55, 0, cz - .4, cx + .55, .7, cz + .4, { cover: true });
     const it = { m, x: cx, z: cz, taken: BANK.taken.has('c' + i), key: 'c' + i }; m.visible = !it.taken; BANK.cash.push(it); addInteract(cx, .9, cz, '', () => bankTake(it), { r: 1.4, cond: () => BANK.open > .8 && !it.taken, dyn: () => 'Grab the cash' }); }
@@ -59,12 +59,12 @@ function startBankHeist(s, teller) {
   later(2, () => { if (!P.alive || G.arrest) return; const cash = Math.round(rand(800, 2400)); G.money += cash; toast(`The tellers empty their drawers: $${cash}.`, 3); AU.ok && AU.ok(); });
 }
 function bankTick(dt) {
-  if (BANK.heist && !BANK.alarmT && G.time - BANK.heistT > 900) { BANK.heist = false; if (BANK.opened) { BANK.opened = false; BANK.taken.clear(); } } /* fifteen minutes on, the bank restocks */
-  if (BANK.heist && BANK.alarmT && G.time > BANK.alarmT) { BANK.alarmT = null; crime(Math.max(WANTED.stars, 4), 'robbing First City Bank'); say('Dispatch', 'All units: 211 in progress at First City Bank, Civic District. Armed suspect inside.', true, 5); }
+  if (BANK.heist && !BANK.alarmT && !BANK.drill && G.time - BANK.heistT > 900) { BANK.heist = false; BANK.alarmed = false; if (BANK.opened) bankRestock(); } /* fifteen minutes on, the bank restocks */
+  if (BANK.heist && BANK.alarmT && G.time > BANK.alarmT && !BANK.alarmed) { BANK.alarmT = null; BANK.alarmed = true; crime(Math.max(WANTED.stars, 4), 'robbing First City Bank'); say('Dispatch', 'All units: 211 in progress at First City Bank, Civic District. Armed suspect inside.', true, 5); }
   const D = BANK.door; if (!D || !D.piv.parent) return;
   if (BANK.drill) { const R = BANK.drill; if (Math.hypot(P.x - D.x, P.z - D.z) > 4 || !P.alive) { BANK.drill = null; $('prog').classList.remove('on'); toast('You left the drill.', 2); }
     else { R.t += dt; $('prog').classList.add('on'); $('progl').textContent = 'Drilling the vault door…'; $('progb').style.width = clamp(R.t / 60, 0, 1) * 100 + '%'; if (Math.random() < dt * 8) puff(D.x + rand(-.4, .4), 1.3, D.z + .5, 0xffd27a, 1, 2);
-      if (Math.random() < dt * 4) AU.tone(rand(700, 1100), .08, 'sawtooth', .04); if (R.t > 8 && !BANK.heist) { BANK.heist = true; BANK.alarmT = G.time; } if (R.t >= 60) { BANK.drill = null; $('prog').classList.remove('on'); bankOpen(); } } }
+      if (Math.random() < dt * 4) AU.tone(rand(700, 1100), .08, 'sawtooth', .04); if (R.t > 8 && !BANK.heist) { BANK.heist = true; BANK.heistT = G.time; BANK.alarmT = G.time; } if (R.t >= 60) { BANK.drill = null; $('prog').classList.remove('on'); bankOpen(); } } }
   if (BANK.openT != null) { BANK.open = Math.min(1, BANK.open + dt / 3); D.piv.rotation.y = -BANK.open * 1.75; if (BANK.open >= 1) BANK.openT = null; }
 }
 function bankDoorUse() { if (BANK.open > .05 || BANK.drill) return; if (hasVaultCard()) { handAct && handAct('push'); AU.tone(1500, .1, 'square', .06); later(.4, bankOpen); return; } BANK.drill = { t: 0 }; toast('You set up the thermal drill. Stay close — about a minute.', 3); }
@@ -75,3 +75,6 @@ function bankTake(it) {
   else { const cash = Math.round(rand(4000, 7000)); G.money += cash; toast(`$${cash} in the bag.`, 2); handAct && handAct('reach'); }
   it.taken = true; BANK.taken.add(it.key); it.m.visible = false; AU.ok && AU.ok();
 }
+
+/* the vault shut and stocked again */
+function bankRestock() { BANK.opened = false; BANK.taken.clear(); BANK.open = 0; BANK.openT = null; const D = BANK.door; if (D) { D.piv.rotation.y = 0; if (D.col) D.col.off = false; } for (const it of BANK.cash.concat(BANK.gold)) { it.taken = false; it.m.visible = true; } }

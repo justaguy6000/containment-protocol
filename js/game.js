@@ -1192,7 +1192,7 @@ function updatePlayerCar(dt) {
   V.x += fx * V.v * dt; V.z += fz * V.v * dt; vehHeightAt(V, dt); const vy0 = V.y || 0;
   let impact = 0, idx = 0, idz = 0;
   collideCircle.car = { v: V.v, h: V.h, V }; /* street furniture breaks away instead of stopping the car */
-  for (const kk of [1.45, -1.45]) {
+  const kq = Math.max(.35, (V.l || 4.6) / 2 - .85); for (const kk of [kq, -kq]) { /* the circles fit the car's own length (a Smart is 2.7 m) */
     const p = { x: V.x + fx * kk, z: V.z + fz * kk }; const r = collideCircle(p, 1.0, vy0, vy0 + 1.4);
     if (r.hit) { V.x += p.x - (V.x + fx * kk); V.z += p.z - (V.z + fz * kk); const im = Math.abs(V.v * (fx * r.nx + fz * r.nz)); if (im > impact) { impact = im; idx = -r.nx; idz = -r.nz; } }
   }
@@ -1205,13 +1205,13 @@ function updatePlayerCar(dt) {
   if (impact > 2) {
     V.v *= impact > 6 ? .3 : .8; AU.tone(70, .25, 'sawtooth', clamp(impact / 25, .05, .4)); AU.tone(1800, .12, 'square', clamp(impact / 60, .02, .2)); P.kick += .02 + impact * .004;
     deformCar(V, idx, idz, impact); if (impact > 7) for (let i = 0; i < 8; i++) puff(V.x + idx * 2, .8, V.z + idz * 2, 0x9fb8c8, 1, 3);
-    if (impact > 8 && impact <= 22) { const hurt = (impact - 8) * 3.2; P.hp -= hurt; addWound(Math.random() < .5 ? 'torso' : Math.random() < .5 ? 'head' : (Math.random() < .5 ? 'legL' : 'legR')); $('vign').style.opacity = .7; later(0.3, () => $('vign').style.opacity = 0); toast(`Crash at ${Math.round(impact * 3.6)} km/h — you're hurt.`, 2.5); if (P.hp <= 0) { P.hp = 0; killPlayer(`You crashed at ${Math.round(impact * 3.6)} km/h and didn't walk away from it.`); } }
+    if (impact > 8 && impact <= 22 && !CHEAT.god) { const hurt = (impact - 8) * 3.2; P.hp -= hurt; addWound(Math.random() < .5 ? 'torso' : Math.random() < .5 ? 'head' : (Math.random() < .5 ? 'legL' : 'legR')); $('vign').style.opacity = .7; later(0.3, () => $('vign').style.opacity = 0); toast(`Crash at ${Math.round(impact * 3.6)} km/h — you're hurt.`, 2.5); if (P.hp <= 0) { P.hp = 0; killPlayer(`You crashed at ${Math.round(impact * 3.6)} km/h and didn't walk away from it.`); } }
   }
   if (impact > 22) { const kmh = impact * 3.6; deformCar(V, idx, idz, impact * 1.5);
     /* a chance, not a sentence: none below 80 km/h, 40% at 96, 50% at 110, 60% at 130 (and on up to 95%) */
     const pDie = kmh < 80 ? 0 : kmh < 96 ? (kmh - 80) / 16 * .4 : kmh < 110 ? .4 + (kmh - 96) / 14 * .1 : kmh < 130 ? .5 + (kmh - 110) / 20 * .1 : Math.min(.95, .6 + (kmh - 130) * .005);
     if (!CHEAT.god && Math.random() < pDie) { P.hp = 0; killPlayer(`You crashed at ${Math.round(kmh)} km/h. The car folded around you.`); }
-    else { const hurt = 22 + (kmh - 79) * .9; P.hp -= hurt; addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
+    else if (!CHEAT.god) { const hurt = 22 + (kmh - 79) * .9; P.hp -= hurt; addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
   if ((V.dmg || 0) > 25) { V.smT = (V.smT || 0) - dt; if (V.smT <= 0) { V.smT = V.dmg > 55 ? .08 : .2; smokePuff(V.x + Math.sin(V.h) * (V.l / 2 - .8), 1.2, V.z + Math.cos(V.h) * (V.l / 2 - .8), V.dmg > 55); } }
   placeVehicle(V); spinWheels(V, dt);
   P.x = V.x; P.z = V.z; P.moving = Math.abs(V.v) > 1; P.crouch = 0;
@@ -1994,7 +1994,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof musicTick === 'function') musicTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;
@@ -2020,6 +2020,7 @@ function loop() {
   const raw0 = CLOCK.getDelta();
   if (VIDEO.fps > 0) { loop.acc = (loop.acc || 0) + raw0; if (loop.acc < 1 / VIDEO.fps - .002) return; } // Max framerate: skip this display frame
   const raw = VIDEO.fps > 0 ? loop.acc : raw0, dt = Math.min(raw, .05); loop.acc = 0;
+  if (typeof musicTick === 'function') musicTick(); /* every frame, paused or not, so the radio stops with the game */
   if (CUT.on) { updateCut(dt); renderCut(); return; }
   debugHUD(raw);
   if (G && !G.ended && !G.paused && !G.ui && worldTick(raw)) { renderFrame(false); return; }
