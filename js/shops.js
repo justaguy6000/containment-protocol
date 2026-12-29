@@ -232,8 +232,8 @@ function carMenu(V0) {
   const V = V0.isStatic ? realizeCar(V0) : V0, opts = [], cop = COP_CARS.includes(V.type);
   if (cop && !V.traffic) { takeCar(V); witnessCrime(3, 'stealing a police car', 30); say('Radio', 'All units, a marked unit has been stolen!', false, 3); return; }
   if (SUVS.includes(V)) { takeCar(V); return; }
-  if (V.traffic) opts.push(['Drag the driver out', () => { closeUI(); carjack(V); }]);
-  else { opts.push(['Pick the lock (quiet, 5 s)', () => { closeUI(); G.picking = { V, t: 0 }; }]); opts.push(['Smash the window (fast, loud)', () => { closeUI(); AU.tone(3200, .08, 'square', .1); for (let i = 0; i < 8; i++) AU.tone(rand(2500, 6000), .04, 'triangle', .05, i * .03); witnessCrime(2, 'car theft'); takeCar(V); }]); }
+  if (V.traffic) opts.push(['Drag the driver out', () => { closeUI(); if (typeof carjackAnim === 'function') carjackAnim(V); else carjack(V); }]);
+  else { opts.push(['Pick the lock (quiet, 5 s)', () => { closeUI(); G.picking = { V, t: 0 }; }]); opts.push(['Smash the window (fast, loud)', () => { closeUI(); if (typeof smashWindow === 'function') smashWindow(V); else { witnessCrime(2, 'car theft'); takeCar(V); } }]); }
   opts.push(['Leave it.', closeUI]); dlg('Vehicle', V.traffic ? 'Someone is behind the wheel.' : 'Locked. Nobody around… probably.', opts);
 }
 function pickTick(dt) {

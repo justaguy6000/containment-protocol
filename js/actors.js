@@ -154,7 +154,7 @@ function makeAvatar(name, look) {
     const id = look.gun === 'rifle' ? (look === LOOKS.police ? 'm4' : 'hk416') : look.gun === 'akm' ? 'akm' : 'g17';
     gunInfo = gunModel(id, true); gun = gunInfo.group; gun.rotation.order = 'YXZ'; gun.traverse(o => { if (o.isMesh) o.castShadow = true; }); spine.add(gun);
   }
-  return { g, inner, model, bones, mixer, acts, state: null, avatar: true, fem, name, spine, body: spine,
+  return { g, inner, model, bones, mixer, acts, state: null, avatar: true, fem, name, spine, body: spine, B,
     head: B('Head'), neck: B('Neck'), pelvis: B('Pelvis'), armR: [B('R_UpperArm'), B('R_Forearm'), B('R_Hand')], armL: [B('L_UpperArm'), B('L_Forearm'), B('L_Hand')],
     gun, gunInfo, holster: !!look.holster, hs: 1 };
 }
@@ -185,6 +185,7 @@ function animateAvatar(a, dt) {
     setAvState(m, 'crouch', 1.4); m.mixer.update(dt * .5); const t = Math.min(1, (a.downT || 0) * 2.2), e = t * t * (3 - 2 * t);
     m.g.rotation.x = a.fallDir * e * Math.PI / 2 * .82 + Math.sin(G.time * 2.3 + a.id) * .05 * e; m.g.rotation.z = Math.sin(G.time * 1.7 + a.id) * .06 * e; m.g.position.y = (a.y || 0) + .12 * e; return;
   }
+  if (!a.alive && typeof ragdollStep === 'function' && m.B && ragdollStep(a, dt)) return; /* a real ragdoll when the rig has the bones for it */
   if (!a.alive) {
     if (!a.deadInit) { a.deadInit = true; a.deadT = 0; if (a.fallDir == null) a.fallDir = Math.random() < .6 ? -1 : 1; if (!a.bled) { a.bled = true; bloodPool(a.x - Math.sin(a.h) * a.fallDir * .8, a.z - Math.cos(a.h) * a.fallDir * .8, a.y); } if (m.gun && !(m.holster && !a.drawn)) { m.gun.position.set(-.35, -.95, .25); m.gun.rotation.set(0, Math.PI / 2, Math.PI / 2); } }
     a.deadT += dt; const t = Math.min(1, a.deadT * 2.4), e = t * t * (3 - 2 * t);

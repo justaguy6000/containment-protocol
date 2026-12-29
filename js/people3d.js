@@ -85,6 +85,6 @@ function makePerson(name, look) {
   const spine = new THREE.Group(); spine.position.y = 1.03; g.add(spine);
   let gun = null, gunInfo = null;
   if (look.gun) { const id = look.gun === 'rifle' ? (look === LOOKS.police ? 'm4' : 'hk416') : look.gun === 'akm' ? 'akm' : 'g17'; gunInfo = gunModel(id, true); gun = gunInfo.group; gun.rotation.order = 'YXZ'; spine.add(gun); }
-  return { g, inner, model, bones, mixer, acts, state: null, avatar: true, fem, name, spine, body: spine, rerig: true,
+  return { g, inner, model, bones, mixer, acts, state: null, avatar: true, fem, name, spine, body: spine, rerig: true, B,
     head: B('Head'), neck: B('Neck'), pelvis: B('Pelvis'), armR: [B('R_UpperArm'), B('R_Forearm'), B('R_Hand')], armL: [B('L_UpperArm'), B('L_Forearm'), B('L_Hand')], gun, gunInfo, holster: !!look.holster, hs: 1 };
 }

@@ -63,6 +63,11 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   { const ce=console.error; console.error=(...a)=>{ const t=a.map(String).join(' '); const nm=(t.match(/SHADER_NAME \S+/)||[''])[0], er=(t.match(/ERROR:[^\n]*/g)||[]).slice(0,3).join(' ¦ '); console.log('ERR ce '+nm+' '+er+' '+t.replace(/\n/g,' ¦ ').slice(0,300)); ce.apply(console,a); }; }
   if(v==='dents'){ goD(600,-5); run(60); const C=VEH.filter(q=>q.model&&!q.gone&&q!==PCAR&&q.g.visible).sort((a,b)=>Math.hypot(a.x-600,a.z+5)-Math.hypot(b.x-600,b.z+5))[0]||PCAR; C.traffic=false; C.v=0; C.cur=0; C.parkedTest=true;
     deformCar(C,1,0,16); deformCar(C,-.3,1,22); carShot(C,C.x+.2,1.4,C.z+.5); const c=Math.cos(C.h), s_=Math.sin(C.h); const ex=C.x+(4.5*c+3*s_), ez=C.z+(-4.5*s_+3*c); at(ex,ez,0,C.x,C.z,-.12); run(6); console.log('OK view dents on '+C.type+' dmg '+C.dmg.toFixed(0)+' glass '+(C.glassLv||0)); window.step=()=>{}; }
+  if(v==='ragdoll'){ if(/norag/.test(location.search)) window.ragdollStep=()=>false; goD(1700,1700); run(30);
+    const vs=[0,1,2].map(i=>{ const a=spawnActor({ look:'civilian', name:'Test '+i, team:'civ', role:'civ', x:1698+i*2, z:1706, h:Math.PI, hp:60, app:{fem:i===1} }); a.home=null; return a; });
+    run(5); P.x=1699.5; P.z=1700; vs.forEach(a=>damageActor(a,999,'player')); run(100);
+    vs.forEach(a=>console.log('OK view ragdoll '+a.name+' rag '+!!a.rag+' fail '+!!a.ragFail+' pelvis '+(a.rag?a.rag.pts.pelvis.p.toArray().map(q=>q.toFixed(1)).join(','):'-')+' head '+(a.rag?a.rag.pts.head.p.toArray().map(q=>q.toFixed(1)).join(','):'-')));
+    at(1703.5,1701.5,0,1700,1706.5,-.5); P.pitch=-.5; run(1); window.step=()=>{}; }
   if(v==='hotelExt'){ goD(495,420); at(495,420,0,495,495,.42); run(10); }
   if(v==='towers2'){ goD(560,330); at(560,330,0,640,560,.3); run(10); }
   if(v==='afterWindow'){ goD(600,560); enterTower(1); setTimeout(()=>{ goFloor(5); setTimeout(()=>{ fixUI(); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const b of BOXES) if(b.dist==='interior'&&b.y1>2){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1);}

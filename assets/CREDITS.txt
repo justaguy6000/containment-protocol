@@ -150,3 +150,12 @@ Gas station (assets/props/gas_station.glb, hotdog_roller.glb), from Sketchfab, C
   hotdog_roller: "Psx Hot Dog Roller Grill" by lourenco_mendes (https://sketchfab.com/lourenco_mendes) — https://sketchfab.com/3d-models/psx-hot-dog-roller-grill-35e33b4c8d514e0b8c59949c1ad23023
 anim_run_mixamo: "Animated Zombie Cop Running Loop" by LasquetiSpice (https://sketchfab.com/LasquetiSpice) — https://sketchfab.com/3d-models/animated-zombie-cop-running-loop-cd221e2b23b14798abf3afb2f31c123b — CC BY 4.0 (animation only; mesh not used)
 linden_tree: "Linden" by Asia Matusik (https://sketchfab.com/asiam) — https://sketchfab.com/3d-models/linden-5d2541d5e24f424ca87f610955eebc9d — CC BY 4.0 (leaf glow removed, textures resized)
+
+== Audio ==
+voice/*: spoken lines generated with Piper (https://github.com/rhasspy/piper, MIT) using the "libritts_r" medium voice — trained on LibriTTS-R (http://www.openslr.org/141/), CC BY 4.0.
+sfx/shot_*: "Gunshot sounds" (CZ-52, SKS, Mosin, shotgun) — https://opengameart.org/content/gunshot-sounds — CC0.
+sfx/glass_*, metal_*, wood_break_*, crash_1-2: "75 CC0 breaking / falling / hit sfx" — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx — CC0.
+sfx/punch_*: "37 hits/punches" (Independent.nu ljudbank) — https://opengameart.org/content/37-hitspunches — CC0.
+sfx/crash_0: "Crash Collision" by qubodup — https://opengameart.org/content/crash-collision — CC0.
+sfx/scream_f*: "female screams" — https://opengameart.org/content/female-screams — CC-BY 3.0 / CC0 (thanvannispen, tcrocker68 and others on freesound.org; see the pack's license.txt).
+sfx/scream_m*: "Male Grunt/Yelling sounds" — https://opengameart.org/content/male-gruntyelling-sounds — CC0 / OGA-BY 3.0.
