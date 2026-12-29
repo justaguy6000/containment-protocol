@@ -92,7 +92,8 @@ function ambBuild() {
       const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' || model === 'cop' ? null : pick(AMB_PAINT);
       const car = { L, s: i * step, v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };
       car.col = hex != null ? lin(hex).multiplyScalar(1.15) : model === 'cop' ? new THREE.Color(1, 1, 1) : ambTaxiColor(); per[model] = (per[model] || 0) + 1;
-      for (const st of L.stops) { const d = ((st.s - car.s) % L.len + L.len) % L.len - car.len / 2; if (d > -.5 && d < 12) { car.v = 0; break; } } /* placed right at a stop line: start from rest, so nobody spawns mid-run through a red */
+      let skip = false; for (const st of L.stops) { const d = ((st.s - car.s) % L.len + L.len) % L.len - car.len / 2; if (d > -car.len - .5 && d < 1) { skip = true; break; } if (d < 12) { car.v = 0; break; } } /* never spawn straddling a stop line; just behind one, start from rest */
+      if (skip) continue;
       L.cars.push(car); AMB.cars.push(car);
     }
   }
@@ -236,6 +237,9 @@ function ambCrowdMesh() {
 }
 
 // ---------------------------------------------------------------- simulation
+/* a district that stood still (out of range, indoors, a cutscene) while the city's one signal clock ran on:
+   anyone now too close to a red to stop just waits at the line instead of sailing through it */
+function ambSettle(L) { for (const c of L.cars) for (const st of L.stops) { const d = ((st.s - c.s) % L.len + L.len) % L.len - c.len / 2; if (d > 55 || d < -.2) continue; if (ambLight(st.axis, st.off) !== 0 && d < c.v * c.v / 16 + 1) c.v = 0; break; } }
 function ambientTick(dt) {
   if (!ambWanted() || !G || typeof P === 'undefined') { if (AMB.group) AMB.group.visible = false; return; }
   const px = P.inCar && PCAR ? PCAR.x : P.x, pz = P.inCar && PCAR ? PCAR.z : P.z, R = VIDEO.render * CHUNK;
@@ -246,7 +250,7 @@ function ambientTick(dt) {
   AMB.group.visible = true; AMB.t += dt;
   ambObstacles(px, pz);
   for (const D of AMB.specs) D.near = ambNearD(D, px, pz, R + 60); /* a district out of range stands still */
-  ambOccupancy(); for (const L of AMB.loops) if (L.D.near) ambLoopTick(L, dt);
+  ambOccupancy(); for (const L of AMB.loops) if (L.D.near) { if (L.tT != null && G.time - L.tT > .5) ambSettle(L); L.tT = G.time; ambLoopTick(L, dt); }
   ambGridBuild(px, pz); ambHorns(dt);
   ambPedTick(dt);
   AMB.promoT = (AMB.promoT || 0) - dt; if (AMB.promoT <= 0) { AMB.promoT = .25; ambPromote(px, pz); }
