@@ -89,7 +89,7 @@ function debugHUD(raw) {
   if (!el) { el = document.createElement('pre'); el.id = 'dbg'; document.body.appendChild(el); }
   el.hidden = false; debugHUD.n = (debugHUD.n || 0) + 1; debugHUD.acc = (debugHUD.acc || 0) + raw; if (debugHUD.acc < .25) return;
   const fps = Math.round(debugHUD.n / debugHUD.acc); debugHUD.n = 0; debugHUD.acc = 0;
-  debugHUD.perf = typeof PERF !== 'undefined' ? `draw calls ${PERF.calls} · triangles ${(PERF.tris / 1e6).toFixed(2)} M` : '';
+  debugHUD.perf = typeof DRAWSTATS !== 'undefined' ? `draw calls ${DRAWSTATS.calls} · triangles ${(DRAWSTATS.tris / 1e6).toFixed(2)} M` : '';
   const [px, pz] = typeof playerXZ === 'function' ? playerXZ() : [0, 0], yaw = ((P.yaw % TAU) + TAU) % TAU, dirs = ['north (−Z)', 'north-west', 'west (−X)', 'south-west', 'south (+Z)', 'south-east', 'east (+X)', 'north-east'];
   const units = Object.keys(DIST.built).filter(k => k.includes('|')), vis = units.filter(k => DIST.built[k].group.visible).length, want = WORLD.units.length;
   const ents = ACTORS.filter(a => !a.gone), drawn = ents.filter(a => a.m && a.m.g.visible).length, simR = VIDEO.sim * CHUNK;

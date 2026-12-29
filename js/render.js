@@ -219,14 +219,14 @@ function initPost(q) {
   return true;
 }
 function resizePost() { if (!COMPOSER) return; COMPOSER.setSize(innerWidth, innerHeight); if (PASSES.ssao) PASSES.ssao.setSize(innerWidth, innerHeight); }
-const PERF = { calls: 0, tris: 0 }; /* draw calls / triangles of the main scene, for the F3 overlay */
+const DRAWSTATS = { calls: 0, tris: 0 }; /* draw calls / triangles of the main scene, for the F3 overlay */
 function renderFrame(withVM) {
   if (COMPOSER) {
     PASSES.vm.enabled = withVM; PASSES.grade.uniforms.time.value = (performance.now() % 10000) / 1000;
     PASSES.grade.uniforms.exposure.value = .95;
-    COMPOSER.render(); PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
+    COMPOSER.render(); DRAWSTATS.calls = renderer.info.render.calls; DRAWSTATS.tris = renderer.info.render.triangles;
   } else {
-    renderer.autoClear = false; renderer.clear(); renderer.render(scene, camera); PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
+    renderer.autoClear = false; renderer.clear(); renderer.render(scene, camera); DRAWSTATS.calls = renderer.info.render.calls; DRAWSTATS.tris = renderer.info.render.triangles;
     if (withVM) { renderer.clearDepth(); renderer.render(vmScene, vmCam); }
   }
 }
