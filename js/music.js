@@ -24,7 +24,7 @@ function moodTick(dt) { const want = moodNow(); if (want === MUS.mood) { MUS.moo
 function musicEmbed(url) {
   try { const u = new URL(url.trim()); const h = u.hostname.replace(/^www\./, '');
     if (/youtube\.com$|youtu\.be$/.test(h)) { const list = u.searchParams.get('list'), v = u.searchParams.get('v') || (h === 'youtu.be' ? u.pathname.slice(1) : null);
-      if (list && list.length < 18) return null; /* a cut-off playlist id: YouTube can't find it */
+      if (list && list.length < 12) return null; /* a cut-off playlist id (real ones are 13–34 chars) */
       if (list) return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&loop=1&enablejsapi=1`; if (v) return `https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&loop=1&playlist=${encodeURIComponent(v)}&enablejsapi=1`; }
     if (h === 'open.spotify.com') { const m = u.pathname.match(/\/(playlist|album|track|artist)\/([A-Za-z0-9]+)/); if (m) return `https://open.spotify.com/embed/${m[1]}/${m[2]}?autoplay=1`; }
     if (/soundcloud\.com$/.test(h)) return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.trim())}&auto_play=true`;
