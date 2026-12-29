@@ -1047,11 +1047,11 @@ function updateVehicles(dt) {
     const chk = (x, z, r) => { const dx = x - V.x, dz = z - V.z, f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx); if (f > 0 && f < r && l < 2.4) { block = true; return true; } return false; };
     if (pan) { for (const U of VEH) if (U !== V && U.g.visible && !U.gone && dist2(U.x, U.z, V.x, V.z) < 6 && chk(U.x, U.z, 3.6)) hitU = U; block = false;
       if (hitU && (V.cur || 0) > 6) { V.crashed = true; V.cur = 0; V.v = 0; V.dmg = Math.max(V.dmg || 0, .6); if (hitU.traffic) { hitU.crashed = true; hitU.cur = 0; } hitU.dmg = Math.max(hitU.dmg || 0, .5); const d = Math.hypot(V.x - P.x, V.z - P.z); if (d < 140) { AU.tone(55, .5, 'square', clamp(.35 * (1 - d / 140), .03, .35)); AU.tone(140, .25, 'sawtooth', .12, .03); } continue; } }
-    else { chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11)) chk(U.x, U.z, 9);
+    else { chk(P.x, P.z, 11); for (const U of VEH) if (U !== V && U.g.visible && (!U.traffic || dist2(U.x, U.z, V.x, V.z) < 11) && !(V.elev && U.elev && Math.cos(U.h - V.h) < .7) && Math.abs((U.y || 0) - (V.y || 0)) < 3) chk(U.x, U.z, 9); /* highway cars only brake for their own lane; nothing brakes for a car on another level */
       for (const a of ACTORS) if (a.alive && !a.gone && a.role === 'ped') chk(a.x, a.z, 6);
       if (!block && typeof trafficRed === 'function' && trafficRed(V)) block = true; /* red light ahead */ }
     V.cur = lerp(V.cur || 0, block ? 0 : V.spd * (pan ? 2.3 : 1) * (1 - Math.min(.5, V.path.curv(V.s) * .8)), Math.min(1, dt * (block ? 5 : pan ? 2 : 1.2)));
-    V.s += V.cur * dt; const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.v = V.cur; placeVehicle(V); spinWheels(V, dt);
+    V.s += V.cur * dt; const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; V.v = V.cur; if (V.elev) vehHeightAt(V, dt); placeVehicle(V); spinWheels(V, dt);
   }
   for (const V of SUVS) updateSUV(V, dt);
   for (const V of CONVOY) updateConvoy(V, dt);
@@ -1169,8 +1169,8 @@ function pointSolid(x, y, z) {
 function exitCarCockpit() { if (PCAR && PCAR.cockpit) PCAR.cockpit.g.visible = false; }
 function exitCar() { exitCarCockpit();
   if (Math.abs(PCAR.v) > 6) { toast('Slow down before you bail out!'); return; }
-  const V = PCAR; P.inCar = null; P.x = V.x + Math.cos(V.h) * 1.8; P.z = V.z - Math.sin(V.h) * 1.8; P.yaw = V.h + Math.PI; P.pitch = 0;
-  collideCircle(P, .34, 0, 1.75); AU.engineSet(false); AU.sirenSet(false); camera.fov = VIDEO.fov; camera.updateProjectionMatrix(); camera.rotation.z = 0;
+  const V = PCAR; P.inCar = null; P.x = V.x + Math.cos(V.h) * 1.8; P.z = V.z - Math.sin(V.h) * 1.8; P.y = floorY(P.x, P.z, (V.y || 0) + .3); P.yaw = V.h + Math.PI; P.pitch = 0;
+  collideCircle(P, .34, P.y, P.y + 1.75); AU.engineSet(false); AU.sirenSet(false); camera.fov = VIDEO.fov; camera.updateProjectionMatrix(); camera.rotation.z = 0;
 }
 let camMode = 1;
 function updatePlayerCar(dt) {
@@ -1189,11 +1189,11 @@ function updatePlayerCar(dt) {
   const steerMax = .6 / (1 + Math.abs(V.v) * .05); V.steer = lerp(V.steer, st * steerMax + (G.spiked ? Math.sin(G.time * 19) * .06 : 0), Math.min(1, dt * 6));
   V.h += V.v / 2.8 * Math.tan(V.steer) * (hb ? 1.5 : 1) * dt;
   let fx = Math.sin(V.h), fz = Math.cos(V.h);
-  V.x += fx * V.v * dt; V.z += fz * V.v * dt;
+  V.x += fx * V.v * dt; V.z += fz * V.v * dt; vehHeightAt(V, dt); const vy0 = V.y || 0;
   let impact = 0, idx = 0, idz = 0;
   collideCircle.car = { v: V.v, h: V.h, V }; /* street furniture breaks away instead of stopping the car */
   for (const kk of [1.45, -1.45]) {
-    const p = { x: V.x + fx * kk, z: V.z + fz * kk }; const r = collideCircle(p, 1.0, 0, 1.4);
+    const p = { x: V.x + fx * kk, z: V.z + fz * kk }; const r = collideCircle(p, 1.0, vy0, vy0 + 1.4);
     if (r.hit) { V.x += p.x - (V.x + fx * kk); V.z += p.z - (V.z + fz * kk); const im = Math.abs(V.v * (fx * r.nx + fz * r.nz)); if (im > impact) { impact = im; idx = -r.nx; idz = -r.nz; } }
   }
   collideCircle.car = null;
@@ -1221,15 +1221,15 @@ function updatePlayerCar(dt) {
   if (camMode === 0) {
     // chase camera: pulled in toward the car when a wall or building is in the way, so it never ends up inside geometry
     const S_ = VSPEC[V.type] || VSPEC.sedan, back = 5.5 + S_.l * .65, up = 1.6 + (S_.cab ? Math.max(...S_.cab.map(p => p[1])) : 1.4);
-    let k = 1; for (let t = .25; t <= 1.001; t += .125) { const px = V.x - fx * back * t, pz = V.z - fz * back * t; if (pointSolid(px, up * t + .6, pz)) { k = Math.max(.22, t - .15); break; } }
-    const want = new THREE.Vector3(V.x - fx * back * k, Math.max(1.4, up * (.55 + .45 * k)), V.z - fz * back * k); camera.position.lerp(want, Math.min(1, dt * 6));
+    const vy = V.y || 0; let k = 1; for (let t = .25; t <= 1.001; t += .125) { const px = V.x - fx * back * t, pz = V.z - fz * back * t; if (pointSolid(px, vy + up * t + .6, pz)) { k = Math.max(.22, t - .15); break; } }
+    const want = new THREE.Vector3(V.x - fx * back * k, vy + Math.max(1.4, up * (.55 + .45 * k)), V.z - fz * back * k); camera.position.lerp(want, Math.min(1, dt * 6));
     if (pointSolid(camera.position.x, camera.position.y, camera.position.z)) camera.position.copy(want);
-    camera.lookAt(V.x + fx * 6, 1.2, V.z + fz * 6);
+    camera.lookAt(V.x + fx * 6, 1.2 + (V.y || 0), V.z + fz * 6);
   } else {
     // driver's eye point from this vehicle's own cabin (sedans sit low, vans and the SWAT truck high), behind the wheel
     const bump = Math.sin(G.time * 23) * Math.min(.006, Math.abs(V.v) * .0002) + (P.kick || 0) * .2, E = driverEye(V);
-    const ex = E.x != null ? E.x : .4; camera.position.set(V.x + fx * E.z + Math.cos(V.h) * ex, E.y + bump, V.z + fz * E.z - Math.sin(V.h) * ex);
-    camera.rotation.set(-.06 + P.pitch * .5, V.h + Math.PI + P.lookOff, -V.steer * Math.min(1, Math.abs(V.v) / 25) * .06);
+    const ex = E.x != null ? E.x : .4; camera.position.set(V.x + fx * E.z + Math.cos(V.h) * ex, E.y + bump + (V.y || 0), V.z + fz * E.z - Math.sin(V.h) * ex);
+    camera.rotation.set(-.06 + P.pitch * .5 + (V.pitch || 0), V.h + Math.PI + P.lookOff, -V.steer * Math.min(1, Math.abs(V.v) / 25) * .06);
   }
   updateCockpit(V, dt); P.kick = (P.kick || 0) * Math.pow(.001, dt); /* recoil/bumps fade in the car too (it used to pile up and lift the camera) */
   camera.fov = VIDEO.fov - (camMode ? 5 : 0) + Math.min(12, Math.abs(V.v) * .25); camera.updateProjectionMatrix();
@@ -1994,7 +1994,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive && !(typeof SL !== 'undefined' && SL.climb)) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof streetlifeTick === 'function') { streetlifeTick(dt); fistTick(dt); } if (typeof bankTick === 'function') bankTick(dt); if (typeof airportTick === 'function') airportTick(); if (typeof highwayTick === 'function') highwayTick(); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;

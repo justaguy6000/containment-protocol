@@ -1,0 +1,47 @@
+'use strict';
+// ======================================================================
+//  The Eastside Expressway: an elevated highway east of the city (x 1003–1017),
+//  9 m up on piers, running north–south from z −330 to 880, two carriageways
+//  with barriers and markings, long ramps down to the ground at both ends,
+//  and an interchange at the airport road (z 450): an off-ramp down to the
+//  road on the east side, an on-ramp up from it on the west, the road passing
+//  under the deck. Its own traffic loops the deck. Cars and people use the
+//  floor system (LEVELS/RAMPS), so you can drive or walk up.
+// ======================================================================
+const HWY = { x0: 1003, x1: 1017, z0: -330, z1: 880, y: 9, built: false, g: null };
+LEVELS.push([HWY.x0, HWY.z0, HWY.x1, HWY.z1, HWY.y]);
+RAMPS.push([HWY.x0, HWY.x1, HWY.z0, HWY.z0 - 95, HWY.y, 0], [HWY.x0, HWY.x1, HWY.z1, HWY.z1 + 95, HWY.y, 0]); /* end ramps */
+RAMPS.push([HWY.x1 + 1, HWY.x1 + 8, 360, 445, HWY.y, 0], [HWY.x0 - 8, HWY.x0 - 1, 455, 540, 0, HWY.y]); /* interchange: off east (south-bound down), on west */
+LEVELS.push([HWY.x1, 340, HWY.x1 + 9, 362, HWY.y], [HWY.x0 - 9, 538, HWY.x0, 560, HWY.y]); /* the slip-road joins */
+function buildHighway() {
+  if (HWY.built || !MAT.road) return; HWY.built = true; const g = new THREE.Group(); g.name = 'highway'; const prev = scene; scene = g;
+  try {
+    const conc = MAT.precast || MAT.concrete, Y = HWY.y, W = HWY.x1 - HWY.x0, cx = (HWY.x0 + HWY.x1) / 2, L = HWY.z1 - HWY.z0, cz = (HWY.z0 + HWY.z1) / 2, white = MAT.white, yel = MAT.yellow || MAT.hazard;
+    sbox(cx, Y - .9, cz, W, .9, L, conc, false, 8); sbox(cx, Y - .02, cz, W - .2, .04, L, MAT.road, false, 10); /* deck + asphalt */
+    for (let z = HWY.z0 + 6; z < HWY.z1; z += 12) for (const lx of [cx - 3.5, cx + 3.5]) sbox(lx, Y + .01, z, .15, .01, 5, white, false); /* lane dashes */
+    sbox(cx, Y + .01, cz, .2, .01, L, yel, false); /* median line */
+    const rail = (x, z0, z1, y0) => { sbox(x, y0, (z0 + z1) / 2, .45, 1.05, z1 - z0, MAT.jersey || conc, false, 4); solid(x - .23, y0, Math.min(z0, z1), x + .23, y0 + 1.05, Math.max(z0, z1)); };
+    rail(HWY.x0 + .2, HWY.z0, 538, Y); rail(HWY.x0 + .2, 560, HWY.z1, Y); rail(HWY.x1 - .2, HWY.z0, 340, Y); rail(HWY.x1 - .2, 362, HWY.z1, Y); /* gaps where the slip roads join */
+    for (let z = HWY.z0 + 15; z < HWY.z1; z += 30) { if (Math.abs(z - 450) < 14) continue; sbox(cx, 0, z, 3, Y - .9, 2, conc, true, 4); sbox(cx, Y - 1.6, z, W - 1, .8, 2.4, conc, false, 4); } /* piers, clear of the road below */
+    /* ramps: inclined slabs with stepped side rails */
+    const ramp = (x0, x1, zA, zB, yA, yB) => { const len = Math.hypot(zB - zA, yB - yA), ang = Math.atan2(yB - yA, zB - zA), mx = (x0 + x1) / 2, mz = (zA + zB) / 2, my = (yA + yB) / 2;
+      const gm = new THREE.BoxGeometry(x1 - x0, .6, len); gm.rotateX(-ang); sgeo(gm, conc, mx, my - .32, mz); const ga = new THREE.BoxGeometry(x1 - x0 - .2, .04, len); ga.rotateX(-ang); sgeo(ga, MAT.road, mx, my, mz);
+      const n = Math.ceil(Math.abs(zB - zA) / 6); for (let i = 0; i < n; i++) { const za = zA + (zB - zA) * i / n, zb = zA + (zB - zA) * (i + 1) / n, ya = Math.min(yA, yB) + Math.abs(yB - yA) * Math.min(i, n - i - 1) / n, yy = yA + (yB - yA) * (i + .5) / n;
+        for (const rx of [x0 + .2, x1 - .2]) solid(rx - .2, yy - .2, Math.min(za, zb), rx + .2, yy + 1, Math.max(za, zb)); }
+      for (let z = Math.min(zA, zB) + 10; z < Math.max(zA, zB) - 4; z += 20) { const t = (z - zA) / (zB - zA), yy = yA + (yB - yA) * t; if (yy > 2.5) sbox(mx, 0, z, 2, yy - .6, 1.6, conc, true, 4); } };
+    ramp(HWY.x0, HWY.x1, HWY.z0, HWY.z0 - 95, Y, 0); ramp(HWY.x0, HWY.x1, HWY.z1, HWY.z1 + 95, Y, 0);
+    ramp(HWY.x1 + 1, HWY.x1 + 8, 360, 445, Y, 0); ramp(HWY.x0 - 8, HWY.x0 - 1, 455, 540, 0, Y);
+    sbox(HWY.x1 + 4.5, Y - .9, 351, 9, .9, 22, conc, false, 4); sbox(HWY.x0 - 4.5, Y - .9, 549, 9, .9, 22, conc, false, 4); /* slip-road joins */
+    for (const [x, z, t, ry] of [[cx, HWY.z0 + 40, 'EASTSIDE EXPWY · NORTH', 0], [cx, HWY.z1 - 40, 'EASTSIDE EXPWY · SOUTH', Math.PI], [HWY.x1 - 1, 300, 'EXIT 4 · AIRPORT ↘', 0]]) { sbox(x, Y + 5.2, z, W + 1, .6, .3, MAT.dsteel || MAT.dark, false); sign(t, x, Y + 4.6, z + (ry ? -.2 : .2), ry, 7, 1, '#1b6b3a', '#ffffff'); }
+    /* the ground roads to the ramp feet */
+    sbox(cx, -.06, HWY.z0 - 130, W, .12, 70, MAT.road, false, 10); sbox(cx, -.06, HWY.z1 + 130, W, .12, 70, MAT.road, false, 10);
+    flushBatches(g);
+  } finally { scene = prev; }
+  scene.add(g); HWY.g = g;
+  if (typeof MAPR !== 'undefined') MAPR.push([HWY.x0, HWY.z0, HWY.x1, HWY.z1, '#3a4048']);
+  /* its own traffic: two lanes, turning round on the deck ends */
+  const lane = [[1006.5, HWY.z1 - 12], [1006.5, HWY.z0 + 12], [1013.5, HWY.z0 + 12], [1013.5, HWY.z1 - 12]];
+  for (let i = 0; i < 6; i++) { try { const V = makeVehicle(pick(['sedan', 'sedan', 'suv', 'van']), pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0x6d7378, 0xe8e8e6])); V.path = new Path(lane, 10, true); V.s = i * V.path.len / 6; V.spd = rand(22, 28); V.cur = V.spd; V.traffic = true; V.elev = true; V.y = HWY.y;
+    const p = V.path.at(V.s); V.x = p.x; V.z = p.z; V.h = p.h; placeVehicle(V); VEH.push(V); TRAFFIC.push(V); HWY.cars = (HWY.cars || []).concat(V); } catch (e) { console.warn('hwy car', e); } }
+}
+function highwayTick() { if (!HWY.built) { if (G && MAT.road && ASSETS.veh && Object.keys(ASSETS.veh).length) buildHighway(); return; } const [px, pz] = playerXZ(); const on = Math.hypot(px - 1010, pz - 275) < 1100 && !(typeof INTERIOR !== 'undefined' && INTERIOR.on); HWY.g.visible = on; for (const V of HWY.cars || []) V.g.visible = on; }
