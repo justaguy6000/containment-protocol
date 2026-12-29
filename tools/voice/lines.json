@@ -121,5 +121,24 @@
   "You're under arrest!",
   "Pull over! Pull over now!",
   "Taser, taser, taser!"
+ ],
+ "crashed": [
+  "Are you kidding me?!",
+  "My car! Look at my car!",
+  "What the hell is wrong with you?!",
+  "Did you even look?!",
+  "You just hit my car!",
+  "I'm calling my insurance. And the cops.",
+  "Oh, come on!",
+  "Are you drunk?!"
+ ],
+ "crashwitness": [
+  "Whoa! Did you see that?",
+  "Oh my God! Are they okay?",
+  "That was a bad one.",
+  "Somebody call an ambulance!",
+  "Holy crap!",
+  "They came out of nowhere!",
+  "Jesus, that was loud."
  ]
 }

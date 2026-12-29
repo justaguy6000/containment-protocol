@@ -1,0 +1,5031 @@
+[
+{
+"t": "What the hell was that?!",
+"who": [
+"You"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "\"Two days ago a truck bomb went off at Kessler and Fifth. Half of downtown is gone. Whatever was in that truck was carrying what your robbers took from Helix \u2014 people are turning. We've walled off everything past the avenue.\"",
+"who": [
+"Captain Reyes"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "\"What do you need from me?\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Captain Reyes",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"The cure team needs the original strain \u2014 a reference vial in the Helix vault. You know that building better than any of my people. Get in, get the vial, get it back to my checkpoint.\"",
+"who": [
+"Captain Reyes",
+"PLAYER"
+],
+"kind": [
+"dlg",
+"player"
+]
+},
+{
+"t": "\"Where's the checkpoint?\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Where the avenue crosses into downtown, east of here. Sergeant Okafor will suit you up. Hazmat suit, a weapon, a radio. Don't get bitten \u2014 more than a few bites and you're one of them.\"",
+"who": [
+"Captain Reyes",
+"PLAYER"
+],
+"kind": [
+"dlg",
+"player"
+]
+},
+{
+"t": "\"I'll do it.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Leave the ward and head to the checkpoint.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Leave the ward, then walk to the army checkpoint at the edge of downtown.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Give me a minute.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"You got it? Then what are you standing here for \u2014 bring it in!\"",
+"who": [
+"Sgt. Okafor"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "\"Vault's in the basement of the Helix building. Shoot them in the head.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Radio's on channel 4. We'll hear you.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Don't let them grab you. If they do, fight.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Okay.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"You're the guard from Helix. Suit up \u2014 hazmat, mask, gloves. Then pick your weapon. Everyone gets a sidearm, a medkit and a radio.\"",
+"who": [
+"Sgt. Okafor"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "\"Give me a second.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Sidearm?\"",
+"who": [
+"Sgt. Okafor"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Glock 17",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": ".357 revolver (hits hard, 6 rounds)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Gate's open. The Helix building is south-west \u2014 through downtown and past the market. Bring that vial back here. Good luck.\"",
+"who": [
+"Sgt. Okafor"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Okafor here. Drones show movement all over Kessler. They hunt by sound \u2014 keep your shots short.",
+"who": [
+"Radio \u2014 Checkpoint 1"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "You sound bad. Get that vial here \u2014 if you turn, we'll still need it.",
+"who": [
+"Radio \u2014 Checkpoint 1"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "We see your beacon moving. Every one of them in that building just heard you. RUN.",
+"who": [
+"Radio \u2014 Checkpoint 1"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "\"Please\u2026 please, just take it and go.\"",
+"who": [
+"Teller"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "\"Welcome to First City. Deposits, withdrawals, a new account?\"",
+"who": [
+"Teller"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Leave.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Just looking around.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"How safe is your vault?\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Three feet of steel and a time lock. Only the manager's card opens it after hours. Why do you ask?\"",
+"who": [
+"PLAYER",
+"Teller"
+],
+"kind": [
+"dlg",
+"player"
+]
+},
+{
+"t": "\"No reason.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "All units: 211 in progress at First City Bank, Civic District. Armed suspect inside.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hey, who are you here to see?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Morning! You got an appointment, or are you here about the job?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "You need a visitor pass? Who's it for?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Sorry, are you a delivery? Packages go on the cart.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"I'm here for a meeting.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Ight, sign in here. Take the lifts up \u2014 floor two, they'll meet you.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Sure, grab a pass. Lifts are through the barriers.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Thanks.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Is there any office space for rent?\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "We've got a suite on the top floor. Leasing office is open nine to five \u2014 I can take your number?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Everything's leased right now, sorry. Try the tower on Grand Ave.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Just dropping something off.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Never mind.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Lift's open \u2014 sweep the floor!",
+"who": [
+"Police"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "I'm hit! I'm hit in the leg \u2014 I can't run! I need help over here!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Switch? Not a chance. That desk chair wrecks my back. I'll cover you five minutes, max.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "I'm on break. Ask Ramirez \u2014 or switch shifts with me properly and I'll take the desk.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "I'm glued to these screens,",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": ". Ask Ramirez.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "No. Your post is the front desk. If you need a break, get one of the guards to cover you \u2014 on the record.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Not now!",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Goodbye.",
+"who": [
+"PLAYER",
+"TALK_REG"
+],
+"kind": [
+"player",
+"table"
+]
+},
+{
+"t": "I'm already covering you. Go!",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Again? Give me a minute to breathe first.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Fine, but make it quick, I will only cover you for 5 minutes.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Thanks, I owe you.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "We already switched. Go do your rounds \u2014 and don't leave the building.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Sure, I could use a desk shift. I'll take the front, you take interior patrol. Just don't leave the building \u2014 Whitfield watches the cameras.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Deal.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Press to talk.",
+"who": [
+"Radio \u2014 channel 2 (Operations)"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Control, there's a suspicious vehicle at the front entrance.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "I'm looking at the cameras. There's nothing out there. Quit cluttering the channel.",
+"who": [
+"Whitfield"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "We copy, units are already rolling.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Control, we need more units in here now!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "They're on the way. Hold on!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Units are already following you.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Dispatch, I have the safehouse. Requesting units to follow me in.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Copy. Three units forming up on your position. Lead the way.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "AAAH! My leg!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "I'm hit! I'm hit!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Aaagh \u2014 help me!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "I can't move!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Medic! MEDIC!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Excuse me!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Watch it.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hey \u2014 careful.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Personal space, Officer.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Check your fire! Friendly!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hey! I'm on your side!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Watch your fire!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Aaah! He shot me!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Help! Somebody help!",
+"who": [
+"Driver",
+"PANIC_LINES"
+],
+"kind": [
+"say",
+"table"
+]
+},
+{
+"t": "Why?!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Response team moving out of the security office. Weapons free on the shooter.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Police tactical units are on site. Suspect is armed \u2014 use lethal force if needed.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "More units inside. Find him.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Suspect in custody at the Kessler roadblock.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "I have it! Moving out!",
+"who": [
+"Robber"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Nice try. Hands behind your back!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Drop the weapon! Hands where I can see them!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hands up! Don't you move, hero!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "On your knees! Hands on your head \u2014 now!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Get down! Down on your knees!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Don't resist. Face down!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Zip-tie him.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Stop resisting!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Ugh\u2014!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Agh!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Stay down, hero. Nobody's coming for you.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Walk. Nice and slow. Car's out front.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Leave him. Get the case \u2014 we're moving!",
+"who": [
+"Gunman"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "SWAT unit 4 joining the pursuit. Air-1 is overhead.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "SWAT unit 4 joining the pursuit.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Spikes deployed \u2014 he hit them! Box him in!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Driver! Turn off the engine and show me your hands! NOW!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Five minutes are up. I'm not getting written up for you.",
+"who": [
+"Ramirez"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Go on, chase him! What are you doing in here?!",
+"who": [
+"Officer"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Shots fired! Everyone out through the west exit! Security, hold them off!",
+"who": [
+"Whitfield"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Tactical team, gear up \u2014 we're going down the stairs! Move, move!",
+"who": [
+"Lt. Ortega"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "First units on scene! Moving in.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Tactical team is inside. Push them back!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Another vehicle out front \u2014 more of them coming in!",
+"who": [
+"Bishop"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "We've lost contact with every unit inside\u2026",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "All units, pursuit eastbound on Kessler. Three black SUVs. Suspects are armed. SWAT and Air-1 are joining.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Suspect vehicle is disabled! Units boxing it in!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "We're boxed in by traffic on Kessler! Suspects went through the alley \u2014 we've lost visual!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Got them \u2014 Harlan Yard Auto & Salvage, northwest corner of the city. Three black SUVs in the yard.",
+"who": [
+"Bishop"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Who the hell is that?! Get him!",
+"who": [
+"Gunman"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Door open! Going in!",
+"who": [
+"SWAT"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Tip: your pistol is holstered \u2014 press 2 to draw, 3 to holster \u00b7 Q radio \u00b7 E interact \u00b7 M map \u00b7 G surrender",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Morning! Badge visitors in, badge visitors out. That's my whole life.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Any visitors today?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Two contractors for the HVAC this afternoon. Nobody else on the list.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "A courier tried to deliver flowers to \"the virus.\" I sent him away.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Seen anything odd out front?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There was a black SUV idling across the street yesterday. Probably nothing.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Somebody kept photographing the gate on Tuesday. Bishop has it on tape.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Officer. Don't touch the incubator, and we'll get along fine.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "How is the research going?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "We finally have a stable pseudovirus for the K-7 spike. Antibody screens start next week.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Slowly. Science is ninety percent failed controls.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Seen anything suspicious?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "A \"fire inspector\" asked me which freezer holds the master stock. No badge. I told Whitfield.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Only Pike's lunch. It has been in the fridge since March.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What exactly is in the vault?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The only live culture of K-7 in the country. Airborne, about 60 percent fatal untreated. Hence you.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Enough to end a city, if somebody aerosolized it. So please stay awake out there.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ah, the muscle. Hola. Coffee is in the break room, not here.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Sequencing run finished overnight. No new mutations, thank God.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm writing a grant. It's the scariest thing in this building.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My badge got cloned last month. IT says it's fixed. IT always says it's fixed.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There was a van parked by the generators at 3 a.m. Night shift said it was a contractor.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Is the vault really safe?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Level 4 keycard, a steel door, and you people. It should be.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Safe from accidents, yes. From people with guns? That's your department.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hello, Officer. Are you here to escort a sample, or to chat?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The rapid test works. Twelve minutes, ninety-eight percent sensitivity. I want a medal.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Validating our PCR panel against the K-7 reference. Boring. Vital.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Someone asked our shipping department when the next vault transfer is. Odd question.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nothing in here. Out front, ask Bishop. He watches everything.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Any advice for a guard?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "If the alarm goes, don't be a hero alone. Wait for backup.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Know where the cover is. Our lab benches are steel-cored.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Oh, hey. Am I in trouble? I swear the fridge thing wasn't me.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What are you working on?",
+"who": [
+"ANNEX_TALK",
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Aliquoting. Four hundred tubes. Kill me now. Figuratively.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Calibrating pipettes. The glamour of science.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "A guy at the bar asked me where I worked and how much the \"bug\" was worth. I left.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The back fence has a cut near the generators. I reported it, I think.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "How do I get into the vault?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Level 4 clearance. Even I can't go in. You'd need to be a lieutenant or something.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You don't. Nobody does. That's the point.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "(muffled through the suit) Can't shake hands, sorry. Positive pressure.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What is it like in here?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hot, loud, and slow. Every move is deliberate. You get used to it.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Like scuba diving in a hospital.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "How dangerous is K-7?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "R-naught near 4, airborne, survives on surfaces for days. Released downtown, it would be catastrophic.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Dangerous enough that if it leaves this building, we start counting bodies.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Anything I should watch for?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Anyone who walks toward this room without a suit is either lost or a threat.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Vault extraction takes time. If someone breaks in, that's your window.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hi. Mind the frost, the floor gets slippery.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What do you keep in here?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Minus-eighty freezers, liquid nitrogen dewars, ten years of samples.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Backups of everything, except the K-7 master stock. That's in the vault.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Inventory showed one K-7 inactivated aliquot unaccounted for. Turned out to be a typo. Probably.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nope. It's minus eighty in here. Even criminals have limits.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Oh! Hi! Want some coffee? It's terrible, but it's free.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "How's the internship?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I mostly wash glassware. But I got to see the BSL-4 suits up close!",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Dr. Chen yelled at me once. It was educational.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "A guy on the bus asked if this was \"the plague lab.\" I said no. Was that right?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ramirez keeps eating my donuts. Does that count?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Kim. We're on standby up here.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What's SWAT doing on site?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Federal requirement for a BSL-4. We're the on-site tactical response.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Waiting. It's ninety-nine percent waiting.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Walsh. Don't touch the rifles.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Quiet day?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "So far. Keep it that way, Officer.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Grant. I open doors for a living.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Any advice?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "If it goes loud, get to cover and call it in. We'll be down in under a minute.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ruiz. I cover the stairwell.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Can you see the entrance from here?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Through the curtain wall, yes. Clean angle on the lot.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Becker. Checking the gear.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What's in the armory up here?",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Carbines, shields, breaching tools. Not for security, sorry.",
+"who": [
+"TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Pull your car up next to the pump first.",
+"who": [
+"\u0000 \u2014 pump"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "The tank is already full.",
+"who": [
+"\u0000 \u2014 pump"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "$10 of Regular",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "$20 of Regular",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hot dog \u2014 eat it now ($2.49)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "hot dog",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hot dog \u2014 wrap it to go ($2.49)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Nachos \u2014 to go ($3.29)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Leave it",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Nobody is behind the counter.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Whoa whoa whoa \u2014 put that away, man!",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Please \u2014 put that away. I don't want any trouble.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Holster it.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "You heard about the lab, right? Cops been in here all day buying coffee.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Only the news about the Helix Institute. The police have been in all day.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Log off.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "My eyes! What the hell?!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hey! What is wrong with you?!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "*cough* *cough* Stop it!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "My eyes! Are you crazy?!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Fire alarm activation at the Helix Institute. Evacuating civilians to the muster point.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "What's good today?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Waffles. Always the waffles. The bacon's also criminal.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Bacon and eggs, six bucks, and I'll put an extra egg on it if you don't tell Whitfield.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Busy day?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Lunch rush is the SWAT team. They eat like twelve people.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Quiet. Okafor has been nursing the same coffee for an hour.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Coffee any good?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "It's two dollars and it's hot. Pick one.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Best coffee on campus. Low bar, I know.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Anything weird today?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Somebody asked if the soda machine takes Bitcoin.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "A guy in a black SUV was parked on the side street for an hour. Bought nothing.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "How's the food?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Honestly? Better than the cafeteria at the CDC.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Waffles are dangerous. I've had three this week.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Long day?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Twelve hours in a positive-pressure suit. This sandwich is the best thing that's happened to me.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "How's accounts?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The caf\u00e9 makes money. The lab spends all of it. Every month.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Air handler on the roof keeps tripping. Third visit this month.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Just the ductwork. Your caf\u00e9 smells amazing, by the way.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Got a visitor badge?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Right here. Priya at reception signed us in this morning.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Everything alright?",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Fine, fine. Somebody asked me if I came in the black SUV out front. I drive a van.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Just replacing filters. You guys go through a lot of filters.",
+"who": [
+"ANNEX_TALK"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Please\u2026 help me\u2026",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "I can't feel my leg\u2026 help\u2026",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Call an ambulance\u2026 please\u2026",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "You need an IFAK on your belt.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Thank you\u2026 thank you.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"dlg",
+"player"
+]
+},
+{
+"t": "Everyone's on edge. Watch your back.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Dispatch flagged a black SUV in the area. If you see it, call it in.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Still raining, ugh.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "And still raining.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Hm? Yes?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Oh \u2014 hello.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Can I help you?",
+"who": [
+"PLAYER",
+"TALK_OPEN"
+],
+"kind": [
+"player",
+"table"
+]
+},
+{
+"t": "Officer.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "What do you need?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hi.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Yes?",
+"who": [
+"PLAYER",
+"TALK_OPEN"
+],
+"kind": [
+"player",
+"table"
+]
+},
+{
+"t": "Oh, hello.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Black SUV stopping out front \u2014 doors are opening \u2014 masked men with rifles! They're coming for the entrance!",
+"who": [
+"Gate post"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Drop 50\u00a2 in. Who do you call?",
+"who": [
+"Payphone"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "911 \u2014 Police (report a crime or turn yourself in)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "911 \u2014 Ambulance (send paramedics here)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Helix Institute front desk",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "City Cab Co. (a cab to anywhere, $20)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hang up",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"911, what's your emergency?\"",
+"who": [
+"911 \u2014 Police"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "\"This is",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": ". I want to turn myself in.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"There's been a crime here.\"",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "We're sending a patrol car to your location.",
+"who": [
+"Dispatch",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "Prank call",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Calling 911 for no reason is a crime, caller. This line is recorded.",
+"who": [
+"Dispatch",
+"PLAYER"
+],
+"kind": [
+"player",
+"say"
+]
+},
+{
+"t": "a hoax 911 call",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Paramedics are on their way. Stay on the line if you can.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Dispatch, nobody at the scene. Returning to Mercy General.",
+"who": [
+"Paramedic"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hold still\u2026 okay, you're good to walk. Take it easy.",
+"who": [
+"Paramedic"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "\"City Cab, where to? Flat fare $20.\"",
+"who": [
+"City Cab Co."
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Not enough money for the cab.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Sorry, we don't pick up near police activity.\" *click*",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Never mind",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Come on, come on!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Open! OPEN!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hurry!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Please don't shoot me! Please!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Okay, okay! Whatever you want!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "I have a family \u2014 please!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Talk to me. What do you need to end this?",
+"who": [
+"Negotiator"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Release the hostage and walk out with your hands up.",
+"who": [
+"Negotiator"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Thank you\u2026 oh God\u2026",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Help! HELP!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Please\u2026",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "I can't breathe\u2026",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Just let me go, I won't say anything.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "You don't have to do this.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hold your fire! Hostage!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Let them go!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "No shot, no shot!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Drop the weapon and let them go!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Take it\u2026 just don't hurt me\u2026",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Please\u2026 that's all I have\u2026",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Noise complaint \u2014 a neighbour reports someone kicking in a door. Units responding.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Police! Nobody move!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Police department \u2014 show me your hands!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Clear the floor! Go, go!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "He's got a gun!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Oh my God, oh my God!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Run! RUN!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Somebody call 911!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Get down!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"say",
+"table"
+]
+},
+{
+"t": "Shots fired! Get out!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Please, I have kids!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Move, move, move!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Is anyone hurt?!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Get away from the windows!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Where's the exit?!",
+"who": [
+"PANIC_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Morning.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Oh \u2014 good morning.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hi. Coffee hasn't kicked in yet.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hi there.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hello.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hm?",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Evening.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Long day, huh?",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hi \u2014 heading home?",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "It's late. What do you want?",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You scared me.",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hi\u2026 do I know you?",
+"who": [
+"TALK_OPEN"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Did you see the traffic on Kessler this morning? Gridlock.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My landlord raised the rent again. Third time in two years.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I keep meaning to try that taco place on the corner.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They're digging up the road outside again. Every summer.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Someone's been parking in front of the hydrant all week.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I swear the buses run on a different clock in this city.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My sister just moved downtown. She pays twice what I do for half the space.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Have you seen the new tower going up? Sixty floors, apparently.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I lost my keys twice this week. I'm losing it.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The diner on Fifth has the best pie. Don't tell anyone.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "This rain is not letting up.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Forgot my umbrella. Of course.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The gutters on this street flood every time.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I just want to get home.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The street lights on my block have been out for a week.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nobody should be out this late.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The lift's been slow all week.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Someone on four plays drums at midnight.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The super still hasn't fixed my radiator.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Package thieves took my delivery again.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Our neighbour keeps cooking fish. Every. Night.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Quarterly reviews. Kill me.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The coffee machine on this floor is broken again.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Another meeting that could have been an email.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My manager wants the report by five. It's four forty.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They moved us to open plan. I can hear everyone chew.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The pool closes at ten, if you were wondering.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Room service took an hour. An hour.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm only here for the conference.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The view from the corner suites is supposed to be incredible.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Is it true there's a virus lab around here? Creepy.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My cousin works security at the Helix place. Won't tell me anything.",
+"who": [
+"TALK_SMALL"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nothing unusual. Quiet day.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Can't say I have.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There was an ambulance on the corner earlier, but that's it.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I heard sirens all over the district.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Somebody said there was shooting a few blocks over.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The police have been stopping people. Something happened.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You heard about the Helix Institute? Armed men, in broad daylight.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They're saying the robbers got away with something from that lab.",
+"who": [
+"TALK_NEWS"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Pull over!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Stop the vehicle!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Hey! Stop that car!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Shots fired at officers! Weapons free!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "On the ground!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Taser, taser, taser!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Police! Stop right there!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Get on the ground!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Stop! You're under arrest!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Don't make me tase you!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "What can I get you?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hi! Anything else?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Card or cash?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Not in my store!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Get out! I'm armed!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "You picked the wrong shop!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Okay, okay! Take it!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Please don't shoot!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "It's all yours, just go!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Let's see what you've got. No questions asked\u2026 mostly.",
+"who": [
+"Lucky Pawn"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "You've got nothing I want. Come back with phones, laptops, jewellery, guns.",
+"who": [
+"Lucky Pawn"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Noted. We'll keep a car closer to the institute \u2014 if anything happens, backup will be faster.",
+"who": [
+"Desk Sgt."
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Fill in this form and someone will call you. Probably.",
+"who": [
+"Desk Sgt."
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Hospital's two blocks east, gun store's next door west. Downtown is north-east.",
+"who": [
+"Desk Sgt."
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Civic District precinct. How can I help?",
+"who": [
+"Police front desk"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "You look fine to me. Next!",
+"who": [
+"Mercy General \u2014 reception"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Not enough money.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Treated. Good as new.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Not now.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "All units, a marked unit has been stolen!",
+"who": [
+"Radio"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Someone is behind the wheel.",
+"who": [
+"Vehicle"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Locked. Nobody around\u2026 probably.",
+"who": [
+"Vehicle"
+],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Hey! That's my car!",
+"who": [
+"Driver"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Take it, just don't hurt me!",
+"who": [
+"Driver"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "You picked the wrong guy.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Back off! I said back off!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "You want to do this? Fine.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "You want to go? Let's go!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Oh, you're gonna regret that.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Come on then!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "What the hell is your problem?!",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Somebody stop him! He took my car!",
+"who": [
+"Driver"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Call the police!",
+"who": [
+"Driver"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Sorry, your card was declined.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "Here's your receipt. Have a good one.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "You're all set. Thanks for shopping at BEH.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "That's everything. Have a nice day.",
+"who": [],
+"kind": [
+"say"
+]
+},
+{
+"t": "All units, we have lost the suspect. Resume patrol and keep your eyes open.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "All units: credible bomb threat downtown. Get off the streets and away from windows \u2014 NOW.",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Intercepted chatter from the suspects. Something about \"the delivery\" in one minute. Move now!",
+"who": [
+"Dispatch"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Mornin'.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yo.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hey, what's up?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ugh, too early for this.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Mm? Oh, hey.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yeah?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Sup.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hey man.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What's good?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hm? Oh, hey.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yo, what's up?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ayy, evening.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hey \u2014 long day, huh?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "What's up?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Bro, it's late.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Uh\u2026 hey?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You good?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yo, you scared me.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Traffic on Kessler was straight up gridlock this morning.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My landlord raised the rent AGAIN. Third time, man.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I keep meaning to hit that taco truck on Fifth.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They're digging up the road again. Every. Summer.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Somebody's been parked on the hydrant all week, lol.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Buses in this city run on vibes, I swear.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My sister moved downtown. Pays double for half the space. Wild.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You seen that new tower going up? Like sixty floors.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Lost my keys twice this week. I'm cooked.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The diner on Fifth? Best pie. Don't tell nobody.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Gas is like four bucks now. Insane.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm just tryna get home, man.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My phone's at 2%. Pray for me.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "You ever just walk around to clear your head? Same.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "This city never shuts up, huh.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Bro I been on hold with the cable company for an hour.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yeah \u2014 the gas prices. Daylight robbery.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nah.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nah, not really.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hmm\u2026 nah.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Bro, a guy was yelling at a pigeon earlier. Does that count?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nah, same old same old.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Unusual? In this city? Everything's unusual.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Some dude was jogging in a full suit. In a SUIT.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Cops been everywhere today, idk why.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Honestly? My landlord being nice. That was weird.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nah, just the usual chaos.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I mean\u2026 maybe, like, this weird-ahh black SUV? Kept circling the block.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yeah, actually \u2014 black SUV, tinted windows, parked outside the lab for like an hour.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Some guys in a black SUV were taking pics of the Helix gate. Sus.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yeah bro, sirens all day. Something went down.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Cops are stopping everybody. Wild.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Heard there was shooting a few blocks over. I'm staying in.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Helicopter's been circling for like an hour.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yo, you hear about the Helix lab? Dudes with rifles, in broad daylight!",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They say the robbers took something outta that lab. Creepy.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My cousin said the whole lab went on lockdown. Crazy.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "That taco truck on Fifth, no cap.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Burger Barn. Don't overthink it.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Honestly? Gas station hot dogs hit different at 2am.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Slice House. Get the pepperoni.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Cluck Shack if you're broke, the diner if you're not.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ight, later.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Peace.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Take it easy.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yeah, see ya.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Ight, bet.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good morning.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Morning. Can I help you?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good morning \u2014 lovely day, isn't it?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good afternoon.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hello. Can I help you?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Yes? How can I help?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Excuse me \u2014 yes?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good evening.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Evening. Is everything all right?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good evening. Heading home?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good evening. It's rather late.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Hello. Is something the matter?",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Oh \u2014 you startled me.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The traffic on Kessler Avenue was dreadful this morning.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "My rent has gone up again. Third time in two years.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I've been meaning to try the new restaurant on the corner.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They're resurfacing the road again, I see.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The buses have been terribly unreliable lately.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Have you seen the new tower they're building? Sixty floors, I'm told.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The diner on Fifth Street does a wonderful pie.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Fuel prices are simply absurd at the moment.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I do enjoy a walk at this time of day.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The city has changed a great deal in the last few years.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm on my way to a meeting, I'm afraid.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "They say it may rain later.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Now that you mention it, the petrol prices have been outrageous.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "No, I can't say I have.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Not particularly, no.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Nothing out of the ordinary, I'm afraid.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There have been a great many police cars about today.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Only the traffic, which is always unusual in its awfulness.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "No \u2014 although the street lights on my road have been out all week.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm afraid not. I keep to myself.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Well \u2014 there was a black SUV parked across the street for quite some time. I thought it odd.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "A black SUV has been circling the block. The same one, I believe.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Some men in a dark SUV were photographing the Helix building. I assumed they were surveyors.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I heard sirens throughout the district. I believe something serious has happened.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The police have been stopping people. I would be careful.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There's been a helicopter overhead for some time.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Have you heard about the Helix Institute? Armed men, in broad daylight. Shocking.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I understand the robbers took something from that laboratory. Most unsettling.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The news says the institute is under investigation.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The diner on Fifth Street is very good.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "There's a pleasant caf\u00e9 on the corner \u2014 Bean There, I think it's called.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "I'm partial to the Slice House myself.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "The Copper Kettle does a decent lunch.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Good day to you.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Take care.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Have a pleasant evening.",
+"who": [
+"TALK_REG"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "It's a long climb. Which floor?",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Which floor?",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Stay here.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Elevator's open \u2014 clear this floor!",
+"who": [
+"SWAT"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Manager's office",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Locked. A nameplate, a frosted window, a cheap lock.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Locked. You can hear the air conditioning inside.",
+"who": [],
+"kind": [
+"dlg"
+]
+},
+{
+"t": "Locked. A television is on somewhere inside.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Locked. A welcome mat, a deadbolt.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Locked. It smells like someone is cooking.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "\"Who is it?\" Someone is home.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "No answer.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Pry it open with the crowbar (3 s, a loud crack)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Pick the lock with your pick set (quiet, about 3 s)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Pick the lock (quiet, about 6 s \u2014 don't move)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Kick it in (fast, loud \u2014 may take a few kicks)",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Walk away.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Get out of my home!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "I have a gun! GET OUT!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Wrong apartment, buddy!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Please! Take whatever you want!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "Don't hurt me!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "I'm calling the police!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "I want to move out.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Ight. Leave the keys on the counter.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"dlg",
+"player"
+]
+},
+{
+"t": "Come back when you got the money.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "That's first month up front, friend.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Fine.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Sign in, then. Who you seeing?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Ight, don't make a mess.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Visitors till ten, then you're out.",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hey there \u2014 you need a room tonight?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Evening! Checking in, or you want a room?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Welcome to the Grand Helix. Looking for a room?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Hi, hi. Room for one?",
+"who": [
+"PLAYER"
+],
+"kind": [
+"player"
+]
+},
+{
+"t": "Who are you?! Get out!",
+"who": [
+"Resident"
+],
+"kind": [
+"say"
+]
+},
+{
+"t": "It's locked.",
+"who": [
+"LOCKED_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Locked tight. It won't budge.",
+"who": [
+"LOCKED_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Bolted from the inside.",
+"who": [
+"LOCKED_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "It rattles in the frame, but it's not opening.",
+"who": [
+"LOCKED_LINES"
+],
+"kind": [
+"table"
+]
+},
+{
+"t": "Not a chance. It's solid steel.",
+"who": [
+"LOCKED_LINES"
+],
+"kind": [
+"table"
+]
+}
+]

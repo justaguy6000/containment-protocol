@@ -1,0 +1,24 @@
+name: voices
+on: workflow_dispatch
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: kmodel, key: kokoro-v1.0 }
+      - name: Kokoro model (Apache-2.0)
+        run: |
+          mkdir -p kmodel; cd kmodel
+          [ -f kokoro-v1.0.onnx ] || curl -sL -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -f voices-v1.0.bin ] || curl -sL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+      - run: pip install -q kokoro-onnx soundfile numpy && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Voice shard ${{ matrix.shard }}
+        run: python3 tools/voice/kokoro_build.py kmodel out ${{ matrix.shard }} 6
+      - uses: actions/upload-artifact@v4
+        with: { name: 'voices-${{ matrix.shard }}', path: out/ }
