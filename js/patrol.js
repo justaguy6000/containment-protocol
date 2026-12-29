@@ -176,4 +176,59 @@ function carHitsPeople() {
     else recklessEvent(killed ? 'killped' : 'hitped');
   }
 }
-function streetTick(dt) { signalsTick(dt); patrolTick(dt); recklessTick(dt); vehiclesHitPlayer(); carHitsPeople(); }
+function streetTick(dt) { signalsTick(dt); patrolTick(dt); recklessTick(dt); vehiclesHitPlayer(); carHitsPeople(); vehicleSeparation(dt); knockedTick(dt); driversTick(dt); }
+// ---------- someone behind the wheel: a small pool of seated people, moved into the nearest moving cars ----------
+const DRIVERS = { pool: [], t: 0 };
+function driverFor(cop) {
+  let D = DRIVERS.pool.find(d => !d.V && d.cop === cop); if (D) return D; if (DRIVERS.pool.length >= 6 || !ASSETS.avatars) return null;
+  const names = Object.keys(ASSETS.avatars).filter(n => !/Police|Swat|Soldier/i.test(n)); const look = cop ? LOOKS.police : LOOKS.civilian;
+  let m = null; try { m = makeAvatar(cop && ASSETS.avatars.Police_01 ? 'Police_01' : pick(names), Object.assign({}, look, { gun: null })); } catch (e) { return null; }
+  m.g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } }); setAvState(m, 'sit'); scene.add(m.g); m.g.visible = false;
+  D = { m, V: null, cop }; DRIVERS.pool.push(D); return D;
+}
+function driversTick(dt) {
+  if (typeof INTERIOR !== 'undefined' && INTERIOR.on) { for (const D of DRIVERS.pool) D.m.g.visible = false; return; }
+  DRIVERS.t -= dt; if (DRIVERS.t <= 0) { DRIVERS.t = .3; /* which cars get a driver: the nearest moving ones */
+    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !V.crashed && (V.traffic || V.pursuer || V.patrol || V.arrive) && V.model && Math.hypot(V.x - px, V.z - pz) < 45).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
+    for (const D of DRIVERS.pool) if (D.V && !want.includes(D.V)) { D.V.driver = null; D.V = null; D.m.g.visible = false; }
+    for (const V of want) if (!V.driver) { const D = driverFor(!!(V.pursuer || V.patrol || /police|swat|interceptor/.test(V.type))); if (D) { D.V = V; V.driver = D; } } }
+  for (const D of DRIVERS.pool) { const V = D.V; if (!V) continue; if (V.gone || !V.g.parent) { V.driver = null; D.V = null; D.m.g.visible = false; continue; }
+    const e = typeof driverEye === 'function' ? driverEye(V) : { y: 1.3, z: 0 }, c = Math.cos(V.h), s_ = Math.sin(V.h), lx = .37, lz = (e.z || 0) - .05;
+    D.m.g.position.set(V.x + lx * c + lz * s_, (V.y || 0) + Math.max(.15, e.y - 1.27), V.z - lx * s_ + lz * c); D.m.g.rotation.y = V.h; D.m.g.visible = !!V.near || Math.hypot(V.x - camera.position.x, V.z - camera.position.z) < 30; D.m.mixer.update(dt); }
+}
+// ---------- street furniture that a car can take out ----------
+/* the prop instance stays in the unit's instanced batch until it's hit; then it's removed there and a loose copy flies off */
+function breakable(k, x, z, r, h) { const L = PROP_PLACE[k]; const e = L && L[L.length - 1]; solid(x - r, 0, z - r, x + r, h, z + r, { brk: { k, e, uid: BUILD_DIST } }); }
+const KNOCKED = [];
+function knockProp(b, C) {
+  if (b.off) return; b.off = true; const { k, e, uid } = b.brk, V = C.V, sp = Math.abs(C.v);
+  const reg = WORLD.propReg[k], list = reg && reg.get(uid); if (list) { const i = list.indexOf(e); if (i >= 0) list.splice(i, 1); WORLD.propDirty.add(k); }
+  const g = typeof propClone === 'function' ? propClone(k) : null; if (!g || !e) return; const s_ = Array.isArray(e[4]) ? e[4] : [e[4], e[4], e[4]];
+  g.position.set(e[0], e[1], e[2]); g.rotation.y = e[3]; g.scale.set(s_[0], s_[1], s_[2]); (DIST.built[uid] ? DIST.built[uid].group : scene).add(g);
+  const fx = Math.sin(C.h), fz = Math.cos(C.h), heavy = k === 'lamp';
+  KNOCKED.push(heavy ? { g, lamp: true, t: 0, axis: new THREE.Vector3(fz, 0, -fx).normalize(), a: 0, w: Math.min(2.5, sp * .12) }
+    : { g, t: 0, vx: fx * sp * .75 + rand(-1, 1), vy: 2 + sp * .18, vz: fz * sp * .75 + rand(-1, 1), sx: rand(-6, 6), sz: rand(-6, 6) });
+  if (V) { V.v *= heavy ? .55 : .88; if (typeof deformCar === 'function') deformCar(V, fx, fz, heavy ? 6 : 2.5); }
+  AU.tone(heavy ? 90 : 160, heavy ? .35 : .18, 'square', heavy ? .3 : .18); AU.tone(heavy ? 900 : 1300, .08, 'sawtooth', .08);
+  if (k === 'hydrant') for (let i = 0; i < 20; i++) puff(e[0], .5, e[2], 0xbfe0f0, 1, 4); /* a burst main */
+}
+function knockedTick(dt) {
+  for (let i = KNOCKED.length - 1; i >= 0; i--) { const K = KNOCKED[i]; if (!K.g.parent) { KNOCKED.splice(i, 1); continue; } K.t += dt; if (K.rest) continue;
+    if (K.lamp) { K.w += dt * 2.2; K.a = Math.min(Math.PI / 2 - .05, K.a + K.w * dt); K.g.setRotationFromAxisAngle(K.axis, K.a); if (K.a >= Math.PI / 2 - .06) { K.rest = true; AU.tone(60, .3, 'square', .2); } continue; } /* the pole topples */
+    K.vy -= 14 * dt; K.g.position.x += K.vx * dt; K.g.position.y += K.vy * dt; K.g.position.z += K.vz * dt; K.g.rotation.x += K.sx * dt; K.g.rotation.z += K.sz * dt;
+    if (K.g.position.y <= 0 && K.vy < 0) { K.g.position.y = 0; K.vy *= -.3; K.vx *= .5; K.vz *= .5; K.sx *= .4; K.sz *= .4; if (Math.abs(K.vy) < .6 && Math.hypot(K.vx, K.vz) < .5) K.rest = true; } }
+}
+// ---------- cars don't pass through each other or through you ----------
+/* every moving car is two circles along its length; overlaps are pushed apart, the mover slows, a hard hit dents both */
+function vehicleSeparation(dt) {
+  const L = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !(V.traffic && !V.pursuer) && Math.abs(V.v || 0) > .2); if (!L.length) return;
+  const circ = (V, o) => [V.x + Math.sin(V.h) * o, V.z + Math.cos(V.h) * o];
+  for (const V of L) { const off = Math.max(.6, (V.l || 4.6) / 2 - 1.1);
+    for (const U of VEH) { if (U === V || U.gone || !U.g.visible || U.flying) continue; if (Math.abs(U.x - V.x) > 7 || Math.abs(U.z - V.z) > 7) continue; const uo = Math.max(.6, (U.l || 4.6) / 2 - 1.1);
+      for (const a of [off, -off]) for (const b of [uo, -uo]) { const [ax, az] = circ(V, a), [bx, bz] = circ(U, b), dx = ax - bx, dz = az - bz, d = Math.hypot(dx, dz), R = 2.15; if (!(d < R) || d < 1e-4) continue;
+        const push = R - d, nx = dx / d, nz = dz / d; V.x += nx * push; V.z += nz * push; const rel = Math.abs((V.v || 0) - (U.v || 0) * Math.cos(U.h - V.h));
+        if (rel > 6 && !(V.sepT > G.time)) { V.sepT = G.time + .6; if (typeof deformCar === 'function') { deformCar(V, -nx, -nz, rel * .6); deformCar(U, nx, nz, rel * .5); } AU.tone(70, .25, 'sawtooth', clamp(rel / 30, .05, .3)); }
+        V.v *= .6; if (typeof placeVehicle === 'function') placeVehicle(V); } }
+    /* you, on foot: a slow car stops against you; a fast one hits you (vehiclesHitPlayer) */
+    if (!P.inCar && P.alive && Math.abs(V.v) < 4) for (const a of [off, -off]) { const [ax, az] = circ(V, a), dx = ax - P.x, dz = az - P.z, d = Math.hypot(dx, dz); if (d < 1.45 && d > 1e-4) { V.x += dx / d * (1.45 - d); V.z += dz / d * (1.45 - d); V.v *= .3; placeVehicle(V); } } }
+}

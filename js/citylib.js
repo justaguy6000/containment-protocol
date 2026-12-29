@@ -84,11 +84,18 @@ function placeLibBuilding(e, x, z, r, s) {
   const tag = { ranges: [] }, prevTag = BATCH_TAG; BATCH_TAG = tag; /* its geometry is tagged so it can be hidden when it collapses */
   try { for (const p of e.parts) sgeo(p.geo, p.mat, x, 0, z, 0, r, 0, s, s, s); } finally { BATCH_TAG = prevTag; }
   if (typeof aftRegister === 'function') aftRegister({ e, x, z, r, s, h: e.h * s, fp: [fx0, fz0, fx1, fz1], uid: BUILD_DIST, tag });
-  solid(fx0, 0, fz0, fx1, e.h * s, fz1);
+  solid(fx0, 0, fz0, fx1, e.h * s, fz1); contactShade(fx0, fz0, fx1, fz1);
   if (LOD_REC) LOD_REC.push([+x.toFixed(1), 0, +z.toFixed(1), +(hw * 2).toFixed(1), +(e.h * s).toFixed(1), +(hd * 2).toFixed(1), LIB_LOD[e.kind] || 'f2', 8, 0]);
   MAPR.push([fx0, fz0, fx1, fz1, '#2c3036']);
   if (typeof registerBuilding === 'function') registerBuilding(fx0, fz0, fx1, fz1, e.h * s, LIB_LOD[e.kind] === 'f3' ? MAT.f3 : MAT.f2, e.kind === 'tower');
   return [hw * 2, hd * 2];
+}
+/* baked contact shadow: a soft dark band on the ground along the foot of every wall (the light the sky can't reach) */
+let _csMat = null;
+function contactShade(x0, z0, x1, z1) {
+  _csMat = _csMat || new THREE.MeshBasicMaterial({ map: ctex(8, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(.35, 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+  const W = 2.2, y = .025, band = (cx, cz, len, ry) => { const g = new THREE.PlaneGeometry(len, W); g.rotateX(-Math.PI / 2); g.translate(0, 0, W / 2); sgeo(g, _csMat, cx, y, cz, 0, ry, 0); };
+  band((x0 + x1) / 2, z0, x1 - x0, Math.PI); band((x0 + x1) / 2, z1, x1 - x0, 0); band(x0, (z0 + z1) / 2, z1 - z0, -Math.PI / 2); band(x1, (z0 + z1) / 2, z1 - z0, Math.PI / 2);
 }
 // fill a lot with real buildings; returns false to fall back to the old box building
 function libBuilding(x0, z0, x1, z1, h, mat, glass) {

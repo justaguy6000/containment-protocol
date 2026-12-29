@@ -249,7 +249,7 @@ const id50 = w => w.id === 'deagle' || w.id === 'scarh';
 function doShot(o, d, w, mz) {
   const wr = raycast(o.x, o.y, o.z, d.x, d.y, d.z, 300);
   let best = wr.t, hitA = null, hitPart = null, hitTire = null, hitV = null;
-  const vbt = vehicleBlockT(o.x, o.y, o.z, d.x, d.y, d.z, best, P.inCar ? PCAR : null); if (vbt < best) best = vbt; // cars stop rounds
+  const vbt = vehicleBlockT(o.x, o.y, o.z, d.x, d.y, d.z, best, P.inCar ? PCAR : null), vbV = vehicleBlockT.V; if (vbt < best) best = vbt; // cars stop rounds
   for (const a of ACTORS) {
     if (!a.alive || a.gone) continue;
     const dd = dist2(o.x, o.z, a.x, a.z); if (dd > best + 1) continue;
@@ -271,7 +271,7 @@ function doShot(o, d, w, mz) {
     if (r.note === 'plate' || r.note === 'helmet' || r.note === 'vest') { puff(hx, hy, hz, 0x3a3a3a, 5, 1.8); AU.tone(1400, .05, 'square', .05); }
     else { bloodBurst(hx, hy, hz, d.x, d.y, d.z, (hitPart === 'head' ? 2.2 : 1) * ((CAL[w.cal] || {}).hg ? 1 : 1.7), hitA.y || 0); woundSpray(hx, hy, hz, d.x, d.y, d.z, hitA, w.cal); }
   } else if (hitTire) { puff(hx, hy, hz, 0x222222, 8, 2); if (!hitV.slowed) { hitV.slowed = true; hitTire.m.scale.y = hitTire.m.scale.x * .72; toast('Tire hit — that SUV is crippled (60% slower)'); hitMarker(false); } }
-  else if (best === vbt) { puff(hx, hy, hz, 0xffd27a, 6, 2.2); AU.tone(rand(1800, 2600), .04, 'square', .05); }
+  else if (best === vbt) { if (vbV && typeof carShot === 'function') carShot(vbV, hx, hy, hz); else { puff(hx, hy, hz, 0xffd27a, 6, 2.2); AU.tone(rand(1800, 2600), .04, 'square', .05); } }
   else if (best < 300) {
     puff(hx, hy, hz, 0xcfc8b8, 4, 1.4);
     if (wr.box && !wr.box.glass && !wr.box.car && best === wr.t) { const n = boxNormal(wr.box, hx, hy, hz); bulletHole(hx, hy, hz, n[0], n[1], n[2], !(CAL[w.cal] || {}).hg); }
@@ -1191,10 +1191,12 @@ function updatePlayerCar(dt) {
   let fx = Math.sin(V.h), fz = Math.cos(V.h);
   V.x += fx * V.v * dt; V.z += fz * V.v * dt;
   let impact = 0, idx = 0, idz = 0;
+  collideCircle.car = { v: V.v, h: V.h, V }; /* street furniture breaks away instead of stopping the car */
   for (const kk of [1.45, -1.45]) {
     const p = { x: V.x + fx * kk, z: V.z + fz * kk }; const r = collideCircle(p, 1.0, 0, 1.4);
     if (r.hit) { V.x += p.x - (V.x + fx * kk); V.z += p.z - (V.z + fz * kk); const im = Math.abs(V.v * (fx * r.nx + fz * r.nz)); if (im > impact) { impact = im; idx = -r.nx; idz = -r.nz; } }
   }
+  collideCircle.car = null;
   for (const U of VEH) {
     if (U === V || !U.g.visible) continue; const d = dist2(V.x, V.z, U.x, U.z); if (!(d <= 3.4) || d < 1e-3) continue; /* !(<=) also skips a NaN distance */
     const nx = (V.x - U.x) / d, nz = (V.z - U.z) / d; V.x += nx * (3.4 - d); V.z += nz * (3.4 - d);
@@ -1205,7 +1207,11 @@ function updatePlayerCar(dt) {
     deformCar(V, idx, idz, impact); if (impact > 7) for (let i = 0; i < 8; i++) puff(V.x + idx * 2, .8, V.z + idz * 2, 0x9fb8c8, 1, 3);
     if (impact > 8 && impact <= 22) { const hurt = (impact - 8) * 3.2; P.hp -= hurt; addWound(Math.random() < .5 ? 'torso' : Math.random() < .5 ? 'head' : (Math.random() < .5 ? 'legL' : 'legR')); $('vign').style.opacity = .7; later(0.3, () => $('vign').style.opacity = 0); toast(`Crash at ${Math.round(impact * 3.6)} km/h — you're hurt.`, 2.5); if (P.hp <= 0) { P.hp = 0; killPlayer(`You crashed at ${Math.round(impact * 3.6)} km/h and didn't walk away from it.`); } }
   }
-  if (impact > 22) { deformCar(V, idx, idz, impact * 1.5); killPlayer(`You crashed at ${Math.round(impact * 3.6)} km/h. The car folded around you.`); }
+  if (impact > 22) { const kmh = impact * 3.6; deformCar(V, idx, idz, impact * 1.5);
+    /* a chance, not a sentence: none below 80 km/h, 40% at 96, 50% at 110, 60% at 130 (and on up to 95%) */
+    const pDie = kmh < 80 ? 0 : kmh < 96 ? (kmh - 80) / 16 * .4 : Math.min(.95, .4 + (kmh - 96) * .006);
+    if (!CHEAT.god && Math.random() < pDie) killPlayer(`You crashed at ${Math.round(kmh)} km/h. The car folded around you.`);
+    else { const hurt = 22 + (kmh - 79) * .9; P.hp -= hurt; addWound('head'); addWound('torso'); P.stunT = Math.max(P.stunT || 0, 1.2); $('vign').style.opacity = .9; later(.6, () => $('vign').style.opacity = 0); toast(`Huge crash at ${Math.round(kmh)} km/h — you're badly hurt.`, 3); if (P.hp <= 0) killPlayer(`You crashed at ${Math.round(kmh)} km/h and didn't survive your injuries.`); } }
   if ((V.dmg || 0) > 25) { V.smT = (V.smT || 0) - dt; if (V.smT <= 0) { V.smT = V.dmg > 55 ? .08 : .2; smokePuff(V.x + Math.sin(V.h) * (V.l / 2 - .8), 1.2, V.z + Math.cos(V.h) * (V.l / 2 - .8), V.dmg > 55); } }
   placeVehicle(V); spinWheels(V, dt);
   P.x = V.x; P.z = V.z; P.moving = Math.abs(V.v) > 1; P.crouch = 0;
@@ -1480,7 +1486,7 @@ function updatePursuer(V, dt) {
   const target = want * (Math.abs(diff) > .7 ? .45 : 1);
   V.v = lerp(V.v, target, Math.min(1, dt * (target < V.v ? 2.5 : 1.2)));
   const ox = V.x, oz = V.z; V.x += Math.sin(V.h) * V.v * dt; V.z += Math.cos(V.h) * V.v * dt;
-  const r = collideCircle(V, 1.2, 0, 1.4); if (r.hit) V.v *= .6;
+  collideCircle.car = { v: V.v, h: V.h, V }; const r = collideCircle(V, 1.2, 0, 1.4); collideCircle.car = null; if (r.hit) V.v *= .6;
   for (const U of PURSUERS) if (U !== V) { const dd = dist2(V.x, V.z, U.x, U.z); if (dd < 3.6 && dd > 1e-3) { V.x += (V.x - U.x) / dd * (3.6 - dd) * .5; V.z += (V.z - U.z) / dd * (3.6 - dd) * .5; } }
   const moved = Math.hypot(V.x - ox, V.z - oz); if (want > 10 && moved < dt * 2) V.stuckT += dt; else V.stuckT = Math.max(0, V.stuckT - dt);
   if (V.stuckT > 2.5) { V.h += Math.PI * .6; V.stuckT = 0; V.v = 4; }
@@ -1986,7 +1992,7 @@ function step(dt) {
   G.time += dt; runTimers(); AU.alarmTick(); skyTick(dt); hostageTick(dt); searchTick(dt); corridorTraffic(dt); buildingResponseTick(); towerTick(dt); shopTick(dt); pickTick(dt); cullTick(dt); policeArrestTick(); if (P.stunT > 0) P.stunT -= dt; if (G.graceT > 0) G.graceT -= dt; if (G.helpT > 0) G.helpT -= dt; updateHeli(dt); updateWanted(dt); updateHideout(dt);
   if (G.arrest) { updateArrest(dt); updateDoors(dt); updateActors(dt); updateVehicles(dt); updateFX(dt); flashBars(dt); if (G.pendingEnd) { G.pendingEnd.t -= dt; if (G.pendingEnd.t <= 0) showEnding(G.pendingEnd.kind, G.pendingEnd.o); } return; }
   if (P.inCar) updatePlayerCar(dt); else if (P.alive) updatePlayer(dt);
-  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
+  updateDoors(dt); updateActors(dt); updateVehicles(dt); if (typeof vehicleDetailTick === 'function') vehicleDetailTick(dt); if (typeof ambientTick === 'function') ambientTick(dt); if (typeof streetTick === 'function') streetTick(dt); if (typeof kitsTick === 'function') kitsTick(dt); if (typeof liteTick === 'function') liteTick(dt); if (typeof aftermathTick === 'function') aftermathTick(dt); updateFX(dt); flashBars(dt); updateWorld(dt);
   switch (G.phase) {
     case 'shift': updateShift(dt); break; case 'suv': updateSUVPhase(dt); break; case 'assault': updateAssault(dt); break;
     case 'escape': updateEscape(dt); break; case 'chase': updateChase(dt); break; case 'jam': updateJam(dt); break;

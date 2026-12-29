@@ -1,7 +1,7 @@
 'use strict';
 // ======================================================================
 //  Life in the city:
-//  - a 24-minute day (12 min day, 12 min night), clouds and rain, wet streets, street lights at night
+//  - a 10-minute day (5 min day, 5 min night), clouds and rain, wet streets, street lights at night
 //  - people indoors walk real routes (a navigation grid built from the walls and doors of each floor),
 //    go about routines, flee to real exits and scream when shots go off
 //  - hostages, searching bodies, a first-person search animation
@@ -17,7 +17,7 @@ function dayK() { const el = Math.sin((SKY.h - 6) / 12 * Math.PI); return clamp(
 const _skyC = new THREE.Color(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
 function skyTick(dt) {
   if (SKY.after) { SKY.h = 22.4; SKY.tc = 1; SKY.tr = .85; SKY.next = 99; } /* the dead city: always night, always raining */
-  else SKY.h = (SKY.h + dt / 60) % 24; // one game hour per real minute
+  else SKY.h = (SKY.h + dt * 24 / 600) % 24; // a 10-minute day: 5 minutes of daylight (06–18), 5 of night
   SKY.next -= dt / 60;
   if (SKY.next <= 0) { SKY.next = rand(2, 5); const r = Math.random(); SKY.tc = r < .5 ? rand(0, .25) : r < .8 ? rand(.45, .8) : 1; SKY.tr = SKY.tc > .95 ? rand(.45, 1) : 0; }
   SKY.cloud += clamp(SKY.tc - SKY.cloud, -dt * .012, dt * .012); SKY.rain += clamp(SKY.tr - SKY.rain, -dt * .025, dt * .025);

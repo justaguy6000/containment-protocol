@@ -17,7 +17,7 @@ function runTimers() {
 const vehHeight = V => (V.type === 'swat' || V.type === 'van') ? 2.7 : V.type === 'suv' ? 1.9 : 1.5;
 // distance along the ray (ox,oy,oz)+(dx,dy,dz)·t to the nearest vehicle body, or Infinity
 function vehicleBlockT(ox, oy, oz, dx, dy, dz, maxT, skip) {
-  let best = Infinity;
+  let best = Infinity; vehicleBlockT.V = null;
   for (const V of VEH) {
     if (V === skip || !V.g.visible || V.gone) continue;
     const cx = V.x - ox, cz = V.z - oz, R = V.l / 2 + 1; if (cx * cx + cz * cz > (maxT + R) * (maxT + R)) continue;
@@ -32,7 +32,7 @@ function vehicleBlockT(ox, oy, oz, dx, dy, dz, maxT, skip) {
       let a = (lo - p) / v, b = (hi - p) / v; if (a > b) [a, b] = [b, a];
       t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) { ok = false; break; }
     }
-    if (ok && t0 < best) best = t0;
+    if (ok && t0 < best) { best = t0; vehicleBlockT.V = V; }
   }
   return best;
 }

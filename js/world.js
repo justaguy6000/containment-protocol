@@ -852,7 +852,7 @@ function labBase() {
   ALLEY_TRUCK.userData.solid2 = solid(176.5, 0, -246, 184, 3.4, -238, { off: true });
 }
 function streetLight(x, z, s, alongZ) {
-  if (placeProp('lamp', x, 0, z, alongZ ? (s > 0 ? -Math.PI / 2 : Math.PI / 2) : (s > 0 ? Math.PI : 0))) return;
+  if (placeProp('lamp', x, 0, z, alongZ ? (s > 0 ? -Math.PI / 2 : Math.PI / 2) : (s > 0 ? Math.PI : 0))) { breakable('lamp', x, z, .16, 5); return; }
   sbox(x, 0, z, .16, 7, .16, MAT.dark, false);
   if (alongZ) sbox(x - s * 1.2, 6.9, z, 2.4, .12, .12, MAT.dark, false); else sbox(x, 6.9, z - s * 1.2, .12, .12, 2.4, MAT.dark, false);
   sbox(alongZ ? x - s * 2.2 : x, 6.75, alongZ ? z : z - s * 2.2, .5, .15, .5, MAT.lamp, false);
@@ -912,9 +912,9 @@ function building(x0, z0, x1, z1, h, mat) {
   if (typeof registerBuilding === 'function') registerBuilding(x0, z0, x1, z1, h, mat, glass);
 }
 // ---------- street furniture ----------
-function hydrant(x, z) { if (placeProp('hydrant', x, 0, z, rand(0, TAU))) return; sgeo(new THREE.CylinderGeometry(.13, .15, .6, 10), MAT.yellow, x, .3, z); sgeo(new THREE.SphereGeometry(.14, 10, 6, 0, TAU, 0, Math.PI / 2), MAT.yellow, x, .6, z); sgeo(new THREE.CylinderGeometry(.05, .05, .36, 6), MAT.yellow, x, .42, z, 0, 0, Math.PI / 2); }
-function trashCan(x, z) { if (placeProp('trash', x, 0, z, rand(0, TAU))) return; sgeo(new THREE.CylinderGeometry(.3, .27, .95, 12), MAT.dark, x, .475, z); sgeo(new THREE.CylinderGeometry(.33, .33, .08, 12), MAT.black, x, .98, z); }
-function streetBench(x, z, r) { if (placeProp('bench', x, 0, z, r + Math.PI)) return; sgeo(new THREE.BoxGeometry(1.8, .06, .45), MAT.wood, x, .45, z, 0, r); sgeo(new THREE.BoxGeometry(1.8, .4, .05), MAT.wood, x - Math.sin(r) * .22, .72, z - Math.cos(r) * .22, -.15, r); for (const e of [-.75, .75]) sgeo(new THREE.BoxGeometry(.06, .45, .45), MAT.dark, x + Math.cos(r) * e, .225, z - Math.sin(r) * e, 0, r); }
+function hydrant(x, z) { if (placeProp('hydrant', x, 0, z, rand(0, TAU))) { breakable('hydrant', x, z, .2, .8); return; } sgeo(new THREE.CylinderGeometry(.13, .15, .6, 10), MAT.yellow, x, .3, z); sgeo(new THREE.SphereGeometry(.14, 10, 6, 0, TAU, 0, Math.PI / 2), MAT.yellow, x, .6, z); sgeo(new THREE.CylinderGeometry(.05, .05, .36, 6), MAT.yellow, x, .42, z, 0, 0, Math.PI / 2); }
+function trashCan(x, z) { if (placeProp('trash', x, 0, z, rand(0, TAU))) { breakable('trash', x, z, .32, 1); return; } sgeo(new THREE.CylinderGeometry(.3, .27, .95, 12), MAT.dark, x, .475, z); sgeo(new THREE.CylinderGeometry(.33, .33, .08, 12), MAT.black, x, .98, z); }
+function streetBench(x, z, r) { if (placeProp('bench', x, 0, z, r + Math.PI)) { breakable('bench', x, z, .55, .9); return; } sgeo(new THREE.BoxGeometry(1.8, .06, .45), MAT.wood, x, .45, z, 0, r); sgeo(new THREE.BoxGeometry(1.8, .4, .05), MAT.wood, x - Math.sin(r) * .22, .72, z - Math.cos(r) * .22, -.15, r); for (const e of [-.75, .75]) sgeo(new THREE.BoxGeometry(.06, .45, .45), MAT.dark, x + Math.cos(r) * e, .225, z - Math.sin(r) * e, 0, r); }
 function busShelter(x, z, r) {
   const c = Math.cos(r), sn = Math.sin(r), at = (lx, lz) => [x + lx * c + lz * sn, z - lx * sn + lz * c];
   for (const lx of [-1.8, 1.8]) for (const lz of [-.7]) { const [px, pz] = at(lx, lz); sgeo(new THREE.CylinderGeometry(.04, .04, 2.5, 6), MAT.galv, px, 1.25, pz); }

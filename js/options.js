@@ -89,12 +89,13 @@ function debugHUD(raw) {
   if (!el) { el = document.createElement('pre'); el.id = 'dbg'; document.body.appendChild(el); }
   el.hidden = false; debugHUD.n = (debugHUD.n || 0) + 1; debugHUD.acc = (debugHUD.acc || 0) + raw; if (debugHUD.acc < .25) return;
   const fps = Math.round(debugHUD.n / debugHUD.acc); debugHUD.n = 0; debugHUD.acc = 0;
+  debugHUD.perf = typeof PERF !== 'undefined' ? `draw calls ${PERF.calls} · triangles ${(PERF.tris / 1e6).toFixed(2)} M` : '';
   const [px, pz] = typeof playerXZ === 'function' ? playerXZ() : [0, 0], yaw = ((P.yaw % TAU) + TAU) % TAU, dirs = ['north (−Z)', 'north-west', 'west (−X)', 'south-west', 'south (+Z)', 'south-east', 'east (+X)', 'north-east'];
   const units = Object.keys(DIST.built).filter(k => k.includes('|')), vis = units.filter(k => DIST.built[k].group.visible).length, want = WORLD.units.length;
   const ents = ACTORS.filter(a => !a.gone), drawn = ents.filter(a => a.m && a.m.g.visible).length, simR = VIDEO.sim * CHUNK;
   const sim = ents.filter(a => Math.max(Math.abs(a.x - px), Math.abs(a.z - pz)) <= simR).length + TRAFFIC.filter(V => Math.max(Math.abs(V.x - px), Math.abs(V.z - pz)) <= simR).length;
   const info = renderer.info.render, mem = renderer.info.memory;
-  el.textContent = [
+  el.textContent = [debugHUD.perf,
     `Containment Protocol  (${fps} fps${VIDEO.fps ? ' / ' + VIDEO.fps + ' cap' : ''})`,
     `Graphics: ${QUALITY.cur}  Render ${VIDEO.render}  Sim ${VIDEO.sim}  Entity ${VIDEO.entity}%  Builder: ${VIDEO.builder}`,
     '',

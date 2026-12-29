@@ -24,13 +24,42 @@ function watchContext() {
   cv.addEventListener('webglcontextrestored', () => { const el = $('gpulost'); if (el) el.hidden = true;
     try { VIDEO.render = Math.max(3, (VIDEO.render || 6) - 2); VIDEO.infected = Math.min(VIDEO.infected != null ? VIDEO.infected : 24, 8); setQuality('low', 'gpu reset'); } catch (e) {} if (typeof toast === 'function') toast('Graphics restored on lighter settings.', 4); });
 }
+// ---------- Balanced and below: cheap materials, no post-processing, fake shadows under cars and people ----------
+/* a Lambert twin per PBR material (sharing colour/emissive objects and textures, so later tints and wet streets still apply);
+   a light sweep swaps whatever is in the scene, including things added later, and swaps back on High */
+let LITE = false; const _lite = new WeakMap(), _twins = new Set();
+/* a metallic surface has little diffuse colour (it lived on reflections): darken the twin to match */
+const liteK = m => clamp(1 - (m.metalness || 0) * .85, .15, 1) * (m.map ? 1 : .95);
+function toLite(m) {
+  if (!m || !m.isMeshStandardMaterial) return m; let L = _lite.get(m); if (L) return L;
+  L = new THREE.MeshLambertMaterial({ map: m.map, alphaMap: m.alphaMap, emissiveMap: m.emissiveMap, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, vertexColors: m.vertexColors, skinning: m.skinning, fog: m.fog, depthWrite: m.depthWrite, depthTest: m.depthTest, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, toneMapped: m.toneMapped, blending: m.blending });
+  L.color = m.color.clone().multiplyScalar(liteK(m)); L.emissive = m.emissive; L.emissiveIntensity = m.emissiveIntensity; L.name = m.name; L.userData = Object.assign({}, m.userData, { liteOf: m }); L.visible = m.visible; _lite.set(m, L); _twins.add(L); return L;
+}
+let _blobTex = null;
+function blobTex() { return _blobTex || (_blobTex = ctex(64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.6, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); })); }
+let _blobMat = null;
+function blobShadow(parent, w, l) { _blobMat = _blobMat || new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), _blobMat); m.rotation.x = -Math.PI / 2; m.position.y = .03; m.renderOrder = 1; m.userData.blob = true; parent.add(m); return m; }
+/* textures etc. are often attached to the original after the twin exists (photo textures load late): keep the twins in step */
+function liteSync() { for (const L of _twins) { const m = L.userData.liteOf; if (!m) continue; let ch = false;
+  for (const k of ['map', 'alphaMap', 'emissiveMap']) if (L[k] !== m[k]) { L[k] = m[k]; ch = true; }
+  if (L.transparent !== m.transparent || L.alphaTest !== m.alphaTest || L.side !== m.side) { L.transparent = m.transparent; L.alphaTest = m.alphaTest; L.side = m.side; ch = true; }
+  L.opacity = m.opacity; L.visible = m.visible; L.color.copy(m.color).multiplyScalar(liteK(m)); if (ch) L.needsUpdate = true; } } /* tints applied to the original (grime, wet streets) follow */
+function liteSweep() { if (LITE) liteSync();
+  const swap = o => { if (!o.material || o.userData.keepMat) return; if (Array.isArray(o.material)) o.material = o.material.map(m => LITE ? toLite(m) : (m.userData.liteOf || m)); else o.material = LITE ? toLite(o.material) : (o.material.userData.liteOf || o.material); };
+  scene.traverse(o => { if (o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) swap(o); });
+  /* moving things: no real-time shadow casting below High; a soft blob underneath instead */
+  const hi = QUALITY.cur === 'high';
+  for (const V of (typeof VEH !== 'undefined' ? VEH : [])) { if (!V.g) continue; if (!V.blob) V.blob = blobShadow(V.g, (V.w || 1.9) * 1.25, (V.l || 4.6) * 1.15); V.blob.visible = !hi; if (V.shadowMode !== hi) { V.shadowMode = hi; V.g.traverse(o => { if (o.isMesh && !o.userData.blob) o.castShadow = hi; }); } }
+  for (const a of (typeof ACTORS !== 'undefined' ? ACTORS : [])) { if (!a.m || !a.m.g || a.gone) continue; if (!a.blob) a.blob = blobShadow(a.m.g, .9, .9); a.blob.visible = !hi; if (a.shadowMode !== hi) { a.shadowMode = hi; a.m.g.traverse(o => { if (o.isMesh && !o.userData.blob) o.castShadow = hi; }); } }
+}
+function liteTick(dt) { liteTick.t = (liteTick.t || 0) - dt; if (liteTick.t > 0) return; liteTick.t = 1.5; if (scene) liteSweep(); }
 function setQuality(q, why) {
-  if (!renderer || !scene) return; QUALITY.cur = q;
+  if (!renderer || !scene) return; QUALITY.cur = q; LITE = false; liteTick.t = 0; /* the Lambert swap measurably flattened the look (tested on every tier) — kept off; the real cost was geometry, fixed elsewhere */ /* Balanced keeps full materials (no visible cost); Low/Potato get the cheap twins */
   const recompile = () => { scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); if (vmScene) vmScene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); };
-  const post = q === 'high' || q === 'mid';
+  const post = q === 'high'; /* post-processing only on High */
   if (!post && COMPOSER) { COMPOSER = null; PASSES = {}; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.outputEncoding = THREE.sRGBEncoding; recompile(); }
   if (post && COMPOSER && (!!PASSES.ssao !== (q === 'high'))) { COMPOSER = null; PASSES = {}; }
-  const shadows = post, size = q === 'high' ? 2048 : 1024;
+  const shadows = q === 'high' || q === 'mid', size = q === 'high' ? 2048 : 1024; /* Balanced keeps the sun's shadows from the city itself; cars/people use blobs */
   renderer.setPixelRatio(Math.min(devicePixelRatio, { high: 1.25, mid: 1, low: .8, potato: .6 }[q]));
   if (SUN && SUN.shadow.mapSize.x !== size) { SUN.shadow.mapSize.set(size, size); if (SUN.shadow.map) { SUN.shadow.map.dispose(); SUN.shadow.map = null; } }
   if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; recompile(); }
@@ -190,13 +219,14 @@ function initPost(q) {
   return true;
 }
 function resizePost() { if (!COMPOSER) return; COMPOSER.setSize(innerWidth, innerHeight); if (PASSES.ssao) PASSES.ssao.setSize(innerWidth, innerHeight); }
+const PERF = { calls: 0, tris: 0 }; /* draw calls / triangles of the main scene, for the F3 overlay */
 function renderFrame(withVM) {
   if (COMPOSER) {
     PASSES.vm.enabled = withVM; PASSES.grade.uniforms.time.value = (performance.now() % 10000) / 1000;
     PASSES.grade.uniforms.exposure.value = .95;
-    COMPOSER.render();
+    COMPOSER.render(); PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
   } else {
-    renderer.autoClear = false; renderer.clear(); renderer.render(scene, camera);
+    renderer.autoClear = false; renderer.clear(); renderer.render(scene, camera); PERF.calls = renderer.info.render.calls; PERF.tris = renderer.info.render.triangles;
     if (withVM) { renderer.clearDepth(); renderer.render(vmScene, vmCam); }
   }
 }

@@ -350,26 +350,47 @@ function smokePuff(x, y, z, dark) {
   if (!FX.smoke) { FX.smoke = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: 0x777777, transparent: true, opacity: .5, depthWrite: false, roughness: 1 })); m.visible = false; scene.add(m); FX.smoke.push({ m, t: 0 }); } }
   const S = FX.smoke[_smi++ % FX.smoke.length]; S.m.position.set(x + rand(-.2, .2), y, z + rand(-.2, .2)); S.t = 0; S.m.visible = true; S.m.material.color.setHex(dark ? 0x2a2a2a : 0x9a9a9a); S.dark = dark;
 }
-function deformCar(V, dx, dz, k) {
-  const now = performance.now(); if (V.defT && now - V.defT < 350 && k < 12) return; V.defT = now;
-  if (!V.deform) { V.deform = true; V.g.traverse(o => { if (o.isMesh && o.parent === V.g && o.position.lengthSq() < 1e-6 && Math.abs(o.rotation.y) < 1e-6 && o.geometry && o.geometry.attributes.position) { o.geometry = o.geometry.clone(); o.userData.dg = true; } }); }
+function deformCar(V, dx, dz, k, hy) {
+  /* a dent: vertices near the impact point pushed in by an amount that depends only on POSITION (so triangles that share a
+     corner move together and the skin never tears), capped so repeated hits crumple instead of spiking; normals bend with it */
+  const now = performance.now(); if (V.defT && now - V.defT < 350 && k < 12 && hy == null) return; if (hy == null) V.defT = now;
+  if (!V.deform) { V.deform = true; V.g.traverse(o => { if (o.isMesh && o.parent === V.g && o.position.lengthSq() < 1e-6 && Math.abs(o.rotation.y) < 1e-6 && o.geometry && o.geometry.attributes.position && !o.userData.glass) { o.geometry = o.geometry.clone(); o.userData.dg = true; o.userData.acc = new Float32Array(o.geometry.attributes.position.count); } }); }
   const c = Math.cos(V.h), sn = Math.sin(V.h), lx = dx * c - dz * sn, lz = dx * sn + dz * c, L = Math.hypot(lx, lz) || 1;
   const ux = lx / L, uz = lz / L, t = Math.min((V.w / 2) / Math.max(1e-3, Math.abs(ux)), (V.l / 2) / Math.max(1e-3, Math.abs(uz)));
-  const px = ux * t, pz = uz * t, py = .75, depth = Math.min(.55, .02 + k * .028), R = 1.0 + Math.min(1.2, k * .05);
+  const px = ux * t, pz = uz * t, py = hy != null ? hy : .7, depth = Math.min(.42, .015 + k * .022), R = hy != null ? .35 + k * .04 : .9 + Math.min(1.1, k * .045);
   V.g.traverse(o => {
-    if (!o.userData || !o.userData.dg) return; const pa = o.geometry.attributes.position, A = pa.array;
+    if (!o.userData || !o.userData.dg) return; const pa = o.geometry.attributes.position, A = pa.array, N = o.geometry.attributes.normal, NA = N && N.array, acc = o.userData.acc;
     for (let i = 0; i < pa.count; i++) {
-      const vx = A[i * 3], vy = A[i * 3 + 1], vz = A[i * 3 + 2], d = Math.hypot(vx - px, (vy - py) * .7, vz - pz); if (d > R) continue;
-      const f = (1 - d / R) ** 2 * (0.75 + Math.sin(i * 12.9898) * .25) * depth;
-      A[i * 3] -= ux * f; A[i * 3 + 2] -= uz * f; A[i * 3 + 1] -= f * .35;
+      const vx = A[i * 3], vy = A[i * 3 + 1], vz = A[i * 3 + 2], d = Math.hypot(vx - px, (vy - py) * .8, vz - pz); if (d > R) continue;
+      const ripple = .85 + .15 * Math.sin(vx * 9.1 + vy * 7.3 + vz * 5.7); /* the same for every copy of a shared corner */
+      let f = (1 - d / R) ** 2 * ripple * depth; f = Math.min(f, Math.max(0, .45 - acc[i])); if (f <= 0) continue; acc[i] += f;
+      A[i * 3] -= ux * f; A[i * 3 + 2] -= uz * f; A[i * 3 + 1] -= f * .25;
+      if (NA) { const w = Math.min(.6, f * 2.5), ax = NA[i * 3] + ux * w * Math.sign(vx - px || 1), ay = NA[i * 3 + 1], az = NA[i * 3 + 2] + uz * w * Math.sign(vz - pz || 1), l = Math.hypot(ax, ay, az) || 1; NA[i * 3] = ax / l; NA[i * 3 + 1] = ay / l; NA[i * 3 + 2] = az / l; }
     }
-    pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere();
+    pa.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere();
   });
   V.dmg = (V.dmg || 0) + k;
-  if (Math.abs(uz) > .5 && k > 5 && !V.cracked) { // shatter the windshield / rear glass
-    V.cracked = true; V.g.traverse(o => { if (o.isMesh && o.material === KM.tint) { o.material = KM.tint.clone(); o.material.color.setRGB(1.6, 1.6, 1.65); o.material.roughness = .55; o.material.metalness = .2; } });
-  }
+  if (hy == null && Math.abs(uz) > .5 && k > 9) carGlass(V, k > 16 ? 2 : 1); /* hard frontal/rear hits crack, then burst the glass */
   if (V.dmg > 14) for (const w of V.wheels) if (Math.random() < .3) w.rotation.z = rand(-.12, .12);
+}
+/* car glass: first a crack (a spider-web texture), then it bursts into pieces */
+let _crackTex = null;
+function crackTex() { return _crackTex || (_crackTex = ctex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(210,225,235,.18)'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(245,250,255,.85)'; x.lineWidth = 1.2;
+  for (let c = 0; c < 4; c++) { const cx = rand(40, 216), cy = rand(40, 216); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + rand(-.2, .2); let px = cx, py = cy; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += Math.cos(a + rand(-.4, .4)) * rand(8, 22); py += Math.sin(a + rand(-.4, .4)) * rand(8, 22); x.lineTo(px, py); } x.stroke(); }
+    for (let r = 10; r < 70; r += rand(10, 18)) { x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.globalAlpha = .45; x.stroke(); x.globalAlpha = 1; } } })); }
+function isGlassMat(m) { if (!m) return false; const o = (m.userData && m.userData.liteOf) || m; return o === KM.tint || m.userData.glass || /glass|window|windshield|tint/i.test(o.name || ''); }
+function carGlass(V, level) {
+  const cur = V.glassLv || 0; if (level <= cur) return; V.glassLv = level;
+  V.g.traverse(o => { if (!o.isMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!isGlassMat(m) && !o.userData.glass) return; o.userData.glass = true;
+    if (level === 1) { const c = m.clone(); c.userData = Object.assign({}, m.userData, { glass: true, cloned: true }); c.map = crackTex(); c.transparent = true; c.opacity = Math.max(.55, m.opacity || .6); c.color = new THREE.Color(.9, .93, .96); c.needsUpdate = true; o.material = c; }
+    else { o.visible = false; } });
+  const hx = V.x, hz = V.z; AU.tone(level === 2 ? 2600 : 3200, level === 2 ? .35 : .12, 'triangle', level === 2 ? .18 : .1); if (level === 2) AU.tone(1900, .25, 'square', .06, .04);
+  if (level === 2) for (let i = 0; i < 14; i++) puff(hx + rand(-1, 1), 1.3, hz + rand(-1, 1), 0xcfe6f2, 1, 3.5);
+}
+/* a round hits a car: glass cracks then shatters; metal takes a small dent, sparks and rings */
+function carShot(V, hx, hy, hz) {
+  const hh = vehHeight(V); if (hy > hh * .56) { carGlass(V, Math.min(2, (V.glassLv || 0) + 1)); return; }
+  const wx = hx - V.x, wz = hz - V.z; deformCar(V, wx, wz, 2.2, hy); AU.tone(rand(1500, 2400), .05, 'square', .05); puff(hx, hy, hz, 0xffd27a, 2, 3);
 }
 function updateFX(dt) {
   if (FX.smoke) for (const S of FX.smoke) if (S.m.visible) { S.t += dt; const u = S.t / 2.2; S.m.position.y += dt * (S.dark ? 1.6 : 1.1); S.m.position.x += dt * .4; const r = .25 + u * 1.4; S.m.scale.setScalar(r); S.m.material.opacity = .55 * (1 - u); if (u >= 1) S.m.visible = false; }

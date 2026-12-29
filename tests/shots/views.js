@@ -1,7 +1,7 @@
 <script>
 window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c);
 const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabled){setTimeout(__go,300);return;}
- try{ if(/low=1/.test(location.search)){ QUALITY.tier='low'; console.log('OK view forcing low tier'); } if(/novtf/.test(location.search)&&renderer){ renderer.capabilities.floatVertexTextures=false; console.log('DIAG bone texture OFF'); } const v=location.hash.slice(1); if(!/watch/.test(location.search)) document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q==='mid'));
+ try{ if(/low=1/.test(location.search)){ QUALITY.tier='low'; console.log('OK view forcing low tier'); } if(/novtf/.test(location.search)&&renderer){ renderer.capabilities.floatVertexTextures=false; console.log('DIAG bone texture OFF'); } const v=location.hash.slice(1); if(!/watch/.test(location.search)) { const qq=(location.search.match(/[?&]q=(\w+)/)||[])[1]||'mid'; document.querySelectorAll('.q').forEach(b=>b.classList.toggle('on',b.dataset.q===qq)); }
   const eng=['ctrl','panel','hall','hallfloor','turb'].includes(v); document.querySelectorAll('.role').forEach(b=>b.classList.toggle('on',b.dataset.r===(eng?'engineer':'guard')));
   VIDEO.render=+(new URLSearchParams(location.search).get('rd')||4); VIDEO.builder='threaded';
   $('pname').value='Alex'; startGame(); G.paused=false; INPUT.locked=true; damagePlayer=()=>{};
@@ -28,6 +28,8 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='alobby'){ enterRe(/^Enter (?!.*(LLP|Insurance|Analytics|Engineering|Capital|Media|Partners|Logistics|Architects|Software|Accounting|Brokers|Consulting|Title))/, ()=>{ fixUI(); at(INTERIOR.ox-1,INTERIOR.oz-4.5,0,INTERIOR.ox+3,INTERIOR.oz+5,.05); run(12); fixUI(); }); }
   if(v==='olobby'){ enterRe(OFF, ()=>{ fixUI(); at(INTERIOR.ox-6,INTERIOR.oz-7,0,INTERIOR.ox+2,INTERIOR.oz+7,.06); run(12); fixUI(); }); }
   if(v==='opts'){ run(5); openOptions('video'); }
+  if(/nolite/.test(location.search)&&typeof LITE!=='undefined'){ LITE=false; }
+  if(typeof liteSweep==='function'){ liteSweep(); setTimeout(liteSweep,200); setTimeout(()=>{ let miss=0,n=0; scene.traverse(o=>{ const m=o.material; if(m&&!Array.isArray(m)&&m.userData&&m.userData.liteOf){ n++; if(m.map!==m.userData.liteOf.map) miss++; } }); console.log('OK view lite twins '+n+' map mismatches '+miss+' LITE '+LITE+' q '+QUALITY.cur); },400); }
   if(v==='edge'){ goD(-300,-300); at(-315,-300,0,-420,-300,.05); run(20); }
   if(v==='storesS'){ goD(600,-330); at(560,-322,0,640,-380,.08); run(20); }
   if(v==='drive'){ at(PCAR.x+1,PCAR.z,0,PCAR.x,PCAR.z,0); enterCar(); run(15); }
@@ -59,6 +61,8 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='towerEnt'){ goD(495,440); const fz=TOWER_DEF_FRONT[0]||469; at(492,fz-16,0,495,fz,.18); run(20); }
   if(v==='skyline'){ goD(630,396); at(630,396,0,640,760,.34); run(30); }
   { const ce=console.error; console.error=(...a)=>{ const t=a.map(String).join(' '); const nm=(t.match(/SHADER_NAME \S+/)||[''])[0], er=(t.match(/ERROR:[^\n]*/g)||[]).slice(0,3).join(' ¦ '); console.log('ERR ce '+nm+' '+er+' '+t.replace(/\n/g,' ¦ ').slice(0,300)); ce.apply(console,a); }; }
+  if(v==='dents'){ goD(600,-5); run(60); const C=VEH.filter(q=>q.model&&!q.gone&&q!==PCAR&&q.g.visible).sort((a,b)=>Math.hypot(a.x-600,a.z+5)-Math.hypot(b.x-600,b.z+5))[0]||PCAR; C.traffic=false; C.v=0; C.cur=0; C.parkedTest=true;
+    deformCar(C,1,0,16); deformCar(C,-.3,1,22); carShot(C,C.x+.2,1.4,C.z+.5); const c=Math.cos(C.h), s_=Math.sin(C.h); const ex=C.x+(4.5*c+3*s_), ez=C.z+(-4.5*s_+3*c); at(ex,ez,0,C.x,C.z,-.12); run(6); console.log('OK view dents on '+C.type+' dmg '+C.dmg.toFixed(0)+' glass '+(C.glassLv||0)); window.step=()=>{}; }
   if(v==='hotelExt'){ goD(495,420); at(495,420,0,495,495,.42); run(10); }
   if(v==='towers2'){ goD(560,330); at(560,330,0,640,560,.3); run(10); }
   if(v==='afterWindow'){ goD(600,560); enterTower(1); setTimeout(()=>{ goFloor(5); setTimeout(()=>{ fixUI(); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const b of BOXES) if(b.dist==='interior'&&b.y1>2){x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);z0=Math.min(z0,b.z0);z1=Math.max(z1,b.z1);}
