@@ -65,6 +65,7 @@ function setQuality(q, why) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, { high: 1.25, mid: 1, low: .8, potato: .6 }[q]));
   if (SUN && SUN.shadow.mapSize.x !== size) { SUN.shadow.mapSize.set(size, size); if (SUN.shadow.map) { SUN.shadow.map.dispose(); SUN.shadow.map = null; } }
   if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; recompile(); }
+  SHADOWCACHE.on = q === 'mid'; renderer.shadowMap.autoUpdate = !SHADOWCACHE.on; renderer.shadowMap.needsUpdate = true; /* Balanced: only the city casts, so its shadow map is redrawn only when the sun's box moves */
   LPOOL.forEach((l, i) => l.visible = q === 'high' || q === 'mid' ? true : q === 'low' ? i < 2 : false);
   if (post && !COMPOSER && vmScene) initPost(q);
   document.querySelectorAll('.q').forEach(b => b.classList.toggle('on', b.dataset.q === q));
@@ -221,8 +222,22 @@ function initPost(q) {
   return true;
 }
 function resizePost() { if (!COMPOSER) return; COMPOSER.setSize(innerWidth, innerHeight); if (PASSES.ssao) PASSES.ssao.setSize(innerWidth, innerHeight); }
+const SHADOWCACHE = { on: false, key: '', t: 0 };
 const DRAWSTATS = { calls: 0, tris: 0 }; /* draw calls / triangles of the main scene, for the F3 overlay */
-function renderFrame(withVM) {
+/* If one object carries a broken (NaN) transform or bone, three.js throws in the middle of drawing the frame and everything
+   after it in the draw order is skipped: whole buildings and the ground vanish, and come back when that object leaves the view.
+   Catch it, find what's broken, hide or reset it, and draw again. */
+function renderFrame(withVM) { try { renderFrame0(withVM); } catch (e) {
+  const n = sceneHeal(); if (!renderFrame.warned || n) { renderFrame.warned = true; console.warn('render error — healed ' + n + ' object(s):', e && e.message); }
+  try { renderFrame0(withVM); } catch (e2) {} } }
+function sceneHeal() { let n = 0; const fin = a => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false; return true; };
+  for (const S of [scene, typeof vmScene !== 'undefined' ? vmScene : null]) { if (!S) continue; S.updateMatrixWorld(true);
+    S.traverse(o => { if (!o.visible) return;
+      if (!fin(o.matrixWorld.elements)) { o.position.set(Number.isFinite(o.position.x) ? o.position.x : 0, Number.isFinite(o.position.y) ? o.position.y : 0, Number.isFinite(o.position.z) ? o.position.z : 0); if (!fin([o.rotation.x, o.rotation.y, o.rotation.z])) o.rotation.set(0, 0, 0); if (!fin([o.scale.x, o.scale.y, o.scale.z])) o.scale.set(1, 1, 1); o.updateMatrixWorld(true); if (!fin(o.matrixWorld.elements) || (o.userData.healN = (o.userData.healN || 0) + 1) > 3) o.visible = false; n++; }
+      if (o.isSkinnedMesh && o.skeleton) { const sk = o.skeleton; sk.update(); if (!fin(sk.boneMatrices)) { for (const b of sk.bones) { if (!fin([b.position.x, b.position.y, b.position.z, b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w, b.scale.x, b.scale.y, b.scale.z])) { b.position.set(0, 0, 0); b.quaternion.identity(); b.scale.set(1, 1, 1); } } sk.pose(); sk.update(); if (!fin(sk.boneMatrices) || (o.userData.healN = (o.userData.healN || 0) + 1) > 3) o.visible = false; n++; } }
+      if (o.morphTargetInfluences && !fin(o.morphTargetInfluences)) { o.morphTargetInfluences.fill(0); n++; } }); }
+  return n; }
+function renderFrame0(withVM) {
   if (COMPOSER) {
     PASSES.vm.enabled = withVM; PASSES.grade.uniforms.time.value = (performance.now() % 10000) / 1000;
     PASSES.grade.uniforms.exposure.value = .95;

@@ -2034,6 +2034,8 @@ function nanGuard() {
   if (bad(P.x) || bad(P.z) || bad(P.y)) { console.warn('nanGuard: player'); P.x = LASTGOOD.x; P.z = LASTGOOD.z; P.y = LASTGOOD.y; P.vy = 0; }
   else { LASTGOOD.x = P.x; LASTGOOD.z = P.z; LASTGOOD.y = P.y; }
   nanGuard.t = (nanGuard.t || 0) + 1; if (nanGuard.t % 30) return;
+  for (const a of ACTORS) if (!a.gone) { if (bad(a.h)) a.h = 0; if (a.y != null && bad(a.y)) a.y = 0; if (bad(a.headY)) a.headY = 0; if (bad(a.headX)) a.headX = 0; if (bad(a.crouch)) a.crouch = 0; if (bad(a.moveSpd)) a.moveSpd = 0; }
+  for (const V of VEH) if (V.g) { if (bad(V.h)) V.h = 0; if (V.y != null && bad(V.y)) V.y = 0; if (V.pitch != null && bad(V.pitch)) V.pitch = 0; if (V.roll != null && bad(V.roll)) V.roll = 0; }
   for (const a of ACTORS) if (!a.gone && (bad(a.x) || bad(a.z))) { if (a.path2) { a.ps = 0; const p = a.path2.at(0); a.x = p.x; a.z = p.z; } else removeActor(a); }
   for (const V of VEH) if (V !== PCAR && (bad(V.x) || bad(V.z))) { if (V.path) { V.s = 0; V.cur = V.spd || 8; const p = V.path.at(0); V.x = p.x; V.z = p.z; V.h = p.h; } else { V.x = V.x0 != null ? V.x0 : 0; V.z = V.z0 != null ? V.z0 : 0; V.g.visible = false; } V.v = 0; placeVehicle(V); }
 }

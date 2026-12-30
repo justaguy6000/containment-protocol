@@ -1,0 +1,261 @@
+# Containment Protocol — progress & handover
+
+Read this first in a new session. It covers what the game is, how the code is put together, what is done, what is broken,
+and the exact steps for making and shipping a change. (Last updated 2026-12-30.)
+
+---
+
+## 1. The game
+
+A first-person, open-world browser game built on **Three.js r128**, with no build step: plain `<script>` files loaded by `index.html`.
+
+**Story / main loop**
+1. **Shift.** You're a security guard at the Helix Institute, a virus lab (district `lab`, building around 0,0). You start on shift and can walk anywhere.
+2. **Raid.** At **90 s** game time (`raidAt`) masked robbers arrive in black SUVs (`phase` 'suv' → 'assault') to steal the K-7 virus case.
+3. **Outcomes.**
+   - Kill every robber inside: **win1**.
+   - They escape with the case: **chase** (phase 'escape'). PIT the lead SUV, or follow them to the **safehouse** (phase 'raid'): **win2 / win3**.
+   - Fail: the truck-bomb **cutscene**, then the **Aftermath** phase (`aftermath.js`): hospital wake-up, army checkpoint, infected city, get the vial, **winA**.
+4. **Wins play a cutscene** (`wincut.js`): manager handshake, news reporter, flashes. Then "two days later" free roam:
+   - win1: +$50k and +1 clearance (`G.clearBonus`).
+   - win2/3: +$75k, and police go easy for 8 minutes (`G.lenientUntil`).
+5. **There is no lose screen.**
+   - Dying: hospital respawn at Mercy General with a bill (`respawn.js`).
+   - Arrest: a non-playable jail-release scene. You lose 90% of your money, all items, and your wanted level.
+   - Other losses: fade, a card, then a reload. Aftermath deaths reload to the checkpoint.
+   - Cutscenes are kept: the fired → truck cutscene still plays.
+
+**Open-world sandbox**
+- **Crime:** wanted stars 1–6. Police come only from depots.
+  - ≤4 stars: taser/arrest first (`nonLethal()`).
+  - 6 stars: shoot on sight.
+  - Witnesses phone the police (they report within about 10 s).
+  - Rob shops, people and the bank (First City Bank), hostages, carjacks, punch (V), kick (B).
+- **City:** districts are `lab`, `stores` (Market District, incl. BEH), `commerce`, and `downtown` (skyscrapers), plus the highway and the airport.
+  - Busy crowds and traffic (ambient.js); traffic lights, horns and city noise.
+  - Enterable buildings, flats, hotel and offices; streamed interiors for the towers.
+- **Odd jobs (J):**
+  - **Delivery:** give the worker the name, take the brown bag, deliver to the door. Tip chance; no pay if not delivered.
+  - **Taxi.**
+  - **BEH cashier:** scan with E, then say the total. 8 customers; rude customers. A **robbery** has a 20% chance each minute with a 4-minute cooldown. There's a shotgun under the counter. Stop the robber: +$300. He escapes: you lose what he stole.
+- **Garage:** a lot at (585, 855), $15k. It stores your car, saves, and is your spawn. **Upgrades:** armor, nitro (X), engine, bulletproof tyres.
+- **Supermarket BEH** (blue "off-brand H-E-B", stores '675,90'): baskets, belt checkout, a door alarm if you leave without paying, and taped-off fresh section and carts.
+- **Flyable planes** (airport) with lift/drag/stall physics; crashes crumple and catch fire.
+- **Speech:**
+  - Almost every line is spoken with Kokoro neural TTS voices, queued so lines never overlap.
+  - Lines with changing names or amounts use the browser's voice.
+  - Radio lines have a radio filter.
+- **Music:**
+  - Mood stations Cruising / Crime / Chase (Chase also during gunfights).
+  - Indoors (incl. the lab) at 24%.
+  - Built-in "Helix FM", or your own audio files per station.
+
+Controls: see `CONTROLS` in `js/options.js` (F1 in game). Cheat menu: backtick (`` ` ``).
+
+---
+
+## 2. Where things live (GitHub, hosting, artifact)
+
+| What | Where |
+|---|---|
+| Source (local) | `/home/leo/containment-protocol/` (the git repo is the source of truth) |
+| GitHub repo (**public**) | https://github.com/justaguy6000/containment-protocol (`gh` is logged in as justaguy6000) |
+| **Playable site (GitHub Pages)** | https://justaguy6000.github.io/containment-protocol/. Served from `main` /, with `.nojekyll`. **Every push to main redeploys it** (~1–2 min). YouTube playlists work here. |
+| claude.ai artifact | slug `ed7c3763-d20d-4477-9921-cc633e14764d`, https://claude.ai/artifact/WKtcXdr913oyciZiX9YJGk. Live version `1798589037-6603` (seq 36, 432 files). |
+| CI | `.github/workflows/tests.yml`: every `tests/logic/*.js` in a matrix on push. Screenshot job via `workflow_dispatch`. |
+| Voice generation CI | `.github/workflows/voices.yml`: Kokoro TTS in 6 shards, `workflow_dispatch` only |
+
+**Artifact limits and rules**
+- The claude.ai page runs under a strict CSP. **Iframes of other sites (YouTube, Spotify) and remote media are blocked.** So in the artifact, music is only Helix FM or the player's own files.
+- Max **512 files per version** and **256 files per publish call**.
+- Update with `publish_files` in **patch** mode, only the changed files, with `base_version` = the live version. Run `list_files` first in a new session.
+- Tell the user "updated the artifact", never "published".
+
+**Commits**
+- End messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- The user has authorised commit + push.
+
+---
+
+## 3. Architecture
+
+**Script order** (index.html; order matters, later files wrap earlier globals):
+```
+intro → three r128 + examples (CDN) → core → sound → assets → models → world → annex → actors → vehicles3d → guns3d →
+people3d → ambient → render → systems → cutscene → inventory → districts → lod → police → patrol → shops → towers →
+buildings → citylib → life → interact → kits → aftermath → gas → talk → options → game → streetlife → ragdoll → bank →
+airport → flight → supermarket → speech → respawn → jobs → wincut → highway → music
+```
+
+**Core conventions**
+- All files share **global scope** (no modules).
+  - **Wrapper pattern:** a later file does `{ const _f = f; f = function (...) { ...; return _f(...); }; }`. Wrapped: `say`, `dlg`, `dlgPick`, `crime`, `witnessCrime`, `showEnding`, `endGame`, `shopCounter`, `objectiveMarks`, `deformCar`, `AU.stopAll`, `behTick`.
+  - Always forward all arguments.
+  - **Global name clashes have broken things several times** (e.g. two `robTick`s). Prefix new names, and grep before adding one.
+- **State:** `G` (game state, `G.time` = game clock, `G.phase`), `P` (player), `ACTORS` (people), `VEH` (vehicles), `PCAR` (player car), `WANTED`, `INV`, `VIDEO` (settings, saved to localStorage `cp_video`), `AU` (audio).
+- **Timers:** `later(sec, fn)` runs on game time. It does **not** run once `G.ended`; use `setTimeout` there.
+- **Main loop:** `loop()` in game.js → `worldTick` (streaming) → `step(dt)` (simulation; calls the subsystem ticks) → `updateLighting` → `renderFrame` (render.js).
+  - `nanGuard()` protects against NaN positions, which used to blank the whole frame.
+
+**World and rendering**
+- **World streaming** (districts.js):
+  - The map is split into units: a per-district base, each block, gap strips and an edge backdrop. They're built within `VIDEO.render × 64 m` and freed beyond that.
+  - Builders live in `DISTRICT_SPECIALS[district]['x,z']`.
+  - Static geometry is batched (`sbox`/`sgeo` → `batchMesh`, core.js).
+  - Far districts come from the `lod.js` captured layouts. Rerun `tests/tools/make-lod.sh` after changing a generator.
+- **Quality tiers** (render.js `gpuTier`/quality apply):
+  - `potato`/`low`: no shadows, blob shadows.
+  - `mid` (Balanced): city-only sun shadows, **cached** and redrawn only when the shadow box moves (`SHADOWCACHE`).
+  - `high`: dynamic shadows plus post-processing (SSAO/bloom).
+  - Old Intel (HD 3000) is forced to bone uniforms, decided in `boot()` **before** the renderer is created. Intel Arc defaults to High.
+
+**People and traffic**
+- **Crowds/traffic** (ambient.js):
+  - Instanced cars on lane loops, with car-following and one city-wide signal clock (`sigClock` = `G.time`, `sigLight`/`ambLight`).
+  - Impostor pedestrians, promoted to real actors/vehicles near the player.
+  - Districts are listed in `ambSpecs` (downtown + lab).
+  - Horns: `ambHorns` (blocked queues) and `ambCityHorns` (city ambience).
+- **Actors** (actors.js / game.js):
+  - Rocketbox / Renderpeople avatars with retargeted clips. AI roles are things like `hold`, `hunt`, `defend` and `patrol`.
+  - Teams: `civ`, `police`, `guard`, `robber`, `owner`.
+  - `extSpd`/`extT` drive the walk animation when a script moves an actor.
+
+**Speech and music**
+- **Speech** (speech.js):
+  - `speak()` → queue `SQ` (one line at a time, 450 ms gap). Subtitles wait for their voice when busy.
+  - Lines are looked up by normalised text in `assets/voice/dialogue.json` → pack slice.
+  - Street lines (sound.js `voiceLine`) use `voices.json` categories, also queued.
+- **Music** (music.js):
+  - `MOOD_DEFAULT` (YouTube Music playlists), `INDOOR_DEFAULT`, `musicFight()`.
+  - Local files go in IndexedDB `cp_music` (`MUS.local`).
+  - YouTube needs the `listening` handshake (`ytHello`). Unembeddable songs are skipped (`nextVideo`). If autoplay is blocked, the player is shown for one click.
+
+**Saves:** `saveGame`/`readSave` in systems.js (localStorage `cp_save`). Extras (garage, jobs, upgrades, wins) come from `saveExtras`/`loadExtras` in jobs.js.
+
+---
+
+## 4. File layout
+
+```
+index.html            page, HUD markup, script order
+PROGRESS.md           this file
+README.md             short public readme
+.nojekyll             GitHub Pages: serve files as-is
+js/
+  intro.js            loading slideshow (assets/intro/01–11.jpg), "press any key", sits behind the menu
+  core.js             THREE setup helpers, VIDEO settings, AU audio, Path class, batching (sbox/sgeo/batchMesh), weapons table
+  sound.js            sample sounds, voice packs (voicePack/voiceSlice/voiceLine), carHorn, reverseBeep
+  assets.js           GLB loading (avatars, props, instanced props)
+  models.js           procedural guns/arms/cars/people fallbacks, gunModel
+  world.js            the lab and the institute, lighting (updateLighting, SUN), chase jam, signals, locked doors
+  annex.js            café annex, service tunnel
+  actors.js           spawnActor, avatars, animation, car glass, deformCar/crumpleCar
+  vehicles3d.js / guns3d.js / people3d.js   real models (Sketchfab / Renderpeople) and retargeting
+  ambient.js          crowds + traffic system, horns
+  render.js           quality tiers, post-processing, blob shadows, perfWatch, renderFrame, SHADOWCACHE
+  systems.js          later() timers, crime(), wanted logic, saves
+  cutscene.js         truck-bomb cutscene
+  inventory.js        6-slot inventory, wardrobe, disguise
+  districts.js        unit streaming, cullTick, tree impostors
+  lod.js              far-district layouts (generated)
+  police.js / patrol.js   police AI and depots / signals, patrol cars, reckless driving
+  shops.js            shops, robbery, services (hospital, pawn, rental), car menu, witnessCrime
+  towers.js           skyscraper interiors (built at x=3200 while INTERIOR.on)
+  buildings.js        building(), entrances (ENTRANCES), interiors, lifts, hoardings on closed buildings
+  citylib.js          real building exteriors (Zhabotinsky sets)
+  life.js             day/night + weather, indoor nav, hostages, panic
+  interact.js         addInteract/INTERACTS, café, lockers, extinguishers
+  kits.js             door kits, fridges, payphone, tools, construction sites
+  aftermath.js        the whole Aftermath phase
+  gas.js / talk.js    gas stations / casual-formal NPC talk
+  options.js          Video Settings, Controls list, F3 debug
+  game.js             main game: phases, AI, shooting, driving, police behaviour, loop(), step()
+  streetlife.js       phone calls, punch/kick reactions, carjack drag-out, climbing, robbing people
+  ragdoll.js / bank.js / airport.js / highway.js
+  flight.js           flyable planes
+  supermarket.js      BEH
+  speech.js           spoken dialogue + the voice queue
+  respawn.js          hospital respawn, jail release scene, clearRecord(), no lose screen
+  jobs.js             odd jobs, cashier robberies, rude customers, garage, upgrades, save extras
+  wincut.js           win cutscene → free roam
+  music.js            radio, mood stations, YouTube handshake, local files
+assets/               avatars, buildings, guns, infected, intro, music, people, props, sfx, tex, vehicles, voice; CREDITS.txt
+assets_src/           old per-clip voice sources (not shipped)
+tools/voice/          lines.json (street lines), extract.py (dialogue from code), kokoro_build.py (TTS packs), build.py (old Piper)
+tests/
+  run-logic.sh        run logic tests headless (CHROME, NICE, VT env vars)
+  run-shots.sh / run-visible.sh / tools/watch.sh   screenshots / watch a test in a window
+  gen.py              wraps a test into a copy of index.html; shim.js; known-errors.txt
+  logic/*.js          ~45 logic tests (see the matrix in tests.yml)
+  shots/views.js      screenshot views
+out/                  local test output (big, not in git)
+```
+
+---
+
+## 5. Exact workflows
+
+**Make a change**
+1. Edit the file(s).
+   - With Python `str.replace` edits, **never append a `//` comment mid-line**: it swallows the code after it. Use `/* */`.
+   - Assert that every anchor matched.
+2. There's no local Node, so syntax errors show up in CI. Optionally run one test locally:
+   `NICE="nice -n 15" tests/run-logic.sh <name>`. The laptop has 7.6 GB RAM: **one headless job at a time**.
+3. Add or extend a `tests/logic/<name>.js` test. Copy the harness from `behshop.js`.
+   - Logic tests stub `renderer.render` (except `rendersweep`).
+   - Print `T …` lines, `ERR …` on failure, and `DONE` at the end.
+4. Register a new test in the `tests.yml` matrix list.
+5. `git add … && git commit -m "…\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push`.
+6. Wait for CI. Find the newest run with `gh run list --workflow tests.yml --event push --limit 1`, then use these to read the results:
+   ```
+   gh run view <id> --json jobs -q '[.jobs[]|select(.conclusion!="success" and .conclusion!="skipped")|.name]'
+   gh run view <id> --log-failed
+   ```
+   The `shots` job always shows "skipped" on push; that's normal.
+7. Update the claude.ai artifact with the changed files (patch mode). GitHub Pages updates by itself.
+
+**Screenshots:** `gh workflow run tests.yml -f shots="view1 view2" -f qs="&nohud=1"`, then `gh run download <id> -p 'shots-*'`.
+
+**Regenerate voices** (after adding or changing spoken lines)
+1. Street lines live in `tools/voice/lines.json`. For dialogue in code, run `python3 tools/voice/extract.py`. Table names must match `[A-Z_]*LINES` / `*TALK*`, and template strings with `${}` are skipped.
+2. Commit, push, then `gh workflow run voices.yml`.
+3. Wait. If a shard hangs for more than 15 min: `gh run cancel <id>`, then `gh run rerun <id> --failed`.
+4. `gh run download <id> -p 'voices-*' -D <dir>`, then copy all shard files into one dir and run `python3 -I tools/voice/kokoro_build.py none <dir> -1 6`. That merges the indexes.
+5. Copy the 26 output files (`pack_*.ogg`, `dlg_*.ogg`, `voices.json`, `dialogue.json`) into `assets/voice/`. Commit and update the artifact.
+
+**Debugging a hidden error:** copy the test, rewrite `console.log('ERR '+e.stack)` to join the stack lines with ` | `, and run it locally. `console.error` in unit builds is not shown by the runner; override it in the test.
+
+---
+
+## 6. Known bugs / open items
+
+- **World disappearing depending on where you look** (user report, 2026-12-30): buildings and the ground vanish, come back at certain view angles, then vanish again.
+  - Investigating with `tests/logic/rendersweep.js`: real rendering at 16 headings in each district, plus a scene health check (NaN matrices, stale/invalid bounding spheres, instance counts).
+  - Leading theories:
+    - (a) An exception mid-render: objects drawn after the failing one are skipped, and the draw order depends on view direction.
+    - (b) A stale bounding sphere on batched/deformed geometry, so frustum culling hides it.
+  - See section 7 for the latest result.
+- **logic18:** a rare `Cannot read properties of undefined (reading 'find')` in `carMenu` → police car. Seen once in CI and not reproduced locally.
+- **"Two cars spawn inside each other in the lab hall":** not reproduced. Ask the user for the exact spot. Jam pile-up overlaps were fixed.
+- Voice lines with names or amounts use the browser's voice (no Kokoro clip).
+- In the claude.ai artifact, YouTube/Spotify can't play (CSP). That's expected; GitHub Pages is the fix.
+- An earlier rating agent gave the game 5/10. Its main complaints (no respawn, deadly crashes, slow opening, fired endings, nothing to buy, broken music, traffic clipping, quiet world) have since been addressed. A fresh review would be useful.
+
+## 7. Latest session log (2026-12-30)
+- Jail release (and hospital respawn) now fully clears your record via `clearRecord()`:
+  - no stars, no hunt or rogue phase
+  - pending witness calls cancelled
+  - non-serious reports in the next 12 s ignored
+  - Test: freeroam.js.
+- Optimisation:
+  - Balanced-tier shadow map cached (`SHADOWCACHE`).
+  - `musicFight` throttled to 0.4 s.
+- Render sweep: pending CI (GitHub runners were queued for a long time).
+
+## 8. User preferences (keep honouring)
+- Wants a realistic tone (not jokey NPC lines), lots of activity, and everything spoken.
+- Screenshots, not video. Visible test windows only when asked.
+- Laptop: HD 3000 + 7.6 GB RAM, so be careful with heavy local runs. Their sibling plays on Intel Arc / 32 GB.
+- Don't recreate specific existing games. Off-brand names are fine (BEH, Wiconalds, CFK). Credit all assets; NC licences OK, ND not.
+- Never store the Sketchfab token anywhere. Keep the user's email out of external requests.
+- When asking for approval, put the question in its own final paragraph.
