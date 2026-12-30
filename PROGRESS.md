@@ -61,7 +61,7 @@ Controls: see `CONTROLS` in `js/options.js` (F1 in game). Cheat menu: backtick (
 | Source (local) | `/home/leo/containment-protocol/` (the git repo is the source of truth) |
 | GitHub repo (**public**) | https://github.com/justaguy6000/containment-protocol (`gh` is logged in as justaguy6000) |
 | **Playable site (GitHub Pages)** | https://justaguy6000.github.io/containment-protocol/. Served from `main` /, with `.nojekyll`. **Every push to main redeploys it** (~1–2 min). YouTube playlists work here. |
-| claude.ai artifact | slug `ed7c3763-d20d-4477-9921-cc633e14764d`, https://claude.ai/artifact/WKtcXdr913oyciZiX9YJGk. Live version `1798589037-6603` (seq 36, 432 files). |
+| claude.ai artifact | slug `ed7c3763-d20d-4477-9921-cc633e14764d`, https://claude.ai/artifact/WKtcXdr913oyciZiX9YJGk. Live version `1798656906-b1f6` (seq 37, 432 files). |
 | CI | `.github/workflows/tests.yml`: every `tests/logic/*.js` in a matrix on push. Screenshot job via `workflow_dispatch`. |
 | Voice generation CI | `.github/workflows/voices.yml`: Kokoro TTS in 6 shards, `workflow_dispatch` only |
 
