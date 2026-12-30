@@ -10,10 +10,11 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   log('after death: alive '+P.alive+' ended '+G.ended+' at '+P.x.toFixed(0)+','+P.z.toFixed(0)+' money '+G.money+' hp '+P.hp);
   if(!P.alive||G.ended) log('ERR no respawn after death');
   // arrest -> jail scene -> released
-  G.money=10000; INV.slots[0]={t:'food',id:'soda'}; WANTED.stars=2; endGame('lose',{mode:'arrested',reason:'test'}); for(let i=0;i<30*3;i++) frame();
+  G.money=10000; INV.slots[0]={t:'food',id:'soda'}; WANTED.stars=2; WANTED.hot=true; G.rogue=true; endGame('lose',{mode:'arrested',reason:'test'}); for(let i=0;i<30*3;i++) frame();
   log('jail scene on '+JAIL.on); for(let i=0;i<30*11;i++){ jailTick(1/30); frame(); }
   log('after jail: money '+G.money+' items '+INV.slots.filter(Boolean).length+' stars '+WANTED.stars+' ended '+G.ended+' at '+P.x.toFixed(0)+','+P.z.toFixed(0));
   if(G.money!==1000) log('ERR jail fine wrong'); if(G.ended) log('ERR game ended on arrest');
+  later(3,()=>crime(2,'a report from before the arrest')); for(let i=0;i<30*20;i++) frame(); log('20 s after release: stars '+WANTED.stars+' hot '+WANTED.hot+' rogue '+!!G.rogue); if(WANTED.stars||WANTED.hot) log('ERR still wanted after jail');
   // delivery job at a fast-food place in the Market District
   P.x=650; P.z=0; for(let i=0;i<300 && wantedUnits(650,0).length;i++) worldTick(.3); run(30);
   startDelivery(); const C=JOB.cur; log('delivery: '+(C?C.label+' from '+C.shop.name+' to '+C.door.name+' pay '+C.pay:'none'));

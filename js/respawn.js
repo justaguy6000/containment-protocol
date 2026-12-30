@@ -16,7 +16,7 @@ function respawnReset() {
   if (typeof INTERIOR !== 'undefined' && INTERIOR.on && typeof exitInteriorNow === 'function') try { exitInteriorNow(); } catch (e) {}
   P.alive = true; P.hp = 100; P.legInjured = false; P.stunT = 0; P.crouch = 0; P.ads = 0; P.pitch = 0; P.y = 0; P.vy = 0; if (P.wounds) for (const z in P.wounds) P.wounds[z] = [];
   G.arrest = null; G.surrendered = false; G.graceT = 4; if (typeof HANDSUP !== 'undefined' && HANDSUP) HANDSUP.visible = false; if (typeof CUFFS !== 'undefined' && CUFFS) CUFFS.visible = false; $('qte') && $('qte').classList.remove('on');
-  Object.assign(WANTED, { stars: 0, hot: false, cold: false }); G.firedOnCops = null; G.copKilled = false;
+  clearRecord();
   for (const a of ACTORS) if (a.alive && !a.gone && (a.team === 'police') && a.role === 'hunt') a.role = 'patrol';
   for (const V of VEH) if (V.pursuer) { V.pursuer = false; V.lightsOn = false; }
   camera.fov = VIDEO.fov; camera.updateProjectionMatrix(); camera.rotation.set(0, 0, 0, 'YXZ'); G.respawning = false;
@@ -62,7 +62,7 @@ function jailTick(dt) {
   J.cam.position.x = 3.5 - J.t * .2; J.cam.lookAt(0, 1.3, J.me ? J.me.g.position.z - 1 : 0);
   if (J.t > 1 && !J.sp) { J.sp = 1; say('Guard', 'Go on. Try not to come back.', false, 3); AU.tone(110, .4, 'square', .05); }
   renderer.render(J.S, J.cam);
-  if (J.t > 9.5) { J.on = false; $('fade').style.opacity = 1; later(.9, () => { const [x, z, yaw] = RESPAWN.jail; P.x = x; P.z = z; P.yaw = yaw; $('fade').style.opacity = 0;
+  if (J.t > 9.5) { J.on = false; $('fade').style.opacity = 1; later(.9, () => { const [x, z, yaw] = RESPAWN.jail; P.x = x; P.z = z; P.yaw = yaw; clearRecord(); $('fade').style.opacity = 0;
       toast(`Released. Fines, bail and a lawyer cost you ${money(J.lost)} (90%), and ${J.items ? J.items + ' confiscated item' + (J.items > 1 ? 's' : '') : 'nothing was left to confiscate'}.`, 6);
       J.S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }); }
   return true;
@@ -79,3 +79,20 @@ function jailTick(dt) {
   if (/\/out\//.test(location.pathname)) { console.log('T ending: ' + (o && o.mode) + ' (restart skipped under tests)'); return; }
   setTimeout(() => { try { if (cp) sessionStorage.setItem('cp_load', '1'); sessionStorage.setItem('cp_menu', JSON.stringify({ name: G.name, dk: G.dk })); } catch (e) {} location.reload(); }, 4200);
 }; }
+
+/* a clean slate (served your time, or woke up in hospital): no stars, nobody hunting you, no witness still on the phone,
+   no half-finished report landing a few seconds later, and the police no longer know your face */
+function clearRecord() {
+  Object.assign(WANTED, { stars: 0, hot: false, cold: false, lastSeen: 0, crime: '', seenT: 0, seen: false, lastPos: null, knownLook: null });
+  G.firedOnCops = null; G.copKilled = false; G.robT = null; G.pubShotT = null; G.caught = null; G.rb = null; G.spiked = false;
+  if (G.rogue) { G.rogue = false; if (G.phase === 'rogue' || G.phase === 'manhunt') G.phase = G.raidDone ? 'free' : (G.prePhase || 'free'); }
+  try { AU.alarm(false); AU.sirenSet(false); } catch (e) {}
+  if (typeof CALLS !== 'undefined') { for (const a of CALLS) { if (a.call && a.call.mesh) scene.remove(a.call.mesh); a.call = null; } CALLS.length = 0; }
+  if (typeof BRAWL !== 'undefined') BRAWL.length = 0;
+  for (const a of ACTORS) { if (!a.alive || a.gone) continue; if (a.team === 'owner') { a.team = 'civ'; a.drawn = false; a.weapon = null; a.wpn = null; a.role = 'idle'; }
+    if ((a.team === 'police' || a.team === 'guard') && (a.role === 'hunt' || a.role === 'defend')) { if (a.spawned) { a.role = 'leave'; a.leaveT = 0; } else { a.role = a.team === 'police' ? 'patrol' : 'staff'; a.path.length = 0; } } a.target = null; }
+  for (const V of VEH) if (V.pursuer) { V.pursuer = false; V.lightsOn = false; }
+  G.cleanUntil = G.time + 12;
+}
+/* reports already on their way when you were released don't count: a short grace after the slate is wiped (not for anything serious) */
+{ const _cr = crime; crime = function (level, desc) { if (G && G.cleanUntil > G.time && level < 5 && desc !== 'cheat menu') return; return _cr(level, desc); }; }
