@@ -242,6 +242,11 @@ out/                  local test output (big, not in git)
 - An earlier rating agent gave the game 5/10. Its main complaints (no respawn, deadly crashes, slow opening, fired endings, nothing to buy, broken music, traffic clipping, quiet world) have since been addressed. A fresh review would be useful.
 
 ## 7. Latest session log (2026-12-30)
+- **Performance finding:** one view issues ~1,900–2,700 draw calls (lab, downtown, commerce) on the low tier.
+  - Only ~79 are skinned people. Shared-geometry repeats are few (≤33×).
+  - So the cost is many unique batch meshes: one per unit × material.
+  - **Next big optimisation:** cut materials per unit (texture atlases or shared palette materials) or merge neighbouring units' batches. Optionally skip units entirely past fog end.
+  - Measure with the `quick` mode of rendersweep (set `window.QUICK=1`).
 - Jail release (and hospital respawn) now fully clears your record via `clearRecord()`:
   - no stars, no hunt or rogue phase
   - pending witness calls cancelled
