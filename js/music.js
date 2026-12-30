@@ -27,7 +27,8 @@ const MOODS = [['cruise', 'Cruising'], ['crime', 'Crime'], ['chase', 'Chase'], [
 const MOOD_DEFAULT = { cruise: 'https://music.youtube.com/playlist?list=PLPw6o4Kt07uE', crime: 'https://music.youtube.com/playlist?list=PLbq0UAar-mnU', chase: 'https://music.youtube.com/playlist?list=PLU6BKp6LFocg' };
 function moodUrl(m) { if (m === 'indoor') return VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT; const v = VIDEO['pl_' + m]; return v != null ? v : (m === 'cruise' && VIDEO.playlist) || MOOD_DEFAULT[m]; }
 /* a gunfight with the robbers (the raid, the chase, the safehouse, a hold-up at your register): the Chase station, on foot too */
-function musicFight() { if (!G) return false; if (['assault', 'suv', 'escape', 'raid'].includes(G.phase)) return true; if (typeof JOB !== 'undefined' && JOB.cur && JOB.cur.rob) return true;
+function musicFight() { if (!G) return false; const now = performance.now(); if (now - (MUS.fightT || 0) < 400) return MUS.fight; MUS.fightT = now; return MUS.fight = musicFight2(); }
+function musicFight2() { if (['assault', 'suv', 'escape', 'raid'].includes(G.phase)) return true; if (typeof JOB !== 'undefined' && JOB.cur && JOB.cur.rob) return true;
   return typeof ACTORS !== 'undefined' && ACTORS.some(a => a.team === 'robber' && a.alive && !a.gone && !a.downed && Math.hypot(a.x - P.x, a.z - P.z) < 60); }
 function moodNow() {
   const st = typeof WANTED !== 'undefined' ? WANTED.stars : 0, recent = t => t && G.time - t < 45;

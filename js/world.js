@@ -1183,6 +1183,9 @@ function updateLighting(cx, cy, cz) {
   animatePlumes(performance.now() / 1000);
   const sx = Math.round(cx / 2) * 2, sz = Math.round(cz / 2) * 2;
   SUN.position.set(sx + 90, 160, sz + 60); SUN.target.position.set(sx, 0, sz); SUN.target.updateMatrixWorld();
+  if (typeof SHADOWCACHE !== 'undefined' && SHADOWCACHE.on) { /* static casters only: redraw the shadow map when its box moves, the city streams in or out, or every half second (doors, wrecks) */
+    const now = performance.now(), key = sx + ',' + sz + ',' + (typeof DIST !== 'undefined' ? Object.keys(DIST.built).length : 0) + ',' + (typeof INTERIOR !== 'undefined' && INTERIOR.on ? 1 : 0);
+    if (key !== SHADOWCACHE.key || now - SHADOWCACHE.t > 500) { SHADOWCACHE.key = key; SHADOWCACHE.t = now; renderer.shadowMap.needsUpdate = true; } }
   const inside = (cx > -33 && cx < 33 && cz > -35 && cz < 25.5 && cy < CEIL2) || (typeof INTERIOR !== 'undefined' && INTERIOR.on);
   if (typeof skyTick !== 'function') HEMI.intensity = inside ? .34 : .5;
   if (!inside) { if (!(typeof nightLamps === 'function' && nightLamps(cx, cz))) for (const l of LPOOL) l.intensity = 0; return; }

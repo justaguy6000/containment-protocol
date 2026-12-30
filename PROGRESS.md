@@ -229,12 +229,13 @@ out/                  local test output (big, not in git)
 
 ## 6. Known bugs / open items
 
-- **World disappearing depending on where you look** (user report, 2026-12-30): buildings and the ground vanish, come back at certain view angles, then vanish again.
-  - Investigating with `tests/logic/rendersweep.js`: real rendering at 16 headings in each district, plus a scene health check (NaN matrices, stale/invalid bounding spheres, instance counts).
-  - Leading theories:
-    - (a) An exception mid-render: objects drawn after the failing one are skipped, and the draw order depends on view direction.
-    - (b) A stale bounding sphere on batched/deformed geometry, so frustum culling hides it.
-  - See section 7 for the latest result.
+- **World disappearing depending on where you look** (user report, 2026-12-30). Most likely cause, now fixed:
+  - On the bone-uniform skinning path (old Intel / low tier), a NaN bone or transform makes three.js throw mid-render, so everything after it in the draw order is skipped (ground, buildings). Turning so the broken object is culled "fixes" it, which matches the report.
+  - `renderFrame` (render.js) now catches the error, runs `sceneHeal()` (resets broken transforms/bones; hides an object that breaks more than 3 times) and redraws. `nanGuard` also covers actor/vehicle headings and heights.
+  - Not confirmed on the user's GPU yet. If it still happens, ask which device, graphics quality and place.
+  - `tests/logic/rendersweep.js`: a heal check, scene health (NaN matrices, bounding spheres that are too small, instance counts), and real-render sweeps of lab/downtown.
+  - Headless Chrome uses the float-texture skinning path, so the uniform-path crash itself doesn't reproduce there.
+  - No stale bounds or render errors were found in lab, downtown, stores or commerce. Far LOD chunk meshes (`userData.ck`) collapse hidden parts to the origin; that's harmless, so they're excluded.
 - **logic18:** a rare `Cannot read properties of undefined (reading 'find')` in `carMenu` → police car. Seen once in CI and not reproduced locally.
 - **"Two cars spawn inside each other in the lab hall":** not reproduced. Ask the user for the exact spot. Jam pile-up overlaps were fixed.
 - Voice lines with names or amounts use the browser's voice (no Kokoro clip).
@@ -255,7 +256,7 @@ out/                  local test output (big, not in git)
 - Optimisation:
   - Balanced-tier shadow map cached (`SHADOWCACHE`).
   - `musicFight` throttled to 0.4 s.
-- Render sweep: pending CI (GitHub runners were queued for a long time).
+- Render-sweep CI: GitHub runners were stuck "queued" for over an hour on 2026-12-30 (GitHub side). Check that the latest runs went green.
 
 ## 8. User preferences (keep honouring)
 - Wants a realistic tone (not jokey NPC lines), lots of activity, and everything spoken.
