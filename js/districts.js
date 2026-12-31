@@ -156,11 +156,11 @@ function treeImpostor() {
   try {
     const W = 256, Hh = 512, rt = new THREE.WebGLRenderTarget(W, Hh, { format: THREE.RGBAFormat }); rt.texture.encoding = THREE.sRGBEncoding;
     const S_ = new THREE.Scene(), g = new THREE.Group(); for (const p of T.parts) { const m = new THREE.Mesh(p.geo, p.mat); m.applyMatrix4(p.m); g.add(m); } S_.add(g);
-    S_.add(new THREE.HemisphereLight(0xdfe8f0, 0x5a5040, 1.1)); const dl = new THREE.DirectionalLight(0xfff2e0, 1.6); dl.position.set(3, 6, 5); S_.add(dl);
+    S_.add(new THREE.HemisphereLight(0xffffff, 0x6a6a62, .42)); const dl = new THREE.DirectionalLight(0xffffff, .38); /* soft and dim: the card is lit again by the real sun, so a bright picture came out snow-white */ dl.position.set(3, 6, 5); S_.add(dl);
     const sz = T.size, hw = Math.max(sz.x, sz.z) / 2 * 1.05, h = sz.y * 1.03, cam = new THREE.OrthographicCamera(-hw, hw, h, 0, -50, 50); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0);
     /* square the card to the picture: the ortho frame is 2hw × h, the target W × Hh */
     const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), prevRT = renderer.getRenderTarget();
-    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(S_, cam); renderer.setRenderTarget(prevRT); renderer.setClearColor(cc, ca);
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; try { renderer.render(S_, cam); } finally { renderer.toneMapping = tm; } renderer.setRenderTarget(prevRT); renderer.setClearColor(cc, ca);
     const card = (ry) => { const q = new THREE.PlaneGeometry(hw * 2, h); q.translate(0, h / 2, 0); q.rotateY(ry); const n = q.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return q; }; /* normals up: lit like the canopy from above */
     const geo = mergeGeos([[card(0), new THREE.Matrix4()], [card(Math.PI / 2), new THREE.Matrix4()]]);
     const mat = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: .45, side: THREE.DoubleSide });

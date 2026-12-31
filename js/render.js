@@ -253,6 +253,19 @@ function matrixPass(o, force) {
   if (force || o.matrixWorldNeedsUpdate) { if (par) o.matrixWorld.multiplyMatrices(par.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate = false; force = true; }
   const ch = o.children; for (let i = 0, l = ch.length; i < l; i++) matrixPass(ch[i], force);
 }
+// ---------- things too small to see from here (under about a pixel across), and the furniture inside the institute when you're far away
+// (it's behind solid walls), aren't sent to the graphics card. Uses layers, so it never fights with code that shows and hides things.
+const DCULL = { t: 0, x: 1e9, z: 1e9, fov: 0 };
+function detailCull() {
+  const now = performance.now(), cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, D = DCULL;
+  if (now - D.t < 300 && Math.abs(cx - D.x) + Math.abs(cz - D.z) < 12 && D.fov === camera.fov) return; D.t = now; D.x = cx; D.z = cz; D.fov = camera.fov;
+  const k = camera.projectionMatrix.elements[5] * innerHeight / 2 / .7, farLab = Math.max(Math.abs(cx), Math.abs(cz)) > 230; /* k·r/d < 1: less than ~0.7 px in radius */
+  const one = (o, lab) => { const g = o.geometry; if (!g) return; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z), e = o.matrixWorld.elements, c = g.boundingSphere.center;
+    const x = e[12] + e[0] * c.x + e[4] * c.y + e[8] * c.z, y = e[13] + e[1] * c.x + e[5] * c.y + e[9] * c.z, z = e[14] + e[2] * c.x + e[6] * c.y + e[10] * c.z;
+    const hide = (lab && farLab && r < 4 && Math.abs(x) + r < 33 && z - r > -35 && z + r < 25.5 && y < CEIL2) || k * r < Math.hypot(x - cx, y - cy, z - cz) - r - 12; o.layers.mask = hide ? 0 : 1; };
+  if (buildWorld.fixed) for (const o of buildWorld.fixed) one(o, true);
+  for (const id in DIST.built) { const G_ = DIST.built[id].group; if (!G_ || !G_.visible) continue; if (G_._dcn !== G_.children.length) { G_._dcn = G_.children.length; G_._dcl = []; G_.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.frustumCulled) G_._dcl.push(o); }); } for (const o of G_._dcl) one(o, false); }
+}
 // ---------- world props (trees, lamps, shelves…) are instanced, and three.js can only draw or skip a whole batch. Each frame the ones
 // in view (plus those near enough to throw a shadow into view) are packed to the front of the batch, and only those are drawn.
 const _pcM = new THREE.Matrix4(), _pcF = new THREE.Frustum(), _pcV = new THREE.Vector3();
@@ -282,7 +295,7 @@ function propCull() {
 // send only the used part of an instance buffer to the GPU
 function instUpload(attr, n) { if (n > 0) { attr.updateRange.offset = 0; attr.updateRange.count = n * attr.itemSize; attr.needsUpdate = true; } }
 function renderFrame0(withVM) {
-  scene.autoUpdate = false; propCull(); matrixPass(scene, false);
+  scene.autoUpdate = false; propCull(); matrixPass(scene, false); detailCull();
   if (COMPOSER) {
     PASSES.vm.enabled = withVM; PASSES.grade.uniforms.time.value = (performance.now() % 10000) / 1000;
     PASSES.grade.uniforms.exposure.value = .95;

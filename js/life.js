@@ -36,7 +36,7 @@ function applySky(dt) {
   HEMI.intensity = (lerp(.09, .5, k) * (1 - .25 * cl) + SKY.flash * 2) * (inside ? .8 : 1);
   HEMI.color.setRGB(lerp(.18, .84, k), lerp(.24, .9, k), lerp(.4, .96, k));
   // sky dome, background and fog colours
-  _skyC.setRGB(lerp(.05, 1, k), lerp(.07, 1, k), lerp(.14, 1, k)); _skyC.lerp(_c1.setRGB(1, .7, .5), low * .45); const g = 1 - cl * .45; _skyC.multiplyScalar(g).lerp(_c1.setRGB(.5, .52, .55).multiplyScalar(lerp(.12, 1, k)), cl * .55);
+  _skyC.setRGB(lerp(.075, 1, k), lerp(.07, 1, k), lerp(.075, 1, k)); /* the photo sky is already blue: a blue night tint made it neon */ _skyC.lerp(_c1.setRGB(1, .7, .5), low * .45); const g = 1 - cl * .45; _skyC.multiplyScalar(g).lerp(_c1.setRGB(.5, .52, .55).multiplyScalar(lerp(.12, 1, k)), cl * .55);
   if (buildWorld.sky) buildWorld.sky.material.color.copy(_skyC).multiplyScalar(1 + SKY.flash * 3);
   const fogC = _c2.setRGB(lerp(.04, .77, k), lerp(.05, .82, k), lerp(.08, .86, k)).lerp(_c1.setRGB(.55, .57, .6).multiplyScalar(lerp(.15, 1, k)), cl * .6);
   if (scene.fog) { scene.fog.color.copy(fogC); if (SKY.fog0 != null && scene.fog.density != null) scene.fog.density = SKY.fog0 * (1 + cl * .6 + wet * 1.3 + (1 - k) * .25); }
@@ -84,6 +84,31 @@ function rainTick(dt) {
   }
   // lightning in heavy rain
   if (SKY.rain > .7 && !inside && Math.random() < dt * .025) { SKY.flash = 1; later(rand(1, 4), () => { AU.tone(45, 1.6, 'sawtooth', .12); AU.tone(70, .9, 'square', .05, .1); }); }
+}
+// every street lamp at night: a warm pool of light on the ground and a glow at the lantern. Two draw calls for the whole city.
+const LAMPGLOW = { key: '', t: 0, pool: null, halo: null };
+function lampGlowTick() {
+  const night = 1 - dayK(), L = LAMPGLOW, on = night > .15 && !SKY.after && WORLD.propReg.lamp && !(typeof INTERIOR !== 'undefined' && INTERIOR.on);
+  if (!on) { if (L.pool) L.pool.visible = L.halo.visible = false; return; }
+  const now = performance.now();
+  if (now - L.t > 400) { L.t = now; let key = '', list = [];
+    for (const [id, l] of WORLD.propReg.lamp) { const rec = DIST.built[id]; if (!rec || !rec.group.visible || !l.length) continue; key += id + ':' + l.length + ','; for (const e of l) list.push(e); }
+    if (key !== L.key) { L.key = key; lampGlowBuild(list); } }
+  if (!L.pool) return; const k = clamp((night - .15) / .5, 0, 1); L.pool.visible = L.halo.visible = true; L.pool.material.opacity = .34 * k * (1 + SKY.rain * .35); L.halo.material.opacity = .85 * k;
+}
+function lampGlowBuild(list) {
+  const L = LAMPGLOW, n = list.length;
+  if (L.pool) { scene.remove(L.pool); scene.remove(L.halo); L.pool.geometry.dispose(); L.halo.geometry.dispose(); L.pool.dispose && L.pool.dispose(); }
+  if (!L.pm) {
+    const grad = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [o, a] of stops) g.addColorStop(o, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
+    L.pm = new THREE.MeshBasicMaterial({ map: grad([[0, .95], [.25, .62], [.55, .22], [.8, .06], [1, 0]]), color: lin(0xffc27a), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    L.hm = new THREE.PointsMaterial({ map: grad([[0, 1], [.1, .8], [.25, .25], [.6, .05], [1, 0]]), color: lin(0xffd9a0), size: 3.4, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); }
+  /* flat quads merged into one mesh, a hand above the pavement */
+  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 12), uv = new Float32Array(n * 8), ix = new Uint32Array(n * 6), h = new Float32Array(n * 3), R = 7.5;
+  list.forEach((e, i) => { const s = Array.isArray(e[4]) ? e[4][1] : (e[4] || 1), y = e[1] + .07; [[-R, -R], [R, -R], [R, R], [-R, R]].forEach(([a, b], j) => { p.set([e[0] + a, y, e[2] + b], (i * 4 + j) * 3); uv.set([a > 0 ? 1 : 0, b > 0 ? 1 : 0], (i * 4 + j) * 2); }); const o = i * 4; ix.set([o, o + 2, o + 1, o, o + 3, o + 2], i * 6); h.set([e[0], e[1] + 6.75 * s, e[2]], i * 3); });
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(h, 3));
+  L.pool = new THREE.Mesh(g, L.pm); L.halo = new THREE.Points(hg, L.hm); for (const o of [L.pool, L.halo]) { o.frustumCulled = false; o.renderOrder = 2; scene.add(o); }
 }
 // at night outdoors the light pool hangs under the nearest street lamps
 function nightLamps(cx, cz) {

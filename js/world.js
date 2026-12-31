@@ -1180,6 +1180,7 @@ function setupLighting() {
 const _lp = [];
 function updateLighting(cx, cy, cz) {
   if (buildWorld.sky) buildWorld.sky.position.set(cx, 0, cz);
+  if (typeof lampGlowTick === 'function') lampGlowTick();
   animatePlumes(performance.now() / 1000);
   const sx = Math.round(cx / 2) * 2, sz = Math.round(cz / 2) * 2;
   SUN.position.set(sx + 90, 160, sz + 60); SUN.target.position.set(sx, 0, sz); SUN.target.updateMatrixWorld();
@@ -1220,4 +1221,5 @@ function buildWorld() {
   flushBatches(scene); buildCover(); buildMapCanvas();
   if (WIRES.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(WIRES, 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1a1a1a })); l.frustumCulled = false; scene.add(l); }
   scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial && !o.material.vertexColors) o.material.envMapIntensity = .45; });
+  buildWorld.fixed = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.frustumCulled) buildWorld.fixed.push(o); }); /* render.js detailCull */
 }
