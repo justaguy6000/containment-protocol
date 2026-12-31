@@ -240,7 +240,7 @@ function raySphere(ox, oy, oz, dx, dy, dz, cx, cy, cz, r) {
 
 // ================= static geometry batching =================
 // ---------- video settings (Esc → Video Settings), Minecraft-style; saved in this browser ----------
-const VIDEO = Object.assign({ speech: true, music: .5, musicFoot: false, playlist: '', render: 8, sim: 6, entity: 100, carDetail: 120, crowd: 1, infected: 20, libBuildings: true, aa: true, hitstop: true, spatial: true, scanPeople: true, fps: 0, graphics: null, smooth: true, shadows: true, fov: 75, bright: 50, bob: true, particles: 2, gui: 0, builder: 'threaded', lod: true, fog: true, aniso: 4, f3: false },
+const VIDEO = Object.assign({ speech: true, music: .5, musicFoot: false, playlist: '', render: 8, sim: 6, entity: 100, carDetail: 120, crowd: 1, infected: 20, libBuildings: true, aa: true, reflect: true, hitstop: true, spatial: true, scanPeople: true, fps: 0, graphics: null, smooth: true, shadows: true, fov: 75, bright: 50, bob: true, particles: 2, gui: 0, builder: 'threaded', lod: true, fog: true, aniso: 4, f3: false },
   (() => { try { return JSON.parse(localStorage.getItem('cp_video') || '{}'); } catch (e) { return {}; } })());
 VIDEO.f3 = false;
 function saveVideo() { try { const o = Object.assign({}, VIDEO); delete o.f3; localStorage.setItem('cp_video', JSON.stringify(o)); } catch (e) {} }

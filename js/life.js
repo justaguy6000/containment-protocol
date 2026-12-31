@@ -46,13 +46,13 @@ function applySky(dt) {
   if (renderer && SKY.exp0 != null) renderer.toneMappingExposure = SKY.exp0 * (1 + (1 - k) * .45);
   if (SKY.flash > 0) SKY.flash = Math.max(0, SKY.flash - dt * 6);
   // image-based light follows the daylight; lamps, headlights and windows glow at night
-  SKY.envT -= dt; if (SKY.envT <= 0 && (Math.abs(k - (SKY.envK || -1)) > .03 || Math.abs(cl - (SKY.envC || -1)) > .05)) { SKY.envT = 4; SKY.envK = k; SKY.envC = cl; const seen = new Set(); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) if (m && m.isMeshStandardMaterial && !seen.has(m)) { seen.add(m); if (m.userData.env0 == null) m.userData.env0 = m.envMapIntensity; m.envMapIntensity = m.userData.env0 * (.1 + .9 * k) * (1 - .3 * cl); } }); }
+  SKY.envT -= dt; if (SKY.envT <= 0 && (Math.abs(k - (SKY.envK || -1)) > .03 || Math.abs(cl - (SKY.envC || -1)) > .05)) { SKY.envT = 4; SKY.envK = k; SKY.envC = cl; const seen = new Set(); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) if (m && m.isMeshStandardMaterial && !seen.has(m)) { seen.add(m); if (m.userData.env0 == null) m.userData.env0 = m.envMapIntensity; m.envMapIntensity = m.userData.env0 * (m.envMap && typeof PROBE !== 'undefined' && m.envMap === PROBE.tex ? 1 : (.1 + .9 * k) * (1 - .3 * cl)); /* the live probe is already as dark as the street */ } }); }
   const night = 1 - k;
   if (MAT.lamp) { if (!MAT.lamp.userData.c0) MAT.lamp.userData.c0 = MAT.lamp.color.clone(); MAT.lamp.color.copy(MAT.lamp.userData.c0).multiplyScalar(SKY.after ? .25 : .5 + night * 2.2); } /* the power is out after the bomb */
   if (KM.emit) KM.emit.color.setScalar(3 + night * 6);
   // wet streets
   if (!SKY.wet) SKY.wet = ['road', 'asphalt', 'sidewalk', 'lot', 'inter'].filter(n => MAT[n]).map(n => [MAT[n], MAT[n].roughness, MAT[n].color.clone()]);
-  for (const [m, r0, c0] of SKY.wet) { m.roughness = lerp(r0, .28, wet); m.color.copy(c0).multiplyScalar(1 - wet * .3); }
+  { const dw = Math.max(wet, typeof PUD !== 'undefined' ? PUD.lvl * .7 : 0); for (const [m, r0, c0] of SKY.wet) { m.roughness = lerp(r0, .5, dw); m.color.copy(c0).multiplyScalar(1 - dw * .28); } } /* damp all over; the shine is in the puddles (wet.js) */
 }
 function initSky() {
   SKY.h = 9 + Math.random() * 3; SKY.fog0 = scene.fog && scene.fog.density; SKY.exp0 = renderer.toneMappingExposure;

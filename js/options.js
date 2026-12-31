@@ -18,6 +18,7 @@ const VOPTS = [
   ['fps', 'Max Framerate', 'cycle', [[30, '30 fps'], [60, '60 fps'], [120, '120 fps'], [0, 'Unlimited (VSync)']], 'Capping the framerate keeps an old laptop cooler and quieter.'],
   ['smooth', 'Smooth Lighting', 'toggle', null, 'Ambient occlusion: soft shadows in corners and under objects (only with Fabulous! graphics).'],
   ['shadows', 'Shadows', 'toggle', null, 'Sun shadows (Fancy and Fabulous! graphics).'],
+  ['reflect', 'Reflections', 'toggle', null, 'Puddles, polished floors, cars and glass mirror the street around you (Fabulous! graphics). Off = they reflect the sky only.'],
   ['aa', 'Anti-aliasing', 'toggle', null, 'Smooths jagged edges in the post-processed picture (Fabulous! graphics; the lighter tiers use the graphics card\'s own).'],
   ['hitstop', 'Hit Stop', 'toggle', null, 'The action holds for a split second when a heavy hit lands.'],
   ['spatial', '3D Audio', 'toggle', null, 'Sounds come from where they happen, muffled by walls and distance, with an echo indoors and between towers. Best on headphones.'],
