@@ -12,7 +12,8 @@ const WINCUT = { on: false };
   return _se(kind, o); }; }
 function winCutscene(kind, text) {
   const early = kind === 'win1', N = G.name || 'Officer';
-  WINCUT.on = true; WINCUT.t = 0; WINCUT.kind = kind; WINCUT.text = text; WINCUT.early = early; $('fade').style.opacity = 1;
+  if (P.inCar) { exitCarCockpit(); camera.rotation.z = 0; } AU.engineSet(false); AU.sirenSet(false); closeUI();
+  WINCUT.on = true; WINCUT.done = false; WINCUT.t = 0; WINCUT.kind = kind; WINCUT.text = text; WINCUT.early = early; $('fade').style.opacity = 1;
   document.body.classList.add('wincut'); if (!$('wincutCss')) { const st = document.createElement('style'); st.id = 'wincutCss'; st.textContent = 'body.wincut>*:not(canvas):not(#subs):not(#fade):not(#respawnCard):not(#flash){visibility:hidden!important} #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .12s}'; document.head.appendChild(st); const f = document.createElement('div'); f.id = 'flash'; document.body.appendChild(f); }
   try { document.exitPointerLock(); } catch (e) {}
   AU.stopAll && AU.alarm && AU.alarm(false);

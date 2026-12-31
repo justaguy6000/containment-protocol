@@ -27,7 +27,7 @@ function jobsMenu() {
   dlg('Odd jobs', C ? `Current job: ${C.label}. ${C.hint || ''}` : `Earned so far: ${money(JOB.earned)} from ${JOB.done} job${JOB.done === 1 ? '' : 's'}. Pick something:`, opts);
 }
 addEventListener('keydown', e => { if (e.code === 'KeyJ' && G && !G.ended && !G.ui && !G.paused && !(e.target && e.target.tagName === 'INPUT')) jobsMenu(); });
-function jobEnd(ok, msg, pay) { const C = JOB.cur; if (!C) return; if (C.type === 'cashier') { if (C.rob) regrobFinish(C, null); regrobGunShow(C, false); } if (C.bagSlot != null && typeof INV !== 'undefined') { const i = INV.slots.findIndex(s => s && s.jobBag); if (i >= 0) INV.slots[i] = null; }
+function jobEnd(ok, msg, pay) { const C = JOB.cur; if (!C) return; if (C.type === 'cashier') { if (C.cust) { const A = C.cust.a; C.cust = null; later(2, () => { if (!A.gone) removeActor(A); }); } if (C.rob) regrobFinish(C, null); regrobGunShow(C, false); } if (C.bagSlot != null && typeof INV !== 'undefined') { const i = INV.slots.findIndex(s => s && s.jobBag); if (i >= 0) INV.slots[i] = null; }
   if (C.npc && !C.npc.gone) later(6, () => { if (C.npc && !C.npc.gone && C.npc.alive) removeActor(C.npc); });
   JOB.cur = null; if (ok) { G.money += pay; JOB.earned += pay; JOB.done++; AU.tone(988, .08, 'sine', .08); later(.1, () => AU.tone(1318, .1, 'sine', .08)); } toast(msg, 4.5); setObj(''); }
 { const _om = objectiveMarks; objectiveMarks = function () { const m = _om(); const C = JOB.cur; if (C && C.mark) m.push(C.mark); if (!GARAGE.owned && Math.hypot(P.x - GARAGE.x, P.z - GARAGE.z) < 300) m.push([GARAGE.x, GARAGE.z - 30, 'Lot for sale']); else if (GARAGE.owned) m.push([GARAGE.x, GARAGE.z - 30, 'Garage']); return m; }; }
@@ -110,13 +110,14 @@ addEventListener('keydown', e => { const C = JOB.cur; if (e.code !== 'KeyE' || !
   const Q = C.cust; e.stopImmediatePropagation(); e.preventDefault();
   if (Q.scanned < Q.items.length) { const it = Q.items[Q.scanned++]; AU.tone(1660, .07, 'square', .07); if (typeof handAct === 'function') handAct('reach'); toast(`Scanned ${it.n} — ${money(it.p)} (${Q.scanned}/${Q.items.length})`, 1.6);
     if (Q.rude && Q.scanned === 2 && Q.items.length > 2) say('Customer', pick(RUDE_LINES.scan), false, 2.6);
-    if (Q.scanned === Q.items.length) later(.4, () => { const tot = Q.items.reduce((t, i) => t + i.p, 0), wrong = [tot + pick([1, 2, 3, 5]), Math.max(1, tot - pick([1, 2, 3]))];
+    if (Q.scanned === Q.items.length) later(.4, () => cashAsk(C, Q)); } else cashAsk(C, Q); /* closed the question with Esc: E asks again */ }, true);
+function cashAsk(C, Q) { if (JOB.cur !== C || C.cust !== Q || G.ui) return; if (Q.rude && Q.told != null) { rudePay(C, Q, Q.told); return; } const tot = Q.items.reduce((t, i) => t + i.p, 0), wrong = [tot + pick([1, 2, 3, 5]), Math.max(1, tot - pick([1, 2, 3]))];
       dlg('Customer', 'How much do I owe you?', [tot, ...wrong].sort(() => Math.random() - .5).map(v => [`"That'll be ${money(v)}."`, () => { closeUI(); const ok = v === tot, tip = ok && Math.random() < .35 ? Math.round(rand(1, 5)) : 0;
-        if (Q.rude) { rudePay(C, Q, ok); return; }
+        if (Q.rude) { Q.told = ok; rudePay(C, Q, ok); return; }
         say('Customer', ok ? pick(['Here you go. Have a good one.', 'Thanks!', 'Great, thank you.']) : 'Hm, that doesn\'t sound right… whatever.', false, 2.5);
         C.wage += ok ? 6 + tip : 2; C.served++; Q.a.extT = 0; const A = Q.a; later(1.5, () => { if (!A.gone) removeActor(A); }); C.cust = null; C.nextT = G.time + rand(2, 5);
         toast(ok ? `Correct. +${money(6)}${tip ? ` +${money(tip)} tip` : ''}` : 'Wrong total. +$2.', 2.2);
-        if (C.served >= 8) jobEnd(true, `Shift over: 8 customers. ${money(C.wage)} + ${money(25)} bonus.`, C.wage + 25); }])); }); } }, true);
+        if (C.served >= 8) jobEnd(true, `Shift over: 8 customers. ${money(C.wage)} + ${money(25)} bonus.`, C.wage + 25); }])); }
 
 /* ---------------------------------------------------------------- rude customers */
 const RUDE_LINES = {
@@ -127,10 +128,10 @@ const RUDE_LINES = {
 };
 function rudePay(C, Q, ok) {
   say('Customer', ok ? pick(RUDE_LINES.pay) : pick(RUDE_LINES.wrong), false, 3);
-  later(.8, () => dlg('Customer', ok ? 'They slap the money on the belt and glare at you.' : 'They\'re not paying until you fix it.', [
+  later(.8, () => { if (JOB.cur !== C || C.cust !== Q || G.ui) return; dlg('Customer', ok ? 'They slap the money on the belt and glare at you.' : 'They\'re not paying until you fix it.', [
     ['"Thanks for shopping at BEH. Have a nice day."', () => { closeUI(); C.wage += ok ? 8 : 2; say('Customer', 'Hmph.', false, 1.5); toast(ok ? 'You kept your cool. +$8 (the manager noticed).' : 'Fixed the total. +$2.', 2.6); custDone(C, Q); }],
     ['"Maybe shop somewhere else, then."', () => { closeUI(); C.wage = Math.max(0, C.wage - 5); say('Customer', 'Excuse me?! MANAGER!', false, 2.2); later(2.4, () => say('Manager', 'Hey — whatever they said, we don\'t talk to customers like that. That comes out of your pay.', false, 3.5)); toast('The customer complained. -$5.', 2.6); custDone(C, Q); }],
-  ]));
+  ]); });
 }
 function custDone(C, Q) { C.served++; Q.a.extT = 0; const A = Q.a; later(1.5, () => { if (!A.gone) removeActor(A); }); C.cust = null; C.nextT = G.time + rand(2, 5);
   if (C.served >= 8) jobEnd(true, `Shift over: 8 customers. ${money(C.wage)} + ${money(25)} bonus.`, C.wage + 25); }
@@ -160,6 +161,11 @@ function regrobStart(C) {
 }
 function regrobMove(a, tx, tz, spd, dt) { const d = Math.hypot(tx - a.x, tz - a.z); if (d < .25) return true;
   a.x += (tx - a.x) / d * Math.min(d, spd * dt); a.z += (tz - a.z) / d * Math.min(d, spd * dt); a.holdPt[0] = a.x; a.holdPt[1] = a.z; a.path.length = 0; a.extSpd = spd; a.extT = G.time + .2; return false; }
+function regrobAsk(C) { const R = C.rob; if (!R || R.st !== 'demand' || G.ui || !P.alive) return;
+  dlg('Masked robber', 'He has a pistol pointed at your chest. The register is right there — and the store keeps a shotgun under the counter.', [
+        ['Open the register and hand over the cash', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; R.st = 'grab'; R.t = G.time; if (typeof handAct === 'function') handAct('reach'); AU.tone(520, .12, 'square', .08); }],
+        ['Reach under the counter for the shotgun', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; regrobGrabGun(C); }],
+  ]); }
 function regrobTick(C, dt) {
   const R = C.rob, a = R.a;
   if (!P.alive) { regrobFinish(C, null); return; }
@@ -167,14 +173,11 @@ function regrobTick(C, dt) {
   const shotAt = a.hp < R.hp0; R.hp0 = a.hp;
   if (R.st === 'enter') { a.fireCd = 99; a.aiming = true;
     if (regrobMove(a, R.stop[0], R.stop[1], 2.6, dt)) { R.st = 'demand'; R.t = G.time; a.h = Math.atan2(P.x - a.x, P.z - a.z); say('Masked robber', pick(regROB_LINES.in), false, 3);
-      later(.6, () => { if (!C.rob || C.rob.st !== 'demand') return; dlg('Masked robber', 'He has a pistol pointed at your chest. The register is right there — and the store keeps a shotgun under the counter.', [
-        ['Open the register and hand over the cash', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; R.st = 'grab'; R.t = G.time; if (typeof handAct === 'function') handAct('reach'); AU.tone(520, .12, 'square', .08); }],
-        ['Reach under the counter for the shotgun', () => { closeUI(); if (!C.rob || C.rob.st !== 'demand') return; regrobGrabGun(C); }],
-      ]); }); }
+      later(.6, () => regrobAsk(C)); }
     else if (shotAt) { R.st = 'fight'; R.t = G.time; R.cash = Math.round(R.cash * .5); a.fireCd = rand(.3, .7); }
     return; }
   if (R.st === 'demand') { a.fireCd = 99; a.h = Math.atan2(P.x - a.x, P.z - a.z);
-    if (G.time - R.t > 9 && !G.ui) { R.t = G.time; say('Masked robber', pick(regROB_LINES.wait), false, 2); }
+    if (G.time - R.t > 9 && !G.ui) { R.t = G.time; say('Masked robber', pick(regROB_LINES.wait), false, 2); later(.6, () => regrobAsk(C)); } /* asks again if you closed it */
     if (shotAt || (G.cur !== 'none' && curId() && G.time - R.t > .1 && P.ads > .5)) { R.st = 'fight'; R.t = G.time; R.cash = Math.round(R.cash * .5); a.fireCd = rand(.4, .8); say('Masked robber', pick(regROB_LINES.gun), false, 2); }
     return; }
   if (R.st === 'grab') { a.fireCd = 99; if (G.time - R.t > 2.5) { R.st = 'flee'; R.t = G.time; say('Masked robber', pick(regROB_LINES.take), false, 2.5); toast(`He grabbed ${money(R.cash)} from the till. If he gets away, it comes out of your pay.`, 3.5); } return; }
@@ -251,7 +254,7 @@ function garagePark(V) {
   if (typeof saveGame === 'function') later(1, () => saveGame());
 }
 function garageTakeOut() {
-  const C = GARAGE.car; if (!C) return; if (typeof pickVehicleModel === 'function' && C.model) pickVehicleModel.force = C.model;
+  const C = GARAGE.car; if (!C) return; if (P.inCar) { PCAR.v = 0; exitCar(); } if (typeof pickVehicleModel === 'function' && C.model) pickVehicleModel.force = C.model;
   const V = makeVehicle(C.type || 'sedan', C.hex != null ? C.hex : undefined); if (typeof pickVehicleModel === 'function') pickVehicleModel.force = null;
   V.owned = true; V.upg = Object.assign({}, C.upg || {}); V.x = GARAGE.bx; V.z = GARAGE.bz - 30; V.h = Math.PI; placeVehicle(V); VEH.push(V); GARAGE.car = null;
   PCAR = V; toast('Your car is out front. E to get in.', 3);

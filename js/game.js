@@ -183,7 +183,7 @@ function updatePlayer(dt) {
   if (P.reloadT > 0) { P.reloadT -= dt; if (P.reloadT <= 0) finishReload(); }
   const w = curW();
   if (!inUI && INPUT.down && w && (w.auto || INPUT.clicked) && P.swapT <= 0 && !P.card) { playerFire(); }
-  else if (!inUI && INPUT.clicked && !w && !P.card) toast('Your hands are empty — press 2 to draw your sidearm' + (G.prim ? ' or 1 for your primary' : '') + '.', 2.5);
+  else if (!inUI && INPUT.clicked && !w && !P.card && !P.carry && !P.eat) toast('Your hands are empty — press 2 to draw your sidearm' + (G.prim ? ' or 1 for your primary' : '') + '.', 2.5);
   INPUT.clicked = false;
   if (P.healT > 0) { P.healT -= dt; P.hp = Math.min(100, P.hp + 15 * dt); }
   // camera
@@ -1685,6 +1685,7 @@ function updateArrivals(dt) {
 function startEscape() {
   if (G.phase !== 'assault') return;
   G.phase = 'escape'; G.escT = 0; const c = G.carrier;
+  if (!PCAR || PCAR.gone) spawnPlayerCar(); /* yours is in the garage: take the patrol car in the east lot */
   while (SUVS.length < 3) suvPark(SUVS.length);
   for (const V of SUVS) if (V.state === 'arrive') { V.state = 'parked'; const sp = SUV_SPOTS[V.idx]; V.x = sp[0]; V.z = sp[1]; V.h = sp[2]; placeVehicle(V); }
   G.carrierV = SUVS[0]; if (c) removeActor(c); G.carrier = null;
@@ -1931,7 +1932,7 @@ function drawHUD() {
   $('hpb').style.width = hp + '%'; $('hpb').className = hp < 35 ? 'low' : ''; $('hpn').textContent = Math.ceil(hp);
   $('stb').style.width = sp + '%'; $('stb').className = sp < 25 ? 'low' : ''; $('stn').textContent = Math.floor(sp);
   $('armt').textContent = `${AMAP[G.armor].level !== '—' ? AMAP[G.armor].name : 'No armor'} · ${gearWeight().toFixed(1)} kg · IFAK ×${G.ifak}`;
-  $('wname').textContent = P.inCar ? (/^(police|interceptor|swat)$/.test(PCAR.type) ? 'Patrol car' : ({ suv: 'SUV', van: 'Van', truck: 'Truck' })[PCAR.type] || 'Car') : w.name;
+  $('wname').textContent = P.inCar ? PCAR.hudName || (/^(police|interceptor|swat)$/.test(PCAR.type) ? 'Patrol car' : ({ suv: 'SUV', van: 'Van', truck: 'Truck' })[PCAR.type] || 'Car') : w.name;
   $('ammo').innerHTML = P.inCar ? `${Math.round(Math.abs(PCAR.v) * 3.6)}<small> km/h · fuel ${Math.round((PCAR.fuel != null ? PCAR.fuel : 1) * 100)}%</small>` : unarmed ? '—' : `${A.mag}<small> / ${A.res}</small>`;
   $('wsub').textContent = P.inCar ? 'E exit · V camera · Shift handbrake' : G.arrest ? 'Surrendered' : unarmed ? 'Holstered · 1/2 draw · G surrender' : (P.reloadT > 0 ? 'Reloading…' : `${w.cal} · ${w.auto ? 'full auto' : 'semi'} · 1/2/3 swap`);
   $('cross').style.opacity = P.inCar || G.arrest ? 0 : unarmed ? .35 : (P.ads > .5 ? .4 : 1);
@@ -1956,7 +1957,7 @@ function drawHUD() {
 }
 function objectiveMarks() {
   const m = [];
-  if (G.phase === 'escape' || (G.phase === 'chase' && !P.inCar)) m.push([PCAR.x, PCAR.z, 'Your car']);
+  if (G.phase === 'escape' || (G.phase === 'chase' && !P.inCar)) if (PCAR) m.push([PCAR.x, PCAR.z, 'Your car']);
   if (G.phase === 'chase' && G.carrierV && G.carrierV.g.visible) m.push([G.carrierV.x, G.carrierV.z, 'VIRUS', true]);
   if (G.phase === 'track') m.push([26, 21, 'CCTV']);
   if (G.phase === 'safehouse') m.push([SAFEHOUSE.door.x, SAFEHOUSE.door.z, 'Safehouse']);
@@ -2044,6 +2045,9 @@ function nanGuard() {
   for (const V of VEH) if (V !== PCAR && (bad(V.x) || bad(V.z))) { if (V.path) { V.s = 0; V.cur = V.spd || 8; const p = V.path.at(0); V.x = p.x; V.z = p.z; V.h = p.h; } else { V.x = V.x0 != null ? V.x0 : 0; V.z = V.z0 != null ? V.z0 : 0; V.g.visible = false; } V.v = 0; placeVehicle(V); }
 }
 function menuCam(dt) { menuCam.t = (menuCam.t || 0) + dt * .04; const t = menuCam.t + .6; camera.position.set(Math.sin(t) * 62, 30, 4 + Math.cos(t) * 62); camera.lookAt(0, 2, 0); }
+/* the win and jail scenes run instead of the simulation, but their fades, lines and endings are game timers: keep that clock going
+   (it used to stand still, so the screen stayed black and the win scene never ended) */
+function sceneClock(dt) { if (G && ((typeof JAIL !== 'undefined' && JAIL.on) || (typeof WINCUT !== 'undefined' && WINCUT.on))) { G.time += dt; runTimers(); return true; } return false; }
 function loop() {
   requestAnimationFrame(loop);
   const raw0 = CLOCK.getDelta();
@@ -2051,6 +2055,7 @@ function loop() {
   const raw = VIDEO.fps > 0 ? loop.acc : raw0, dt = Math.min(raw, .05); loop.acc = 0;
   if (typeof musicTick === 'function') musicTick(); /* every frame, paused or not, so the radio stops with the game */
   if (drawOverlay.dirty && (CUT.on || (typeof JAIL !== 'undefined' && JAIL.on) || (typeof WINCUT !== 'undefined' && WINCUT.on))) { const c = $('ov'); c.getContext('2d').clearRect(0, 0, c.width, c.height); drawOverlay.dirty = false; } /* no markers left over a scene */
+  sceneClock(dt);
   if (typeof jailTick === 'function' && jailTick(dt)) return; /* the jail-release scene */
   if (typeof winCutTick === 'function' && WINCUT.on) { winCutTick(dt); if (typeof worldTick === 'function') worldTick(dt); flashBars(dt); renderFrame(false); return; } /* the win scene */
   if (CUT.on) { updateCut(dt); renderCut(); return; }
@@ -2104,7 +2109,7 @@ addEventListener('mousemove', e => {
 });
 document.addEventListener('pointerlockchange', () => {
   INPUT.locked = document.pointerLockElement === $('c');
-  if (!INPUT.locked && G && !G.ended && !G.ui && !CUT.on) { G.paused = true; $('pause').hidden = false; INPUT.down = false; }
+  if (!INPUT.locked && G && !G.ended && !G.ui && !CUT.on && !(typeof WINCUT !== 'undefined' && WINCUT.on) && !(typeof JAIL !== 'undefined' && JAIL.on)) { G.paused = true; $('pause').hidden = false; INPUT.down = false; }
   if (INPUT.locked && G) { G.paused = false; $('pause').hidden = true; }
 });
 

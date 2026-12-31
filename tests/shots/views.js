@@ -37,7 +37,8 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   if(v==='drive'){ at(PCAR.x+1,PCAR.z,0,PCAR.x,PCAR.z,0); enterCar(); run(15); }
   if(v==='chase'){ at(PCAR.x+1,PCAR.z,0,PCAR.x,PCAR.z,0); enterCar(); camMode=0; run(40); }
   if(v==='carsSt'){ goD(600,-5); const V=TRAFFIC.slice().sort((a,b)=>Math.hypot(a.x-600,a.z+5)-Math.hypot(b.x-600,b.z+5))[0]; V.spd=0; V.cur=0; const sx=V.x+Math.cos(V.h)*5.5+Math.sin(V.h)*3, sz=V.z-Math.sin(V.h)*5.5+Math.cos(V.h)*3; at(sx,sz,0,V.x,V.z,.08); for(let i=0;i<8;i++) step(1/30); camera.position.set(sx,1.6,sz); vehicleDetailTick(1); }
-  if(v==='nightSt'){ goD(600,-5); SKY.h=21.7; SKY.cloud=SKY.tc=0; SKY.rain=SKY.tr=0; skyTick(.01); at(628,-60,0,700,-40,.04); run(20); SKY.envT=0; skyTick(.01); }
+  if(v==='nightSt'){ goD(600,-5); SKY.h=21.7; SKY.cloud=SKY.tc=0; SKY.rain=SKY.tr=0; skyTick(.01); at(628,-60,0,700,-40,.04); run(20); SKY.envT=0; skyTick(.01); updateLighting(camera.position.x,camera.position.y,camera.position.z); }
+  if(v==='nightLamp'){ goD(600,-5); SKY.h=21.7; SKY.cloud=SKY.tc=0; SKY.rain=SKY.tr=0; skyTick(.01); at(628,-54,0,633,-95,.06); run(20); SKY.envT=0; skyTick(.01); updateLighting(camera.position.x,camera.position.y,camera.position.z); }
   if(v==='rainSt'){ goD(600,-5); SKY.h=15; SKY.cloud=SKY.tc=1; SKY.rain=SKY.tr=1; skyTick(.01); at(628,-60,0,700,-40,.04); run(20); SKY.envT=0; skyTick(.01); }
   if(v==='entrOpen'){ goD(600,-5); const e=INTERACTS.find(i=>i.dyn&&/Open the door — /.test(i.dyn())&&!OFF.test(i.dyn())); e.act(); for(let i=0;i<30;i++) step(1/30); const E=BLDG.open[0]; const [ex,ez]=E.W(1.2,4.2), [tx,tz]=E.W(0,0); at(ex,ez,0,tx,tz,.06); run(5); }
   if(v==='liftIn'){ enterRe(OFF, ()=>{ fixUI(); const E=ELEVS[0]; E.target=1; E.hold=99; E.open=1; liftTick(.01); at(E.cab[0]-E.nx*.6,E.cab[1]-E.nz*.6,0,E.cab[0]+E.nx*6,E.cab[1]+E.nz*6,.02); run(10); fixUI(); }); }

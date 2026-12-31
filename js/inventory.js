@@ -54,7 +54,7 @@ function drawInv() {
   const eq = [['prim', 'Primary', G.prim ? WMAP[G.prim].name : '—'], ['side', 'Sidearm', G.side ? WMAP[G.side].name : '—'], ['armor', 'Vest', G.armor !== 'none' ? AMAP[G.armor].name : '—'], ['helmet', 'Helmet', G.helmet !== 'none' ? HMAP[G.helmet].name : '—'], ['outfit', 'Outfit', OUTFITS[P.outfit || 'uniform'].name], ['mask', 'Mask', P.mask ? 'Balaclava (on)' : '—']];
   const sel = invSel;
   let acts = '';
-  if (sel && sel[0] === 's') { const it = INV.slots[+sel.slice(1)]; if (it) { acts = [['use', it.t === 'gun' || it.t === 'armor' || it.t === 'helmet' ? 'Equip' : it.t === 'outfit' ? 'Change into it' : it.t === 'mask' ? 'Put it on' : it.t === 'ifak' ? 'Clip to belt (H to use)' : it.t === 'food' ? 'Eat / drink' : ''], ['drop', 'Drop']].filter(a => a[1]).map(a => `<button data-a="${a[0]}">${a[1]}</button>`).join(''); } }
+  if (sel && sel[0] === 's') { const it = INV.slots[+sel.slice(1)]; if (it) { acts = [['use', it.t === 'gun' || it.t === 'armor' || it.t === 'helmet' ? 'Equip' : it.t === 'outfit' ? 'Change into it' : it.t === 'mask' ? 'Put it on' : it.t === 'ifak' ? 'Clip to belt (H to use)' : it.t === 'food' ? 'Eat / drink' : it.t === 'tool' ? (it.id === 'bandage' ? 'Use it' : it.id === 'flashlight' ? 'Switch on / off' : 'What is it for?') : ''], ['drop', 'Drop']].filter(a => a[1]).map(a => `<button data-a="${a[0]}">${a[1]}</button>`).join(''); } }
   if (sel && sel[0] === 'e') { const k = sel.slice(1); const can = { prim: !!G.prim, side: !!G.side, armor: G.armor !== 'none', helmet: G.helmet !== 'none', outfit: false, mask: P.mask }[k]; if (can) acts = `<button data-a="unequip">Take off / put in a slot</button>`; }
   el.innerHTML = `<h2>Inventory <small>I or Esc to close</small></h2>
    <div class="ivw"><div><h3>Equipped</h3>${eq.map(([k, l, n]) => `<button class="ivs eq ${sel === 'e' + k ? 'sel' : ''}" data-sel="e${k}"><small>${l}</small>${esc(n)}</button>`).join('')}</div>
@@ -82,7 +82,7 @@ function useItem(i, it) {
   if (it.t === 'outfit') changeLook(() => { INV.slots[i] = { t: 'outfit', id: P.outfit || 'uniform' }; P.outfit = it.id; toast(`Changed into: ${OUTFITS[it.id].name}.`, 2); });
   if (it.t === 'mask') changeLook(() => { INV.slots[i] = null; P.mask = true; toast('Mask on.', 1.5); });
   if (it.t === 'ifak') { if (G.ifak >= 4) { toast('Your belt already holds 4 kits.', 2); return; } INV.slots[i] = null; G.ifak++; }
-  if (it.t === 'tool') { if (it.id === 'bandage') { INV.slots[i] = null; P.hp = Math.min(100, P.hp + 12); if (G.wounds) G.wounds.length = Math.max(0, G.wounds.length - 1); toast('Bandaged up: +12 health.', 2); } else if (it.id === 'flashlight') toggleFlashlight(); else toast(TOOLS[it.id].note, 3); return; }
+  if (it.t === 'tool') { if (it.id === 'bandage') { INV.slots[i] = null; P.hp = Math.min(100, P.hp + 12); if (P.wounds) { const w = Object.values(P.wounds).sort((a, b) => b.length - a.length)[0]; if (w) w.pop(); if (P.wounds.legL.length + P.wounds.legR.length < 5) P.legInjured = false; P.armWound = P.wounds.armL.length + P.wounds.armR.length; } /* dresses the worst spot */ toast('Bandaged up: +12 health.', 2); } else if (it.id === 'flashlight') toggleFlashlight(); else toast(TOOLS[it.id].note, 3); return; }
   if (it.t === 'food') { INV.slots[i] = null; const f = FOOD[it.id]; P.hp = Math.min(100, P.hp + f.hp); toast(`${f.name}: +${f.hp} health.`, 2); }
 }
 const gunItem = id => ({ t: 'gun', id, ammo: G.ammo[id] ? { mag: G.ammo[id].mag, res: G.ammo[id].res } : null, mags: G.mags[id] != null ? G.mags[id] : 1 });

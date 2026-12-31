@@ -140,7 +140,7 @@ const SERVICES = {
   },
   rental(s) {
     const cars = [['sedan', 'Compact sedan', 90], ['suv', 'SUV', 160], ['van', 'Cargo van', 120], ['interceptor', 'Sports coupe', 420]];
-    const opts = cars.map(([t, n, p]) => [`${n} — ${money(p)}/day`, () => { if (G.money < p) { toast('Not enough money.', 2); return; } G.money -= p; closeUI(); const V = makeVehicle(t, pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0xc9a227])); V.x = s.cx; V.z = s.z0 - 12; V.h = 0; placeVehicle(V); VEH.push(V); takeCar(V, true); toast(`Your ${n} is ready out front. Old car swapped out.`, 3); }]);
+    const opts = cars.map(([t, n, p]) => [`${n} — ${money(p)}/day`, () => { if (G.money < p) { toast('Not enough money.', 2); return; } G.money -= p; closeUI(); const V = makeVehicle(t, pick([0xb32d2a, 0x2a4f8f, 0xd9d6cf, 0x1f1f22, 0xc9a227])); V.hudName = n; V.x = s.cx; V.z = s.z0 - 12; V.h = 0; placeVehicle(V); VEH.push(V); takeCar(V, true); toast(`Your ${n} is ready out front. Old car swapped out.`, 3); }]);
     opts.push(['Just browsing.', closeUI]); dlg('DriveEasy Rentals', `Swap your ride for one of ours. You have ${money(G.money)}.`, opts);
   },
   police(s) {
@@ -243,7 +243,7 @@ function carMenu(V0) {
 }
 function pickTick(dt) {
   const R = G.picking; if (!R) return; const V = R.V;
-  if (Math.hypot(V.x - P.x, V.z - P.z) > 3.5) { G.picking = null; $('prog').classList.remove('on'); return; }
+  if (Math.hypot(V.x - P.x, V.z - P.z) > 3.5 || !P.alive || P.inCar || G.arrest || V.gone) { G.picking = null; $('prog').classList.remove('on'); return; }
   R.t += dt; $('prog').classList.add('on'); $('progl').textContent = 'Picking the lock…'; $('progb').style.width = clamp(R.t / 5, 0, 1) * 100 + '%';
   if (R.t >= 5) { $('prog').classList.remove('on'); G.picking = null; witnessCrime(2, 'car theft', 12); takeCar(V); }
 }

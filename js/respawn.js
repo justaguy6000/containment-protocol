@@ -53,7 +53,7 @@ function jailStage() {
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(4, .7), new THREE.MeshBasicMaterial({ map: signTex('COUNTY JAIL · RELEASE', '#1e2a38', '#ffffff', 512, 90) })); sg.position.set(0, 5.4, -7.45); S.add(sg);
   let me = null; try { me = makeAvatar(P.outfitAvatar || 'Male_Adult_05', LOOKS.civilian); S.add(me.g); me.g.position.set(0, 0, -6.5); if (me.acts && me.acts.walk) me.acts.walk.play(); } catch (e) {}
   const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 200); cam.position.set(3.5, 1.7, 6);
-  Object.assign(JAIL, { on: true, t: 0, S, cam, gate, me });
+  Object.assign(JAIL, { on: true, t: 0, sp: 0, S, cam, gate, me });
 }
 function jailTick(dt) {
   if (!JAIL.on) return false; const J = JAIL; J.t += dt;
