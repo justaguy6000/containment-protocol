@@ -15,7 +15,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   /* getting out cuts him off; the switch in the settings works */
   run(8); DJ.next=T+base; run(2); if(!DJ.src) bad('no line to cut off'); P.inCar=null; run(.5); if(DJ.src) bad('he keeps talking after you get out'); P.inCar=PCAR; VIDEO.dj=false; take(); run(300); const off=take(); log('switched off: '+off.length); if(off.length) bad('the switch does nothing');
   VIDEO.dj=true; P.inCar=PCAR; playing=true; DJ.moodT=0; MUS.station=0; run(1); take(); const r=Math.random; Math.random=()=>.1; musicNext(true); Math.random=r; run(3); const nx=take(); log('song ends: '+nx); if(!/^track/.test(nx[0]||'')) bad('the next song is not named');
-  console.log('DONE');
+  AU.ctx=null; /* the stand-in must not reach the real game loop */ console.log('DONE');
  }catch(e){console.log('ERR '+e.stack.replace(/\n/g,' | '))} };
 setTimeout(__go,500);
 </script>
