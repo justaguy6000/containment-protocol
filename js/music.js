@@ -60,7 +60,7 @@ function musicTick() {
   const indoor = musicIndoors() && !musicFight(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(MUS.mood);
   const mk = indoor ? 'indoor' : MUS.mood, loc = MUS.station === 1 || indoor ? (MUS.local[mk] && MUS.local[mk].length ? MUS.local[mk] : null) : null;
   if (loc) { if (MUS.frame) musicFrameClose(); if (!MUS.el) { MUS.el = new Audio(); MUS.el.addEventListener('ended', () => musicNext(true)); }
-    MUS.el.volume = clamp(VIDEO.music * (indoor ? .24 : P.inCar ? 1 : .7), 0, 1);
+    MUS.el.volume = clamp(VIDEO.music * (indoor ? .24 : P.inCar ? 1 : .7) * DJ.duck, 0, 1);
     if (want) { if (MUS.locKey !== mk || !MUS.el.src) { MUS.locKey = mk; MUS.locI = Math.floor(Math.random() * loc.length); MUS.el.src = loc[MUS.locI].url; toast('♪ ' + loc[MUS.locI].name, 2.2); } if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause();
     return; }
   if (MUS.locKey) { MUS.locKey = null; if (MUS.el) MUS.el.src = MUSIC_TRACKS[MUS.i][0]; }
@@ -68,14 +68,14 @@ function musicTick() {
   const ext = !MUS.noEmbed && (indoor || MUS.station === 1) && u && !MUS.failed[u] && musicEmbed(u), vol = clamp(VIDEO.music, 0, 1) * (indoor ? .24 : 1);
   /* built-in radio (also the fallback when an outside player can't start) */
   if (!MUS.el) { MUS.el = new Audio(); MUS.el.preload = 'none'; MUS.el.addEventListener('ended', () => musicNext(true)); }
-  MUS.el.volume = clamp(indoor ? .24 : VIDEO.music * (P.inCar ? 1 : .7), 0, 1);
+  MUS.el.volume = clamp((indoor ? .24 : VIDEO.music * (P.inCar ? 1 : .7)) * DJ.duck, 0, 1); /* the announcer is talking (radio.js) */
   if (want && !ext) { if (!MUS.el.src) MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause();
   /* your playlist: the service's own player in a small off-screen frame; we listen for it actually playing */
   if (want && ext) { if (!MUS.frame || MUS.frameUrl !== ext) { musicFrameClose(); const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.src = ext; f.title = 'music'; f.tabIndex = -1;
       f.style.cssText = 'position:fixed;left:-420px;bottom:0;width:400px;height:240px;border:0;opacity:.01;pointer-events:none'; document.body.appendChild(f); MUS.frame = f; MUS.frameUrl = ext; MUS.frameUrlSrc = u; MUS.frameT = performance.now(); MUS.playing = false;
       MUS.api = false; MUS.errs = 0; if (/youtube/.test(ext)) f.addEventListener('load', () => ytHello(f)); }
     /* YouTube: set the volume (24% indoors); give up after 10 s of silence and fall back to Helix FM */
-    if (/youtube/.test(MUS.frameUrl) && MUS.frame.contentWindow) { const pct = Math.round(indoor ? 24 : clamp(VIDEO.music, 0, 1) * 100); if (MUS.ytVol !== pct) { MUS.ytVol = pct; try { MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [pct] }), '*'); } catch (e) {} } }
+    if (/youtube/.test(MUS.frameUrl) && MUS.frame.contentWindow) { const pct = Math.round((indoor ? 24 : clamp(VIDEO.music, 0, 1) * 100) * DJ.duck / 4) * 4; if (MUS.ytVol !== pct) { MUS.ytVol = pct; try { MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [pct] }), '*'); } catch (e) {} } }
     if (!MUS.playing && /youtube/.test(MUS.frameUrl)) { const w = performance.now() - MUS.frameT;
       /* YouTube answers but won't start (slow, or the browser blocks autoplay). This used to show the player and let go of the mouse so you could
          click it, which paused the game: a crash or a hit starts the chase music, so it looked like Esc pressed itself. Keep asking, then play the radio */

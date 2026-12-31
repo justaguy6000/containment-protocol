@@ -274,6 +274,14 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Being fired now leads into the Aftermath.
 - Test: `voices.js`.
 
+## 6e. Wet streets, reflections, rough surfaces (js/wet.js) and the radio announcer (js/radio.js)
+- **Puddles:** `PUD`, `puddleTick`: +1 of 8 steps per 15 s of rain (first at once), full after 2 min (~26% of the ground), dry in ~150 s. One tiling height map read by the shader (define `WET`) and by the game (`inPuddle(x,z)`). Ground materials only: road, inter, asphalt, lot, sidewalk, ground decals.
+- **Reflections (High):** `SSRShader` after the SSAO pass (uses its depth, now 32-bit). A material marks itself as a mirror through the alpha it writes (`ssrK`; `SSRM` = strength for floors, `floorMirrors`). Cut-out leaves get `CUTOUT_A` so they don't count. `PROBE`: a live 128 px cube map around you for cars, glass, chrome (one face per frame). r128 samples a rendered cube mirrored; `probeInit` patches that. Option `reflect`.
+- **Rough surfaces:** `GRAIN` (define `SURF_BUMP`, High/Balanced, within 22 m), `RELIEF` (normalScale, all tiers).
+- Ground materials share one `onBeforeCompile` (`pudUniforms`); add uniforms there.
+- **Announcer:** `DJ`, `djTick` (called from `musicTick`), `djTopic` picks the subject. Script: `tools/voice/radio.json`; pushing a change to it runs `radio.yml`, then download the `radio` artifact into `assets/voice/`. Voice am_onyx + 20% am_fenrir. Music ducks through `DJ.duck`. Option `dj`.
+- Tests: `wet.js`, `radio.js`. Views: wet15, wet60, wetFull, wetN, wetCar, rough (use `-f qs='&q=high'`).
+
 ## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
 
 **Bugs fixed**

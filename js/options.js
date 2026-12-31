@@ -24,6 +24,7 @@ const VOPTS = [
   ['spatial', '3D Audio', 'toggle', null, 'Sounds come from where they happen, muffled by walls and distance, with an echo indoors and between towers. Best on headphones.'],
   ['fog', 'Fog', 'toggle', null, 'Distance haze. With it off you can see to the edge of the map.'],
   ['music', 'Music Volume', 'slider', [0, 1, .05], 'The car radio (N: next track · Shift+N: radio on/off). Paste your own playlist link below the settings.'],
+  ['dj', 'Radio Announcer', 'toggle', null, 'The Helix FM announcer talks between songs: stations, news, weather, traffic and ads.'],
   ['speech', 'Spoken Dialogue', 'toggle', null, 'Every line of dialogue is spoken aloud (radio, conversations, people in the street). Off = subtitles only.'],
   ['musicFoot', 'Music On Foot', 'toggle', null, 'Keep the music playing when you get out of the car.'],
   ['fov', 'FOV', 'slider', [30, 110, 1], 'Field of view. Normal is 70–75.'],
