@@ -345,7 +345,7 @@ function newDistrictBlock(id, bx, bz, rec) {
   const specials = DISTRICT_SPECIALS[id] || {};
   sbox(bx, -.12, bz, 74, .14, 74, MAT.sidewalk, false, 4); MAPR.push([bx - 37, bz - 37, bx + 37, bz + 37, '#7d7a72']); streetFurniture(bx, bz);
   const sp = specials[bx + ',' + bz]; if (sp) { sp(bx, bz, rec); return; }
-  if (id === 'downtown') downtownBlock(bx, bz, rec); else if (id === 'stores') marketBlock(bx, bz, rec); else civicBlock(bx, bz, rec);
+  if (id === 'downtown') { downtownBlock(bx, bz, rec); blockKiosks(bx, bz); } else if (id === 'stores') marketBlock(bx, bz, rec); else civicBlock(bx, bz, rec);
 }
 // a row of 3–4 enterable shops along the south edge of a block, offices behind
 function shopRow(bx, bz, rec, types) {
@@ -373,8 +373,8 @@ function civicBlock(bx, bz, rec) {
 function downtownBlock(bx, bz, rec) {
   const t = Math.random();
   if (t < .45) { building(bx - 33, bz - 12, bx + 33, bz + 33, rand(60, 120), pick(MAT.towers && MAT.towers.length ? MAT.towers : [MAT.f3, MAT.f5])); shopRow2(bx, bz, rec); }
-  else if (t < .65) { sbox(bx, -.1, bz, 66, .14, 66, MAT.granite || MAT.concrete, false, 6); for (let i = 0; i < 8; i++) tree(bx + rand(-28, 28), bz + rand(-28, 28)); sgeo(new THREE.CylinderGeometry(5, 5.4, .7, 24), MAT.concrete, bx, .35, bz); solid(bx - 5, 0, bz - 5, bx + 5, .7, bz + 5); }
-  else if (t < .8) parkingLot(bx, bz, rec, true);
+  else if (t < .65) { sbox(bx, -.1, bz, 66, .14, 66, MAT.granite || MAT.concrete, false, 6); for (let i = 0; i < 8; i++) tree(bx + rand(-28, 28), bz + rand(-28, 28)); sgeo(new THREE.CylinderGeometry(5, 5.4, .7, 24), MAT.concrete, bx, .35, bz); solid(bx - 5, 0, bz - 5, bx + 5, .7, bz + 5); cornerBoard(bx, bz, 11.5); }
+  else if (t < .8) { parkingLot(bx, bz, rec, true); cornerBoard(bx, bz, 9.5); }
   else building(bx - 33, bz - 33, bx + 33, bz + 33, rand(70, 140), pick(MAT.towers && MAT.towers.length ? MAT.towers : [MAT.f3, MAT.f5]));
 }
 function shopRow2(bx, bz, rec) { const types = shuffle(['coffee', 'fastfood', 'convenience', 'jeweler', 'clothing']).slice(0, 3); const w = 22; types.forEach((ty, i) => makeShop(ty, bx - 33 + i * w + .6, bz - 33, bx - 33 + (i + 1) * w - .6, bz - 15, 's', rec)); }

@@ -1181,6 +1181,7 @@ const _lp = [];
 function updateLighting(cx, cy, cz) {
   if (buildWorld.sky) buildWorld.sky.position.set(cx, 0, cz);
   if (typeof lampGlowTick === 'function') lampGlowTick();
+  if (typeof billboardTick === 'function') billboardTick();
   animatePlumes(performance.now() / 1000);
   const sx = Math.round(cx / 2) * 2, sz = Math.round(cz / 2) * 2;
   SUN.position.set(sx + 90, 160, sz + 60); SUN.target.position.set(sx, 0, sz); SUN.target.updateMatrixWorld();

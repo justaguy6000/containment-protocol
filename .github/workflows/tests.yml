@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [logic10, logic11, logic13, logic14, logic15, logic16, logic18, logic19, world, buildings, vehicles, life, guns, ambient, rig, void, streets, kits, after, gas, lobby, escape, saves, phase1, phase2a, bank, highway, flight, npcload, crowd, behshop, freeroam, cashrob, rendersweep, frame]
+        test: [logic10, logic11, logic13, logic14, logic15, logic16, logic18, logic19, world, buildings, vehicles, life, guns, ambient, rig, void, streets, kits, after, gas, lobby, escape, saves, phase1, phase2a, bank, highway, flight, npcload, crowd, behshop, freeroam, cashrob, rendersweep, frame, billboards]
     steps:
       - uses: actions/checkout@v4
       - name: Run ${{ matrix.test }}

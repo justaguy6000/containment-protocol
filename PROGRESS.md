@@ -242,6 +242,11 @@ out/                  local test output (big, not in git)
 - In the claude.ai artifact, YouTube/Spotify can't play (CSP). That's expected; GitHub Pages is the fix.
 - An earlier rating agent gave the game 5/10. Its main complaints (no respawn, deadly crashes, slow opening, fired endings, nothing to buy, broken music, traffic clipping, quiet world) have since been addressed. A fresh review would be useful.
 
+## 6b. Billboards (js/billboards.js, 2026-12-31)
+- Models are built in code (bulletin, roofBoard, posterKiosk) and batched with 4 shared materials. Ads: one sheet `assets/billboards/ads.jpg`, 10 wide + 5 tall cells, made from the game's own models by `python3 tools/billboards/bake.py` (edit `tools/billboards/ads.html`; the cell layout must match `BBOARD.cell`).
+- Highway positions: `HWY_BOARDS`. Downtown: `cornerBoard` (car parks, plazas), `shopRoofBoard` (from `makeShop`), `blockKiosks`.
+- **Anything new built inside a seeded unit must run in `bbQuiet()`**: three.js calls `Math.random` for every geometry's uuid, which shifts the seeded layout after it. Test: `billboards.js`. Views: bbHwy, bbHwyN, bbPole, bbRoof, bbKiosk, bbKioskN.
+
 ## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
 
 **Bugs fixed**

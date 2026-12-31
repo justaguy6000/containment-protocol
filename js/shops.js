@@ -30,6 +30,7 @@ function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
   wall('x', z1, x0, x1, [], MAT.wall); wall('z', x0, z0, z1, [], MAT.wall); wall('z', x1, z0, z1, [], MAT.wall);
   sbox(cx, -.1, cz, w, .1, d, o.floor || MAT.tile, false, 2.4); sbox(cx, H - .14, cz, w - .02, .12, d - .02, MAT.ceil, false, 1.2); /* the ceiling sits just under the building block above: their faces used to share y = H and flicker (z-fighting) */
   sbox(cx, H, cz, w + .4, up, d + .4, pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]), true, 6);
+  if (face === 's' && BUILD_DIST && unitDistrict(BUILD_DIST) !== 'lab' && typeof shopRoofBoard === 'function') shopRoofBoard(cx, H + up, z0, w, d);
   ceilingLights(x0 + .5, z0 + .5, x1 - .5, z1 - .5, 4);
   sign(name.toUpperCase(), cx, H + .55, z0 - .25, Math.PI, Math.min(w - 1, 7), .7, T.col || '#13202b', '#ffffff');
   sbox(cx, H - .02, z0 - 1.4, w, .12, 2.6, MAT.dark, false); // awning

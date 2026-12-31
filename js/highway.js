@@ -33,6 +33,7 @@ function buildHighway() {
     ramp(HWY.x1 + 1, HWY.x1 + 8, 540, 455, Y, 0); ramp(HWY.x0 - 8, HWY.x0 - 1, 455, 540, 0, Y);
     sbox(HWY.x1 + 4.5, Y - .9, 549, 9, .9, 22, conc, false, 4); for (const [x, z0, z1] of [[HWY.x1 + 8.8, 538, 560], [HWY.x0 - 8.8, 538, 560]]) { sbox(x, Y, (z0 + z1) / 2, .45, 1.05, z1 - z0, MAT.jersey || conc, false, 4); solid(x - .23, Y, z0, x + .23, Y + 1.05, z1); } /* rails on the joins */ sbox(HWY.x0 - 4.5, Y - .9, 549, 9, .9, 22, conc, false, 4); /* slip-road joins */
     for (const [x, z, t, ry] of [[cx, HWY.z0 + 40, 'EASTSIDE EXPWY · NORTH', 0], [cx, HWY.z1 - 40, 'EASTSIDE EXPWY · SOUTH', Math.PI], [HWY.x1 - 1, 620, 'EXIT 4 · AIRPORT ↘', Math.PI]]) { sbox(x, Y + 5.2, z, W + 1, .6, .3, MAT.dsteel || MAT.dark, false); for (const px of [HWY.x0 + .2, HWY.x1 - .2]) sbox(px, Y, z, .3, 5.2, .3, MAT.dsteel || MAT.dark, false); /* gantry posts */ sign(t, x, Y + 4.6, z + (ry ? -.2 : .2), ry, 7, 1, '#1b6b3a', '#ffffff'); }
+    if (typeof highwayBoards === 'function') highwayBoards();
     /* the ground roads to the ramp feet */
     sbox(cx, -.06, HWY.z0 - 130, W, .12, 70, MAT.road, false, 10); sbox(cx, -.06, HWY.z1 + 130, W, .12, 70, MAT.road, false, 10);
     flushBatches(g);
