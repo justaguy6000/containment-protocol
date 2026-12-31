@@ -237,7 +237,52 @@ function sceneHeal() { let n = 0; const fin = a => { for (let i = 0; i < a.lengt
       if (o.isSkinnedMesh && o.skeleton) { const sk = o.skeleton; sk.update(); if (!fin(sk.boneMatrices)) { for (const b of sk.bones) { if (!fin([b.position.x, b.position.y, b.position.z, b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w, b.scale.x, b.scale.y, b.scale.z])) { b.position.set(0, 0, 0); b.quaternion.identity(); b.scale.set(1, 1, 1); } } sk.pose(); sk.update(); if (!fin(sk.boneMatrices) || (o.userData.healN = (o.userData.healN || 0) + 1) > 3) o.visible = false; n++; } }
       if (o.morphTargetInfluences && !fin(o.morphTargetInfluences)) { o.morphTargetInfluences.fill(0); n++; } }); }
   return n; }
+// ---------- transforms: three.js recomputes every object's matrix on every pass (~23,000 downtown, nearly all of which never move).
+// Here it's done once per frame, and only for things that moved. Hidden branches wait until they're shown. Characters (bones) use the normal path.
+function matrixPass(o, force) {
+  if (!o.visible) { if (force) o.matrixWorldNeedsUpdate = true; return; }
+  if (o.isBone || o.isSkinnedMesh || o.isCamera) { o.updateMatrixWorld(force); return; }
+  const par = o.parent;
+  if (o.matrixAutoUpdate) {
+    const p = o.position, q = o.quaternion, s = o.scale, e = o.matrix.elements; let c = o._mpc;
+    if (!c || c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q.x || c[4] !== q.y || c[5] !== q.z || c[6] !== q.w || c[7] !== s.x || c[8] !== s.y || c[9] !== s.z || e[12] !== p.x || e[13] !== p.y || e[14] !== p.z) {
+      if (!c) c = o._mpc = new Float64Array(10);
+      c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q.x; c[4] = q.y; c[5] = q.z; c[6] = q.w; c[7] = s.x; c[8] = s.y; c[9] = s.z; o.updateMatrix(); }
+  }
+  if (o._mpp !== par) { o._mpp = par; force = true; }
+  if (force || o.matrixWorldNeedsUpdate) { if (par) o.matrixWorld.multiplyMatrices(par.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); o.matrixWorldNeedsUpdate = false; force = true; }
+  const ch = o.children; for (let i = 0, l = ch.length; i < l; i++) matrixPass(ch[i], force);
+}
+// ---------- world props (trees, lamps, shelves…) are instanced, and three.js can only draw or skip a whole batch. Each frame the ones
+// in view (plus those near enough to throw a shadow into view) are packed to the front of the batch, and only those are drawn.
+const _pcM = new THREE.Matrix4(), _pcF = new THREE.Frustum(), _pcV = new THREE.Vector3();
+function propCullRec(ims) { /* ims: the parts of one model, all with the same instances in the same order */
+  const n = ims[0].count, sph = new Float32Array(n * 4), M = new THREE.Matrix4(), src = ims.map(im => im.instanceMatrix.array.slice());
+  for (let i = 0; i < n; i++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+    for (const im of ims) { const g = im.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); im.getMatrixAt(i, M); const r = g.boundingSphere.radius * M.getMaxScaleOnAxis(); _pcV.copy(g.boundingSphere.center).applyMatrix4(M);
+      x0 = Math.min(x0, _pcV.x - r); x1 = Math.max(x1, _pcV.x + r); y0 = Math.min(y0, _pcV.y - r); y1 = Math.max(y1, _pcV.y + r); z0 = Math.min(z0, _pcV.z - r); z1 = Math.max(z1, _pcV.z + r); }
+    sph[i * 4] = (x0 + x1) / 2; sph[i * 4 + 1] = (y0 + y1) / 2; sph[i * 4 + 2] = (z0 + z1) / 2; sph[i * 4 + 3] = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2; }
+  for (const im of ims) im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  return { ims, src, sph, n, idx: new Int32Array(n).fill(-1), cnt: -1 };
+}
+function propCull() {
+  if (typeof WORLD === 'undefined' || !WORLD.propGroup || !WORLD.propGroup.visible || !WORLD.propCullers) return;
+  camera.updateMatrixWorld(); _pcF.setFromProjectionMatrix(_pcM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const pl = _pcF.planes, cx = camera.position.x, cz = camera.position.z, shadows = renderer.shadowMap.enabled && SUN && SUN.castShadow;
+  for (const k in WORLD.propCullers) for (const R of WORLD.propCullers[k]) {
+    const S = R.sph, idx = R.idx, sh = shadows && R.ims[0].castShadow; let n = 0, ch = false;
+    for (let i = 0; i < R.n; i++) { const x = S[i * 4], y = S[i * 4 + 1], z = S[i * 4 + 2], r = S[i * 4 + 3]; let ok = true;
+      for (let j = 0; j < 6; j++) { const p = pl[j], N = p.normal; if (N.x * x + N.y * y + N.z * z + p.constant < -r) { ok = false; break; } }
+      if (!ok && sh) { const dx = x - cx, dz = z - cz, L = 90 + r; ok = dx * dx + dz * dz < L * L; } /* the sun's shadow box reaches ~85 m along the ground */
+      if (ok) { if (idx[n] !== i) { idx[n] = i; ch = true; } n++; } }
+    if (n === R.cnt && !ch) continue; R.cnt = n;
+    R.ims.forEach((im, q) => { im.count = n; im.visible = n > 0; if (!n) return; const a = im.instanceMatrix.array, s = R.src[q]; for (let i = 0; i < n; i++) { const o = idx[i] * 16, t = i * 16; for (let j = 0; j < 16; j++) a[t + j] = s[o + j]; } instUpload(im.instanceMatrix, n); });
+  }
+}
+// send only the used part of an instance buffer to the GPU
+function instUpload(attr, n) { if (n > 0) { attr.updateRange.offset = 0; attr.updateRange.count = n * attr.itemSize; attr.needsUpdate = true; } }
 function renderFrame0(withVM) {
+  scene.autoUpdate = false; propCull(); matrixPass(scene, false);
   if (COMPOSER) {
     PASSES.vm.enabled = withVM; PASSES.grade.uniforms.time.value = (performance.now() % 10000) / 1000;
     PASSES.grade.uniforms.exposure.value = .95;

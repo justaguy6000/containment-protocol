@@ -115,7 +115,7 @@ function say(who, text, radio, dur) {
   later(((dur || 5.5) * 1000) / 1000, () => { el.classList.add('fade'); setTimeout(() => el.remove(), 800); });
   while ($('subs').children.length > 5) $('subs').firstChild.remove();
 }
-function toast(t, dur) { const el = $('toast'); el.textContent = t; el.classList.add('on'); G.toastT = dur || 3.5; }
+function toast(t, dur) { const el = $('toast'); el.textContent = t; el.classList.add('on'); G.toastT = Math.max(dur || 3.5, 1 + t.length * .045); } /* long messages stay up long enough to read */
 function setObj(t) { $('obj').textContent = t; }
 
 // ---------------------------------------------------------------- view model
@@ -172,10 +172,10 @@ function updatePlayer(dt) {
   const gy = floorY(P.x, P.z, P.y); P.onGround = P.y <= gy + .03;
   if (k.Space && P.onGround && !inUI && P.crouch < .3 && !P.legInjured) { P.vy = 4.2; }
   P.vy -= 13 * dt; P.y += P.vy * dt;
-  if (P.y <= gy) { if (P.vy < -8.5) { const fd = (-P.vy - 8.5) * 9; P.hp -= fd; addWound(Math.random() < .5 ? 'legL' : 'legR'); toast('You fell — that hurt.', 2); if (P.hp <= 0) killPlayer('You fell from the second floor.'); } P.y = gy; P.vy = 0; }
+  if (P.y <= gy) { if (P.vy < -8.5 && !CHEAT.god) { const fd = (-P.vy - 8.5) * 9; P.hp -= fd; addWound(Math.random() < .5 ? 'legL' : 'legR'); toast('You fell — that hurt.', 2); if (P.hp <= 0) killPlayer('You fell from the second floor.'); } P.y = gy; P.vy = 0; }
   collideCircle(P, .34, P.y, P.y + 1.75);
-  for (const a of ACTORS) if (a.alive && !a.gone) { const d = dist2(P.x, P.z, a.x, a.z); if (d < .62 && d > 1e-4) { P.x += (P.x - a.x) / d * (.62 - d); P.z += (P.z - a.z) / d * (.62 - d); } }
-  for (const V of VEH) if (V.g.visible) { const c = Math.cos(V.h), s = Math.sin(V.h); const lx = (P.x - V.x) * c - (P.z - V.z) * s, lz = (P.x - V.x) * s + (P.z - V.z) * c; const hw = V.w / 2 + .35, hl = V.l / 2 + .35; if (Math.abs(lx) < hw && Math.abs(lz) < hl) { const px = hw - Math.abs(lx), pz = hl - Math.abs(lz); let nlx = lx, nlz = lz; if (px < pz) nlx = Math.sign(lx) * hw; else nlz = Math.sign(lz) * hl; P.x = V.x + nlx * c + nlz * s; P.z = V.z - nlx * s + nlz * c; } }
+  for (const a of ACTORS) if (a.alive && !a.gone && Math.abs((a.y || 0) - P.y) < 1.6) { /* not people on another floor */ const d = dist2(P.x, P.z, a.x, a.z); if (d < .62 && d > 1e-4) { P.x += (P.x - a.x) / d * (.62 - d); P.z += (P.z - a.z) / d * (.62 - d); } }
+  for (const V of VEH) if (V.g.visible && P.y - (V.y || 0) < 2.4 && P.y - (V.y || 0) > -1.7) { /* same level only */ const c = Math.cos(V.h), s = Math.sin(V.h); const lx = (P.x - V.x) * c - (P.z - V.z) * s, lz = (P.x - V.x) * s + (P.z - V.z) * c; const hw = V.w / 2 + .35, hl = V.l / 2 + .35; if (Math.abs(lx) < hw && Math.abs(lz) < hl) { const px = hw - Math.abs(lx), pz = hl - Math.abs(lz); let nlx = lx, nlz = lz; if (px < pz) nlx = Math.sign(lx) * hw; else nlz = Math.sign(lz) * hl; P.x = V.x + nlx * c + nlz * s; P.z = V.z - nlx * s + nlz * c; } }
   // weapon
   P.fireCd -= dt; P.bloom = Math.max(0, P.bloom - dt * .25);
   P.ads = clamp(P.ads + (INPUT.rdown && !inUI ? 6 : -6) * dt, 0, 1);
@@ -298,7 +298,7 @@ function shatter(pn, x, y, z) {
 function shatterAlong(ox, oy, oz, dx, dy, dz, maxT) {
   for (const pn of PANES) { if (pn.broken || !pn.box) continue; const t = rayBox(ox, oy, oz, dx, dy, dz, pn.box); if (t >= 0 && t < maxT) shatter(pn, ox + dx * t, oy + dy * t, oz + dz * t); }
 }
-function hitMarker(head) { const h = $('hitm'); h.className = head ? 'on head' : 'on'; clearTimeout(hitMarker.t); hitMarker.t = later(0.12, () => h.className = ''); }
+function hitMarker(head) { const h = $('hitm'); h.className = head ? 'on head' : 'on'; laterCancel(hitMarker.t); hitMarker.t = later(0.12, () => h.className = ''); }
 function startReload() { const w = curW(); if (!w) return; const A = G.ammo[w.id]; if (!A || P.reloadT > 0 || A.res <= 0 || A.mag >= w.mag) return; P.reloadT = w.reload; }
 function finishReload() { const w = curW(); if (!w) return; const A = G.ammo[w.id]; const need = w.mag - A.mag, take = Math.min(need, A.res); A.mag += take; A.res -= take; }
 function switchWeapon(slot) {
@@ -332,7 +332,7 @@ function damagePlayer(dmg, src) {
   if (P.inCar) d *= .55;
   if (P.armBonus) d *= 1 - P.armBonus; /* hazmat suit */
   P.hp -= d; P.lastHurt = G.time; AU.hurt();
-  const v = $('vign'); v.style.opacity = clamp(.35 + d / 60, 0, .9); clearTimeout(damagePlayer.t); damagePlayer.t = later(0.26, () => v.style.opacity = 0);
+  const v = $('vign'); v.style.opacity = clamp(.35 + d / 60, 0, .9); laterCancel(damagePlayer.t); damagePlayer.t = later(0.26, () => v.style.opacity = 0);
   if (P.hp <= 0) { P.hp = 0; P.alive = false; killPlayer(src && src.reason || 'You were shot and killed in the line of duty.'); }
 }
 function killPlayer(reason) { P.alive = false; G.deathReason = reason; endGame('lose', { mode: 'dead', reason }, 1.6); }
@@ -1182,8 +1182,9 @@ function pointSolid(x, y, z) {
   return false;
 }
 function exitCarCockpit() { if (PCAR && PCAR.cockpit) PCAR.cockpit.g.visible = false; }
-function exitCar() { exitCarCockpit();
+function exitCar() {
   if (Math.abs(PCAR.v) > 6) { toast('Slow down before you bail out!'); return; }
+  exitCarCockpit(); INPUT.clicked = false;
   const V = PCAR; P.inCar = null; P.x = V.x + Math.cos(V.h) * 1.8; P.z = V.z - Math.sin(V.h) * 1.8; P.y = floorY(P.x, P.z, (V.y || 0) + .3); P.yaw = V.h + Math.PI; P.pitch = 0;
   collideCircle(P, .34, P.y, P.y + 1.75); AU.engineSet(false); AU.sirenSet(false); camera.fov = VIDEO.fov; camera.updateProjectionMatrix(); camera.rotation.z = 0;
 }
@@ -1191,6 +1192,7 @@ let camMode = 1;
 function updatePlayerCar(dt) {
   const V = PCAR, k = KEYS;
   let thr = k.KeyW || k.ArrowUp ? 1 : 0, brk = k.KeyS || k.ArrowDown ? 1 : 0, st = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), hb = k.ShiftLeft || k.ShiftRight;
+  INPUT.clicked = false; if (!P.alive) { thr = st = 0; brk = V.v > .3 ? 1 : 0; hb = false; } /* nobody at the wheel: it rolls to a stop */
   if (typeof fuelTick === 'function' && !fuelTick(V, dt, thr)) thr = 0; /* empty tank: no power */
   const max = 46 * (1 - Math.min(.55, (V.dmg || 0) / 120));
   if (G.forceBrake > 0) { G.forceBrake -= dt; V.v = Math.max(0, V.v - 30 * dt); }
@@ -1908,7 +1910,7 @@ function drawEnd(scene2) {
 // ---------------------------------------------------------------- HUD
 function drawDoll() {
   const c = $('doll'); if (!c) return; const x = c.getContext('2d'); x.clearRect(0, 0, 120, 220);
-  P.woundFlash = Math.max(0, (P.woundFlash || 0) - .03);
+  P.woundFlash = Math.max(0, (P.woundFlash || 0) - (drawHUD.dt || .1) * 1.4);
   const W = P.wounds || { head: [], torso: [], armL: [], armR: [], legL: [], legR: [] };
   const fill = reg => { const n = W[reg].length; const k = Math.min(1, n / 4); return `rgba(${Math.round(200 + 55 * k)},${Math.round(205 - 160 * k)},${Math.round(210 - 170 * k)},.85)`; };
   const shape = (reg, f) => { x.fillStyle = fill(reg); x.beginPath(); f(); x.fill(); };
@@ -1923,13 +1925,13 @@ function drawDoll() {
 function drawHUD() {
   if (!G || G.ended) return;
   const w = curW() || { name: 'Empty hands', id: '', cal: '' }, A = G.ammo[w.id] || { mag: 0, res: 0 }, unarmed = !curW();
-  $('who').textContent = `${G.name} · ${D.rank} · Clearance L${D.clear}`;
+  $('who').textContent = `${G.name} · ${D.rank} · Clearance L${D.clear + (G.clearBonus || 0)}`;
   $('room').textContent = P.inCar ? 'Driving' : (roomAt(P.x, P.z, P.y) || (inNavArea(P.x, P.z) ? 'Institute grounds' : 'City streets'));
   const hp = clamp(P.hp, 0, 100), sp = clamp(P.stam / stamMax() * 100, 0, 100);
   $('hpb').style.width = hp + '%'; $('hpb').className = hp < 35 ? 'low' : ''; $('hpn').textContent = Math.ceil(hp);
   $('stb').style.width = sp + '%'; $('stb').className = sp < 25 ? 'low' : ''; $('stn').textContent = Math.floor(sp);
   $('armt').textContent = `${AMAP[G.armor].level !== '—' ? AMAP[G.armor].name : 'No armor'} · ${gearWeight().toFixed(1)} kg · IFAK ×${G.ifak}`;
-  $('wname').textContent = P.inCar ? 'Patrol car' : w.name;
+  $('wname').textContent = P.inCar ? (/^(police|interceptor|swat)$/.test(PCAR.type) ? 'Patrol car' : ({ suv: 'SUV', van: 'Van', truck: 'Truck' })[PCAR.type] || 'Car') : w.name;
   $('ammo').innerHTML = P.inCar ? `${Math.round(Math.abs(PCAR.v) * 3.6)}<small> km/h · fuel ${Math.round((PCAR.fuel != null ? PCAR.fuel : 1) * 100)}%</small>` : unarmed ? '—' : `${A.mag}<small> / ${A.res}</small>`;
   $('wsub').textContent = P.inCar ? 'E exit · V camera · Shift handbrake' : G.arrest ? 'Surrendered' : unarmed ? 'Holstered · 1/2 draw · G surrender' : (P.reloadT > 0 ? 'Reloading…' : `${w.cal} · ${w.auto ? 'full auto' : 'semi'} · 1/2/3 swap`);
   $('cross').style.opacity = P.inCar || G.arrest ? 0 : unarmed ? .35 : (P.ads > .5 ? .4 : 1);
@@ -1949,8 +1951,8 @@ function drawHUD() {
   $('timers').innerHTML = T.map(t => `<div class="chip ${t[2] ? 'warn' : ''}"><span>${esc(t[0])}</span>${t[1] != null ? '<b>' + fmtTime(t[1]) + '</b>' : ''}</div>`).join('');
   const it = findInteract(); $('prompt').innerHTML = it ? `<kbd>E</kbd> ${esc(it.label)}` : '';
   $('prompt').style.opacity = it ? 1 : 0;
-  if (G.toastT > 0) { G.toastT -= 1 / 60; if (G.toastT <= 0) $('toast').classList.remove('on'); }
-  drawMini(); drawOverlay();
+  if (G.toastT > 0) { G.toastT -= drawHUD.dt || .1; if (G.toastT <= 0) $('toast').classList.remove('on'); }
+  drawMini();
 }
 function objectiveMarks() {
   const m = [];
@@ -1984,15 +1986,17 @@ function drawMini() {
 const _pv = new THREE.Vector3();
 function project(x3, y3, z3) { _pv.set(x3, y3, z3).project(camera); if (_pv.z > 1) return null; return [(_pv.x + 1) / 2 * innerWidth, (1 - _pv.y) / 2 * innerHeight]; }
 function drawOverlay() {
-  const c = $('ov'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+  const M_ = G && !G.ended ? objectiveMarks() : [], tyres = G && !G.ended && ['escape', 'chase'].includes(G.phase); /* runs every frame, so the markers stay glued to the world when you turn */
+  if (!M_.length && !tyres) { if (drawOverlay.dirty) { const c0 = $('ov'); c0.getContext('2d').clearRect(0, 0, c0.width, c0.height); drawOverlay.dirty = false; } return; }
+  drawOverlay.dirty = true; const c = $('ov'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
   const dpr = c.width / innerWidth; x.save(); x.scale(dpr, dpr);
   // tire circles
-  if (['escape', 'chase'].includes(G.phase)) for (const V of SUVS) {
+  if (tyres) for (const V of SUVS) {
     if (!V.g.visible || dist2(V.x, V.z, P.x, P.z) > 70) continue;
     for (const t of V.tires) { const p = tireWorld(V, t); const s = project(p.x, p.y, p.z); if (!s) continue; const d = camera.position.distanceTo(_pv.set(p.x, p.y, p.z)); const r = clamp(320 / d, 7, 40);
       x.strokeStyle = V.slowed ? 'rgba(160,160,160,.7)' : 'rgba(255,60,40,.95)'; x.lineWidth = 2; x.beginPath(); x.arc(s[0], s[1], r, 0, TAU); x.stroke(); }
   }
-  for (const m of objectiveMarks()) {
+  for (const m of M_) {
     const s = project(m[0], 2.5, m[1]); if (!s) continue; const d = dist2(P.x, P.z, m[0], m[1]);
     x.fillStyle = m[3] ? '#ff4a3a' : '#f2c230'; x.save(); x.translate(s[0], s[1]); x.rotate(Math.PI / 4); x.fillRect(-6, -6, 12, 12); x.restore();
     x.font = '600 13px Barlow, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText(`${m[2]} · ${Math.round(d)} m`, s[0], s[1] - 14);
@@ -2046,18 +2050,19 @@ function loop() {
   if (VIDEO.fps > 0) { loop.acc = (loop.acc || 0) + raw0; if (loop.acc < 1 / VIDEO.fps - .002) return; } // Max framerate: skip this display frame
   const raw = VIDEO.fps > 0 ? loop.acc : raw0, dt = Math.min(raw, .05); loop.acc = 0;
   if (typeof musicTick === 'function') musicTick(); /* every frame, paused or not, so the radio stops with the game */
+  if (drawOverlay.dirty && (CUT.on || (typeof JAIL !== 'undefined' && JAIL.on) || (typeof WINCUT !== 'undefined' && WINCUT.on))) { const c = $('ov'); c.getContext('2d').clearRect(0, 0, c.width, c.height); drawOverlay.dirty = false; } /* no markers left over a scene */
   if (typeof jailTick === 'function' && jailTick(dt)) return; /* the jail-release scene */
   if (typeof winCutTick === 'function' && WINCUT.on) { winCutTick(dt); if (typeof worldTick === 'function') worldTick(dt); flashBars(dt); renderFrame(false); return; } /* the win scene */
   if (CUT.on) { updateCut(dt); renderCut(); return; }
   debugHUD(raw);
   if (G && !G.ended && !G.paused && !G.ui && worldTick(raw)) { renderFrame(false); return; }
   if (G && !G.ended && !G.ui && !G.paused) perfWatch(raw);
-  if (G && !G.ended && !G.ui && !G.paused) { if (CHEAT.speed > 1) { for (let i = 0; i < CHEAT.speed; i++) step(dt); } else step(dt * CHEAT.speed); }
+  if (G && !G.ended && !G.ui && !G.paused) { try { if (CHEAT.speed > 1) { for (let i = 0; i < CHEAT.speed; i++) step(dt); } else step(dt * CHEAT.speed); } catch (e) { setTimeout(() => { throw e; }, 0); } } /* an error in the simulation is still reported, but this frame is drawn anyway: the picture never freezes */
   else if (!G) menuCam(dt);
   else if (G && (G.ui || G.paused)) { flashBars(0); if (G.ui === 'dlg' && G.talkTo && G.talkTo.alive) { const t = G.talkTo; t.idleT += dt; t.moveSpd = 0; t.path.length = 0; t.lookAt = [P.x, P.z, camera.position.y]; t.pose = 'talk'; animateActor(t, dt); } }
   updateLighting(camera.position.x, camera.position.y, camera.position.z);
   renderFrame(!!(G && !G.ended && !P.inCar && P.alive && !(typeof FLY !== 'undefined' && FLY.on)));
-  if (G) { loop.hud = (loop.hud || 0) + raw; if (loop.hud > .1 || G.ui) { loop.hud = 0; drawHUD(); drawDoll(); moneyHUD(); wantedHUD(); } }
+  if (G) { loop.hud = (loop.hud || 0) + raw; drawOverlay(); if (loop.hud > .1 || G.ui) { drawHUD.dt = G.paused ? 0.0001 : Math.min(loop.hud, .5); loop.hud = 0; drawHUD(); drawDoll(); moneyHUD(); wantedHUD(); } }
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight); camera.aspect = vmCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); vmCam.updateProjectionMatrix();
@@ -2153,7 +2158,7 @@ function setupMenu() {
   $('cctvclose').onclick = closeUI; $('mapov').onclick = closeUI;
   $('c').addEventListener('mousedown', e => {
     if (!G || G.ended) return; AU.init();
-    if (!INPUT.locked && !G.ui) { lockPointer(); if (G.paused) { G.paused = false; $('pause').hidden = true; } }
+    if (!INPUT.locked && !G.ui) { const wasPaused = G.paused; lockPointer(); if (G.paused) { G.paused = false; $('pause').hidden = true; } if (wasPaused) return; } /* the click that resumes the game doesn't also fire your gun */
     if (e.button === 0) { INPUT.down = true; INPUT.clicked = true; } if (e.button === 2) INPUT.rdown = true;
   });
   addEventListener('mouseup', e => { if (e.button === 0) INPUT.down = false; if (e.button === 2) INPUT.rdown = false; });

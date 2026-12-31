@@ -406,8 +406,8 @@ function ambDraw(px, pz, R) {
     if (d < 90 && nd < Dm.instanceMatrix.count) { const sh = AMB_TYPE[c.model] === 'van' ? .22 : AMB_TYPE[c.model] === 'suv' ? .02 : -.3, sx = c.wid * .22, sz = c.len * .04, cs = Math.cos(c.h), sn = Math.sin(c.h); ambRS(c.h, 1, 1, c.x + cs * sx + sn * sz, sh, c.z - sn * sx + cs * sz); Dm.setMatrixAt(nd++, _am4); } /* the driver's seat: front left */
     if (d < 90 && nb < B_.instanceMatrix.count) { ambRS(c.h, c.wid * 1.5, c.len * 1.25, c.x, -.02, c.z); B_.setMatrixAt(nb++, _am4); }
   }
-  for (const k in AMB.meshes) { const E = AMB.meshes[k]; for (const im of E.parts) { im.count = E.n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
-  L_.count = nl; L_.instanceMatrix.needsUpdate = true; L_.visible = nl > 0; if (Dm) { Dm.count = nd; Dm.instanceMatrix.needsUpdate = true; }
+  for (const k in AMB.meshes) { const E = AMB.meshes[k]; for (const im of E.parts) { im.count = E.n; im.visible = E.n > 0; instUpload(im.instanceMatrix, E.n); if (im.instanceColor) instUpload(im.instanceColor, E.n); } }
+  L_.count = nl; instUpload(L_.instanceMatrix, nl); L_.visible = nl > 0; if (Dm) { Dm.count = nd; Dm.visible = nd > 0; instUpload(Dm.instanceMatrix, nd); }
   // signals
   const S = AMB.signals; if (S && (AMB.sigT = (AMB.sigT || 0) - 1) <= 0) { AMB.sigT = 6; const a = S.m.instanceColor.array; S.list.forEach((s, i) => { const l = ambLight(s.axis, s.off), c = l === 0 ? [.1, 2.6, .5] : l === 1 ? [3, 1.6, .1] : [3, .15, .1]; a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; }); S.m.instanceColor.needsUpdate = true; }
   // the crowd
@@ -419,11 +419,11 @@ function ambDraw(px, pz, R) {
       pa[n * 4] = p.x; pa[n * 4 + 1] = 0; pa[n * 4 + 2] = p.z; pa[n * 4 + 3] = p.h; da[n * 4] = p.ch; da[n * 4 + 1] = Math.floor(p.ph * F) % F; da[n * 4 + 2] = 1; da[n * 4 + 3] = 0; n++;
       if (nb < B_.instanceMatrix.count && dx * dx + dz * dz < 50 * 50) { ambRS(0, .9, .9, p.x, .03, p.z); B_.setMatrixAt(nb++, _am4); }
     }
-    Cr.mesh.geometry.instanceCount = n; Cr.iPos.needsUpdate = true; Cr.iDat.needsUpdate = true;
+    Cr.mesh.geometry.instanceCount = n; Cr.mesh.visible = n > 0; instUpload(Cr.iPos, n); instUpload(Cr.iDat, n);
     // the sprites were lit for daytime: follow the real light
     const b = typeof SUN !== 'undefined' && SUN && typeof HEMI !== 'undefined' && HEMI ? clamp(HEMI.intensity * 1.25 + SUN.intensity * .22, .14, 1.15) : 1; Cr.mat.color.setScalar(b);
   }
-  B_.count = Math.min(nb, B_.instanceMatrix.count); B_.instanceMatrix.needsUpdate = true;
+  B_.count = Math.min(nb, B_.instanceMatrix.count); B_.visible = B_.count > 0; instUpload(B_.instanceMatrix, B_.count);
 }
 
 /* a coarse grid of the crowd cars near you, rebuilt each frame, so full cars can brake for them cheaply */

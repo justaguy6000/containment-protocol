@@ -7,10 +7,13 @@
 
 // ---------- scheduler: like setTimeout, but on game time, so it pauses with the game ----------
 const TIMERS = [];
-function later(sec, fn) { TIMERS.push({ t: (G ? G.time : 0) + sec, fn }); }
+function later(sec, fn) { const T = { t: (G ? G.time : 0) + sec, fn }; TIMERS.push(T); return T; }
+function laterCancel(T) { const i = T ? TIMERS.indexOf(T) : -1; if (i >= 0) TIMERS.splice(i, 1); }
 function runTimers() {
   if (!G) return;
-  for (let i = TIMERS.length - 1; i >= 0; i--) if (G.time >= TIMERS[i].t) { const f = TIMERS[i].fn; TIMERS.splice(i, 1); try { f(); } catch (e) { console.error(e); } }
+  let due = null; for (const T of TIMERS) if (G.time >= T.t) (due = due || []).push(T);
+  if (!due) return; due.sort((a, b) => a.t - b.t); /* earliest first: two lines due in the same frame keep their order */
+  for (const T of due) { const i = TIMERS.indexOf(T); if (i < 0) continue; /* cancelled by an earlier one */ TIMERS.splice(i, 1); try { T.fn(); } catch (e) { console.error(e); } }
 }
 
 // ---------- vehicles block bullets and sight ----------
@@ -155,6 +158,7 @@ function saveGame(auto) { /* auto: 'preblast' (checkpoint before the bomb) or 'a
 }
 function readSave() { try { return JSON.parse(localStorage.getItem('cp_save') || 'null'); } catch (e) { return null; } }
 function applySave(S) {
+  { const jump = S.time - G.time; for (const T of TIMERS) T.t += jump; } /* the clock jumps to the saved time: what startGame queued keeps its delay instead of all going off at once */
   if (typeof loadExtras === 'function') later(.5, () => loadExtras(S));
   Object.assign(G, { time: S.time, phase: S.phase, raidDone: S.raidDone, raidAt: S.raidAt, money: S.money, spent: S.spent || 0, armor: S.armor, helmet: S.helmet, prim: S.prim, side: S.side, ammo: S.ammo, ifak: S.ifak, kills: S.kills || 0, shots: S.shots || 0, hits: S.hits || 0 });
   G.owned = new Set(S.owned); G.ownedArmor = new Set(S.ownedArmor); G.ownedHelm = new Set(S.ownedHelm);
@@ -188,14 +192,14 @@ function pursuerLeave(V, dt) {
   V.v = lerp(V.v, 14, Math.min(1, dt)); V.x += Math.sin(V.h) * V.v * dt; V.z += Math.cos(V.h) * V.v * dt;
   const r = collideCircle(V, 1.2, 0, 1.4); if (r.hit) V.h += dt * 2;
   placeVehicle(V); spinWheels(V, dt);
-  const far = dist2(V.x, V.z, P.x, P.z) > 90; if (far || (V.leaveT = (V.leaveT || 0) + dt) > 40) { if (V.depot) depotReturn(V.depot, V.type === 'swat', 0, true); V.g.visible = false; V.gone = true; const i = PURSUERS.indexOf(V); if (i >= 0) PURSUERS.splice(i, 1); }
+  const far = dist2(V.x, V.z, P.x, P.z) > 90; if (far || (V.leaveT = (V.leaveT || 0) + dt) > 40) { if (V.depot) depotReturn(V.depot, V.type === 'swat', 0, true); V.g.visible = false; V.gone = true; const i = PURSUERS.indexOf(V); if (i >= 0) PURSUERS.splice(i, 1); if (V !== PCAR) { scene.remove(V.g); later(0, () => { const j = VEH.indexOf(V); if (j >= 0) VEH.splice(j, 1); }); } }
 }
 // once the robbers reach their hideout, a 4-minute clock runs; if they are still out there when it hits zero…
 function updateHideout(dt) {
   if (G.preBlastT != null && !G.ended && !CUT.on) { G.preBlastT -= dt; if (G.preBlastT <= 0) { G.preBlastT = null; truckEnding(typeof aftermathStart === 'function' ? 'after' : null); } } /* loaded from the pre-blast checkpoint */
   if (G.hideT == null || G.ended || CUT.on) return;
   const left = ACTORS.filter(a => a.team === 'robber' && a.alive && !a.gone && !a.arrested).length;
-  if (!left) { G.hideT = null; return; }
+  if (!left && G.phase !== 'track') { G.hideT = null; return; } /* while you trace them on the CCTV they're in the SUVs, not on foot: the clock keeps running */
   G.hideT -= dt;
   if (G.hideT <= 30 && !G.preSaved) { G.preSaved = true; saveGame('preblast'); say('Dispatch', 'All units: credible bomb threat downtown. Get off the streets and away from windows — NOW.', true, 5); } /* checkpoint + the warning */
   if (G.hideT <= 60 && !G.hideWarn) { G.hideWarn = true; say('Dispatch', 'Intercepted chatter from the suspects. Something about "the delivery" in one minute. Move now!', true, 5); }
@@ -232,7 +236,7 @@ function cheatCmd(c) {
   if (k === 'speed') CHEAT.speed = +v;
   if (k === 'raid' && G.phase === 'shift') G.time = Math.max(G.time, G.raidAt - .1);
   if (k === 'skip60') { G.time += 60; for (const t of TIMERS) t.t = Math.max(G.time, t.t - 60); if (G.hideT != null) G.hideT -= 60; }
-  if (k === 'tp') { const t = TP_SPOTS[+v]; if (P.inCar) exitCar(); exitInteriorNow(); P.x = t[1]; P.z = t[2]; P.y = t[3]; P.vy = 0; freeSpot(P); closeUI(); toast('Teleported: ' + t[0], 1.5); return; }
+  if (k === 'tp') { const t = TP_SPOTS[+v]; if (P.inCar) { PCAR.v = 0; exitCar(); } exitInteriorNow(); P.x = t[1]; P.z = t[2]; P.y = t[3]; P.vy = 0; freeSpot(P); closeUI(); toast('Teleported: ' + t[0], 1.5); return; }
   if (k === 'money') G.money += 10000;
   if (k === 'heal') { P.hp = 100; P.legInjured = false; if (P.wounds) for (const z in P.wounds) P.wounds[z] = []; }
   if (k === 'stars') { const n = +v; if (!n) { Object.assign(WANTED, { stars: 0, hot: false, cold: false }); if (G.rogue) loseThem(); WANTED.cold = false; } else { WANTED.stars = 0; crime(n, 'cheat menu'); } }
@@ -247,5 +251,5 @@ function cheatCmd(c) {
 function mapTeleport(e) {
   if (!CHEAT.mapTp || G.ui !== 'mapov') return; const c = $('bigmap'), r = c.getBoundingClientRect(), k = r.width / MAPSPAN;
   const wx0 = 0; const wx = (e.clientX - r.left) / (r.width / MAPSPAN) - MAPOFF, wz = (e.clientY - r.top) / k - MAPOFF;
-  if (P.inCar) exitCar(); exitInteriorNow(); P.x = wx; P.z = wz; P.y = 0; P.vy = 0; freeSpot(P); closeUI(); toast(`Teleported to ${Math.round(wx)}, ${Math.round(wz)}`, 1.5);
+  if (P.inCar) { PCAR.v = 0; exitCar(); } exitInteriorNow(); P.x = wx; P.z = wz; P.y = 0; P.vy = 0; freeSpot(P); closeUI(); toast(`Teleported to ${Math.round(wx)}, ${Math.round(wz)}`, 1.5);
 }

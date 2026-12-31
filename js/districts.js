@@ -173,7 +173,7 @@ function flushWorldProps() {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   for (const k of WORLD.propDirty) {
     for (const im of WORLD.propMeshes[k] || []) { WORLD.propGroup.remove(im); im.dispose && im.dispose(); }
-    WORLD.propMeshes[k] = [];
+    WORLD.propMeshes[k] = []; const cullers = (WORLD.propCullers = WORLD.propCullers || {})[k] = []; /* render.js propCull */
     const P_ = ASSETS.props[k], reg = WORLD.propReg[k]; if (!P_ || !reg) continue;
     let L = []; for (const [id, list] of reg) { const rec = DIST.built[id]; if (rec && rec.group.visible) for (const e of list) L.push(e); }
     if (PROP_NEAR[k]) { const [px, pz] = playerXZ(), R2 = PROP_NEAR[k] ** 2; L = L.filter(e => (e[0] - px) ** 2 + (e[2] - pz) ** 2 < R2); WORLD.nearAt = [px, pz]; } /* shop fittings: only near you */
@@ -181,13 +181,14 @@ function flushWorldProps() {
       const [px, pz] = playerXZ(), R2 = TREE_NEAR * TREE_NEAR, far = []; L = L.filter(e => { const n = (e[0] - px) ** 2 + (e[2] - pz) ** 2 < R2; if (!n) far.push(e); return n; });
       WORLD.treeAt = [px, pz]; const imp = treeImpostor(); if (imp && far.length) { const im = new THREE.InstancedMesh(imp.geo, imp.mat, far.length);
         far.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); S.set(s, s, s); M.compose(V, Q, S); im.setMatrixAt(i, M); });
-        im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im); } }
-    if (!L.length) continue;
+        im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im); cullers.push(propCullRec([im])); } }
+    if (!L.length) continue; const ims = [];
     for (const part of P_.parts) {
       const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = k !== 'treeM' || (typeof QUALITY !== 'undefined' && QUALITY.cur === 'high'); im.receiveShadow = true;
       L.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
-      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im);
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im); ims.push(im);
     }
+    if (ims.length) cullers.push(propCullRec(ims));
   }
   WORLD.propDirty.clear();
 }
