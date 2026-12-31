@@ -70,19 +70,28 @@ const FXAAShader = {
 };
 { const _ip = initPost; initPost = function (q) { const ok = _ip(q); if (!ok || !COMPOSER) return ok;
     /* the SSAO pass kept the picture in 8 bits, so nothing was ever brighter than white and the bloom had nothing to work on */
-    if (PASSES.ssao && PASSES.ssao.beautyRenderTarget) { PASSES.ssao.beautyRenderTarget.texture.type = THREE.HalfFloatType; PASSES.ssao.beautyRenderTarget.dispose(); }
+    if (PASSES.ssao && PASSES.ssao.beautyRenderTarget) { PASSES.ssao.beautyRenderTarget.texture.type = THREE.HalfFloatType; PASSES.ssao.beautyRenderTarget.dispose(); ssaoTune(PASSES.ssao); }
+    if (PASSES.bloom) { PASSES.bloom.threshold = 1.75; PASSES.bloom.strength = .3; PASSES.bloom.radius = .4; } /* lamps, sparks, sun glints: not every white line on a sunny road */
     const f = new THREE.ShaderPass(FXAAShader); PASSES.fxaa = f; COMPOSER.addPass(f); return ok; }; }
+
+/* contact shadows within about a metre (it searched 10 m, which put dark smears on towers and halos round lamps). The pass redraws the scene
+   with one plain material, where every leaf card is a solid sheet: see-through things are left out of it. It also used to visit and store
+   all ~20,000 objects every frame to do that; now a short list, refreshed once a second */
+function ssaoTune(s) { s.kernelRadius = 1.1; s.minDistance = .00004; s.maxDistance = .0011; let list = [], t = 0;
+  s.overrideVisibility = () => { const n = performance.now(); if (n - t > 1000 || !list.length) { t = n; list = []; scene.traverse(o => { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (o.isPoints || o.isLine || o.isSprite || (m && (m.alphaTest > 0 || m.transparent || m.depthWrite === false))) list.push(o); }); } for (const o of list) { o._ssv = o.visible; o.visible = false; } };
+  s.restoreVisibility = () => { for (const o of list) o.visible = o._ssv; }; }
 
 // ---------- surface variation ----------
 { const C = THREE.ShaderChunk;
   C.roughnessmap_pars_fragment += `
 #ifdef SURF_VAR
   float svH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float svN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(svH(i), svH(i + vec2(1.0, 0.0)), f.x), mix(svH(i + vec2(0.0, 1.0)), svH(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float svN2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(svH(i), svH(i + vec2(1.0, 0.0)), f.x), mix(svH(i + vec2(0.0, 1.0)), svH(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float svN(vec3 p){ float k = floor(p.y), f = fract(p.y); f = f * f * (3.0 - 2.0 * f); return mix(svN2(p.xz + k * vec2(17.3, 41.7)), svN2(p.xz + (k + 1.0) * vec2(17.3, 41.7)), f); }
 #endif`;
   C.roughnessmap_fragment += `
 #if defined( SURF_VAR ) && defined( USE_FOG )
-  { vec3 sw = cameraPosition + vFogRel; vec2 sp = sw.xz + sw.y * vec2(0.83, 1.31); float sa = svN(sp * 0.09) * 0.5 + svN(sp * 0.41) * 0.3 + svN(sp * 2.3) * 0.2, sd = smoothstep(0.42, 0.74, sa);
+  { vec3 sw = cameraPosition + vFogRel; vec3 sp = sw * vec3(1.0, 0.8, 1.0); /* true 3D: a flat pattern slanted by height drew diagonal bands on towers */ float sa = svN(sp * 0.09) * 0.5 + svN(sp * 0.41) * 0.3 + svN(sp * 2.3) * 0.2, sd = smoothstep(0.42, 0.74, sa);
     diffuseColor.rgb *= mix(1.04, 0.84, sd); roughnessFactor = clamp(roughnessFactor * mix(0.9, 1.12, sd), 0.04, 1.0); }
 #endif`; }
 /* only things that never move (world-space dirt would swim over a car) */
@@ -127,10 +136,12 @@ function blockDecals(bx, bz) { for (let i = 0; i < 26; i++) { const h = k => bbH
 
 // ---------- light shafts under the street lamps ----------
 { const _lb = lampGlowBuild; lampGlowBuild = function (list) { _lb(list); const L = LAMPGLOW; if (L.shaft) { scene.remove(L.shaft); L.shaft.geometry.dispose(); L.shaft = null; } if (QUALITY.cur !== 'high' && QUALITY.cur !== 'mid') return;
-    const N = 9, p = [], c = [], ix = []; for (const e of list) { const s = Array.isArray(e[4]) ? e[4][1] : (e[4] || 1), o = p.length / 3; for (let i = 0; i < N; i++) { const a = i / N * TAU, C = Math.cos(a), S = Math.sin(a); p.push(e[0] + C * .22, e[1] + 6.6 * s, e[2] + S * .22, e[0] + C * 3.1, e[1] + .3, e[2] + S * 3.1); c.push(1, 1, 1, 0, 0, 0); const j = (i + 1) % N; ix.push(o + i * 2, o + i * 2 + 1, o + j * 2 + 1, o + i * 2, o + j * 2 + 1, o + j * 2); } }
+    const N = 14, p = [], c = [], ix = []; for (const e of list) { const s = Array.isArray(e[4]) ? e[4][1] : (e[4] || 1), o = p.length / 3; for (let i = 0; i < N; i++) { const a = i / N * TAU, C = Math.cos(a), S = Math.sin(a); p.push(e[0] + C * .22, e[1] + 6.6 * s, e[2] + S * .22, e[0] + C * 3.1, e[1] + .3, e[2] + S * 3.1); c.push(1, 1, 1, 0, 0, 0); const j = (i + 1) % N; ix.push(o + i * 2, o + i * 2 + 1, o + j * 2 + 1, o + i * 2, o + j * 2 + 1, o + j * 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix);
-    L.sm = L.sm || new THREE.MeshBasicMaterial({ color: lin(0xffc27a), vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); L.shaft = new THREE.Mesh(g, L.sm); L.shaft.frustumCulled = false; L.shaft.renderOrder = 3; scene.add(L.shaft); };
-  const _lt = lampGlowTick; lampGlowTick = function () { _lt(); const L = LAMPGLOW; if (!L.shaft) return; L.shaft.visible = !!(L.pool && L.pool.visible); L.sm.opacity = L.pool ? L.pool.material.opacity * (.1 + .16 * Math.max(SKY.rain, SKY.cloud * .5)) : 0; }; } /* thicker in rain and mist */
+    if (!L.sm) L.sm = new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { tint: { value: lin(0xffc27a) }, k: { value: 0 } }, /* brightest through the middle, nothing at the outline: a cone without an edge */
+      vertexShader: 'attribute vec3 color; varying float vA; varying vec3 vN, vV; void main(){ vA = color.r; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 tint; uniform float k; varying float vA; varying vec3 vN, vV; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(tint, k * vA * vA * f * f * f);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}' }); g.computeVertexNormals(); L.shaft = new THREE.Mesh(g, L.sm); L.shaft.frustumCulled = false; L.shaft.renderOrder = 3; scene.add(L.shaft); };
+  const _lt = lampGlowTick; lampGlowTick = function () { _lt(); const L = LAMPGLOW; if (!L.shaft) return; L.shaft.visible = !!(L.pool && L.pool.visible); L.sm.uniforms.k.value = L.pool ? L.pool.material.opacity * (.3 + .4 * Math.max(SKY.rain, SKY.cloud * .5)) : 0; }; } /* thicker in rain and mist */
 
 // ---------- hook-up ----------
 { const _sq = setQuality; setQuality = function (q, why) { _sq(q, why); if (!renderer || !scene) return; csmSet(q === 'high' && VIDEO.shadows !== false); surfVar(); LAMPGLOW.key = ''; };
