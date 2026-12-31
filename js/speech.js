@@ -5,7 +5,8 @@
 //  ahead of time (Kokoro neural TTS, tools/voice) into packs indexed by the text itself; a line with
 //  parts that change (a name, an amount) falls back to the browser's own voice. Radio gets a radio sound.
 //  Voices are queued: one line at a time, with a short pause between them, so an answer never talks over
-//  the question. Street chatter only speaks when nobody else is; stale lines are dropped, not piled up.
+//  the question. Stale lines are dropped, not piled up. People in the street don't wait in this queue: their
+//  lines are placed in the world and may overlap the radio (voiceLine, sound.js).
 // ======================================================================
 const SPEECH = { idx: null, cur: null, recent: new Map(), fallback: null };
 function speechLoad() { if (SPEECH.idx || SPEECH.loading) return; SPEECH.loading = true; fetch('assets/voice/dialogue.json').then(r => r.json()).then(j => { SPEECH.idx = j; }).catch(() => { SPEECH.loading = false; }); }

@@ -15,8 +15,9 @@ const SND = { buf: {}, voices: null, vbuf: {}, loading: false, lastVoice: 0 };
 function sndLoad() {
   if (SND.loading || !AU.ctx) return; SND.loading = true; const c = AU.ctx;
   const get = (url, cb) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(a => c.decodeAudioData(a)).then(cb).catch(() => {});
+  /* one failed download used to leave the street silent for the whole session: try again until it's here */
+  const list = n => fetch('assets/voice/voices.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { SND.voices = j; for (const p of ['pack_greet', 'pack_gunfear', 'pack_nearmiss', 'pack_carhit', 'pack_crashed', 'pack_crashwitness', 'pack_chat']) voicePack(p).catch(() => {}); /* ready before they're needed */ }).catch(() => { if (n < 20) setTimeout(() => list(n + 1), Math.min(15000, 2000 + n * 1500)); }); list(0); /* first in line, ahead of the effects */
   for (const n of SFX_FILES) get('assets/sfx/' + n + '.ogg', b => { SND.buf[n] = b; });
-  fetch('assets/voice/voices.json').then(r => r.json()).then(j => { SND.voices = j; }).catch(() => {});
 }
 /* where a sound sits relative to the listener: gain by distance, pan by angle */
 function sndPlace(x, z, vol, range) {
@@ -37,18 +38,22 @@ function sfx(name, x, z, vol = 1, range = 60, rate) {
 }
 /* a person says something out loud: a voiced line from the category, matching their voice, with a subtitle */
 /* one file per category (an artifact can only hold so many files): load it once, cut each line out of it */
-function voicePack(name) { SND.vpack = SND.vpack || {}; return SND.vpack[name] || (SND.vpack[name] = fetch('assets/voice/' + name + '.ogg').then(r => r.arrayBuffer()).then(ab => AU.ctx.decodeAudioData(ab))); }
+function voicePack(name) { SND.vpack = SND.vpack || {}; return SND.vpack[name] || (SND.vpack[name] = fetch('assets/voice/' + name + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(ab => AU.ctx.decodeAudioData(ab)).catch(e => { delete SND.vpack[name]; /* not remembered as broken: the next line tries again */ throw e; })); }
 function voiceSlice(pk, o, d) { const sr = pk.sampleRate, s0 = Math.max(0, Math.floor(o * sr)), n = Math.max(1, Math.min(pk.length - s0, Math.ceil((d + .05) * sr))); const b = AU.ctx.createBuffer(1, n, sr); b.copyToChannel(pk.getChannelData(0).subarray(s0, s0 + n), 0); return b; }
 function voiceLine(a, cat, opts) {
   opts = opts || {}; if (!SND.voices || !SND.voices[cat] || !AU.ctx) return false; const now = performance.now();
   if (now - SND.lastVoice < (opts.force ? 150 : 600)) return false; /* people talk over each other a bit: more lines get through */ if (a && a.voiceT && now < a.voiceT && !opts.force) return false;
-  const x = a ? a.x : null, z = a ? a.z : null; if (a && Math.hypot(x - camera.position.x, z - camera.position.z) > (opts.range || 30)) return false;
-  const queued = cat !== 'scream' && typeof speechEnqueue === 'function'; if (queued && !opts.force && speechBusy()) return false; /* street chatter waits its turn: it doesn't talk over a conversation */
+  if (VIDEO.speech === false) return false; const x = a ? a.x : null, z = a ? a.z : null; if (a && Math.hypot(x - camera.position.x, z - camera.position.z) > (opts.range || 30)) return false;
+  /* people in the street have their own voices, placed where they stand. They used to wait in the same line as the radio, which is busy most of
+     the time, and were dropped after 3 s. Now: a reaction (a hit, a gun, a near miss) is said at once, up to three people together; small talk
+     only when no one else nearby is speaking; neither over a conversation you're having */
+  const live = SND.street = (SND.street || []).filter(e => e.until > now); if (a && live.some(e => e.a === a)) return false; if (live.length >= (opts.force ? 3 : 1)) return false; if (!opts.force && G && G.ui === 'dlg') return false;
   const want = cat === 'police' ? null : a && a.m && a.m.fem ? 'f' : 'm';
   let list = SND.voices[cat].filter(v => (!want || v.g === want) && (!opts.filter || opts.filter(v.t))); if (!list.length) list = SND.voices[cat].filter(v => !opts.filter || opts.filter(v.t)); if (!list.length) return false;
   if (a && a.voiceIdx == null) a.voiceIdx = Math.floor(Math.random() * 97);
   const v = list.length > 1 && a ? list[(a.voiceIdx + Math.floor(Math.random() * list.length)) % list.length] : pick(list);
-  const play = b => { if (!queued) { sndBuf(b, x, z, opts.vol || 1, opts.range || 30); return; } speechEnqueue({ low: !opts.force, stale: opts.force ? 3000 : 1500, gap: 250, start: fin => { sndBuf(b, x, z, opts.vol || 1, opts.range || 30); setTimeout(fin, b.duration * 1000 + 40); } }); };
+  live.push({ a, until: now + v.d * 1000 + 300 });
+  const play = b => { if (performance.now() - now < 2500) sndBuf(b, a ? a.x : null, a ? a.z : null, opts.vol || 1.25, opts.range || 30); }; /* from where they are now; too late (a slow download): skip it */
   if (SND.vbuf[v.f]) play(SND.vbuf[v.f]); else voicePack(v.p).then(pk => { SND.vbuf[v.f] = voiceSlice(pk, v.o, v.d); play(SND.vbuf[v.f]); }).catch(() => {});
   SND.lastVoice = now; if (a) a.voiceT = now + (opts.cool || 4500);
   if (opts.sub !== false && typeof say === 'function') { if (typeof SPEECH !== 'undefined') SPEECH.skip = true; try { say(a ? (a.name && !/^Pedestrian$/.test(a.name) ? a.name : (a.m && a.m.fem ? 'Woman' : 'Man')) : 'Voice', v.t, false, 2.4); } finally { if (typeof SPEECH !== 'undefined') SPEECH.skip = false; } } /* the clip is already playing: subtitle only */

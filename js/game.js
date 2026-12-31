@@ -1842,7 +1842,8 @@ function endGame(kind, o, delay) {
   if (G.pendingEnd || G.ended) return; G.pendingEnd = { t: delay || 0, kind, o };
 }
 function showEnding(kind, o) {
-  /* fired: no TV news — the truck cutscene plays, then it's over (no Aftermath) */
+  /* fired: the truck cutscene plays, then the blast reaches you and the Aftermath begins, as when the gunmen get away */
+  if (kind === 'lose' && o && o.mode === 'fired' && !o.afterCut && typeof aftermathStart === 'function' && !AFTER.phase && P.alive && !CUT.on) { G.pendingEnd = null; G.wasFired = true; G.rogue = false; truckEnding('after'); return; }
   if (kind === 'lose' && o && o.mode === 'fired' && !o.afterCut && typeof truckEnding === 'function' && !CUT.on) { G.pendingEnd = null; truckEnding({ fired: o }); return; }
   G.ended = true; AU.stopAll(); try { document.exitPointerLock(); } catch (e) {}
   $('hud').hidden = true; for (const id of ['dlg', 'radio', 'armory', 'mapov', 'cctv', 'pause']) $(id).hidden = true;
@@ -2110,6 +2111,8 @@ addEventListener('mousemove', e => {
 });
 document.addEventListener('pointerlockchange', () => {
   INPUT.locked = document.pointerLockElement === $('c');
+  /* the hidden music player grabbed the keyboard: that isn't you pressing Esc. Take it back and carry on */
+  if (!INPUT.locked && G && !G.ended && !G.ui && !G.paused && typeof MUS !== 'undefined' && MUS.frame && document.activeElement === MUS.frame) { try { MUS.frame.blur(); window.focus(); } catch (e) {} lockPointer(); return; }
   if (!INPUT.locked && G && !G.ended && !G.ui && !CUT.on && !(typeof WINCUT !== 'undefined' && WINCUT.on) && !(typeof JAIL !== 'undefined' && JAIL.on)) { G.paused = true; $('pause').hidden = false; INPUT.down = false; }
   if (INPUT.locked && G) { G.paused = false; $('pause').hidden = true; }
 });

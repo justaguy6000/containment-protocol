@@ -83,7 +83,7 @@ function perfWatch(raw) {
   PERF.acc += raw; PERF.n++;
   if (PERF.acc < 3) return;
   const fps = PERF.n / PERF.acc; PERF.acc = 0; PERF.n = 0;
-  if (fps < 2 && !PERF.asking) askLowerRes(fps);
+  if (fps < 2 && !PERF.asking && !P.inCar && !WANTED.hot && !(G.lastShot && G.time - G.lastShot[2] < 10)) askLowerRes(fps); /* not in the middle of a drive, a chase or a fight */
 }
 function lowerRes() {
   const i = QUALITY.order.indexOf(QUALITY.cur);

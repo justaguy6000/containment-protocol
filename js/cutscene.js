@@ -195,7 +195,7 @@ function cutFinish() {
   AU.stopAll && AU.stopAll(); if (CUT.audio) { try { CUT.audio.forEach(n => n.stop && n.stop()); } catch (e) {} }
   if (CUT.then === 'after' && typeof aftermathStart === 'function') { /* back to you, wherever you are, as the blast reaches you */
     CUT.then = null; $('hud').hidden = false; G.paused = false; $('pause').hidden = true; aftermathStart();
-    later(.5, () => toast('Click to look around.', 3)); return; }
+    later(.5, () => toast(G.wasFired ? 'With you gone, nobody stopped the gunmen. Their truck bomb just went off downtown. Click to look around.' : 'Click to look around.', G.wasFired ? 6 : 3)); return; }
   if (CUT.then && CUT.then.fired) { const o = CUT.then.fired; CUT.then = null; endGame('lose', { mode: 'truck', afterCut: true, reason: `${o.reason} With you gone, nobody stopped the gunmen — four minutes later their truck bomb went off in the heart of downtown.` }, 0); return; }
   endGame('lose', { mode: 'truck', reason: 'The gunmen were never stopped. Four minutes after they went to ground, a freight truck packed with explosives detonated in the heart of downtown.' }, 0);
 }

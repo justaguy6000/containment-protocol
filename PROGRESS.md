@@ -23,7 +23,7 @@ A first-person, open-world browser game built on **Three.js r128**, with no buil
    - Dying: hospital respawn at Mercy General with a bill (`respawn.js`).
    - Arrest: a non-playable jail-release scene. You lose 90% of your money, all items, and your wanted level.
    - Other losses: fade, a card, then a reload. Aftermath deaths reload to the checkpoint.
-   - Cutscenes are kept: the fired → truck cutscene still plays.
+   - Fired: the truck cutscene plays, then the Aftermath begins (`showEnding` → `truckEnding('after')`, `G.wasFired`).
 
 **Open-world sandbox**
 - **Crime:** wanted stars 1–6. Police come only from depots.
@@ -267,6 +267,12 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Cost on the user's laptop (Low, simulation only): 0.3 ms quiet, ~2 ms with all debris moving. GPU cost of High not measured on real hardware.
 - Test `fx.js` draws the High pipeline for real and fails on shader errors. High screenshots: `-f qs='&q=high'`. View `fxStreet`.
 - Not physical: street furniture (bins, benches) doesn't get knocked over; rigid bodies are debris only.
+
+## 6d. Fixes from play-testing (2026-12-31, later)
+- **Game paused by itself after a crash or hit:** the chase music loads a new YouTube playlist; when it didn't autoplay, `ytShow` called `document.exitPointerLock()`, which the game treats as Esc. Music code must never release the mouse. It now retries, then falls back to Helix FM and tries the playlist again after 3 min. If the hidden player takes the keyboard focus, `pointerlockchange` takes it back.
+- **Silent street:** `voiceLine` waited in the same queue as the radio (busy ~80% of the time) and was dropped after 3 s; people in role 'idle'/'civ' never had `seeP`; one failed download of `voices.json` or a pack silenced the session. Street lines now play at once from where the person stands (max 3 together; small talk only when nobody nearby is speaking), downloads retry, and `gunfireTalk` makes bystanders react to shots.
+- Being fired now leads into the Aftermath.
+- Test: `voices.js`.
 
 ## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
 

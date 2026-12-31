@@ -76,6 +76,7 @@ function streetlifeTick(dt) {
   if (SL.climb && (!P.alive || P.inCar)) SL.climb = null;
   callsTick(dt); brawlTick(dt); crashTalk();
   if ((SL.compactT = (SL.compactT || 0) - dt) <= 0) { SL.compactT = 5; for (let i = ACTORS.length - 1; i >= 0; i--) if (ACTORS[i].gone) ACTORS.splice(i, 1); } /* removed people leave the list */
+  gunfireTalk();
   const inCar = !!P.inCar, sp = inCar && PCAR ? Math.abs(PCAR.v) : 0;
   for (const a of ACTORS) {
     if (!a.alive || a.gone || a.hostage) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d > 30) continue;
@@ -85,7 +86,7 @@ function streetlifeTick(dt) {
     /* hit by a car and still alive (they're usually knocked down) */
     if (a.carHitT && a.carHitT !== a._carSeen) { a._carSeen = a.carHitT; const A = a; later(.7, () => { if (A.alive) voiceLine(A, 'carhit', { force: true }); else bystanderGasp(A.x, A.z, A); }); continue; }
     if (a.downed) continue;
-    const sees = a.seeP || (a.role === 'ped' && d < 4.5);
+    const sees = () => a.seeP || a.role === 'ped' || los(a.x, 1.6, a.z, P.x, 1.5, P.z); /* shoppers, staff and people waiting never had 'seeP' set, so they never said a word */
     if (G.aimAt === a && a.role === 'ped') { a.slAim = (a.slAim || 0) + dt; if (a.slAim > .5 && !a.aimReacted) { a.aimReacted = true; pedToCiv(a); a.scaredT = 5; a.scaredPose = 'handsup'; } } else if (a.role === 'ped') { a.slAim = 0; if (!a.scaredT) a.aimReacted = false; }
     /* a gun pointed at them */
     if (a.aimReacted && !a._aimVoiced) { a._aimVoiced = true; voiceLine(a, 'gunfear', { force: true }); if (Math.random() < .4) scream(a, .6); } else if (!a.aimReacted) a._aimVoiced = false;
@@ -98,7 +99,7 @@ function streetlifeTick(dt) {
     /* bumped into */
     if (d < .75 && P.moving && !(a.bumpVT > G.time)) { a.bumpVT = G.time + 5; voiceLine(a, 'bump', { force: true, sub: false }); continue; }
     /* passing by: hello, small talk, the odd joke */
-    if (d < 3.4 && sees && !WANTED.hot && !(curW() && G.cur !== 'none' && P.ads > .3) && SL.greetT <= 0 && !(a.greetVT > G.time) && !a.sit && Math.random() < dt * 1.5) { a.greetVT = G.time + 40; SL.greetT = 6; const h = typeof SKY !== 'undefined' ? SKY.h : 12, night = h < 6 || h >= 19, wet = typeof SKY !== 'undefined' && SKY.rain > .3; const cat = night && SND.voices && SND.voices.night && Math.random() < .5 ? 'night' : wet && SND.voices && SND.voices.rain && Math.random() < .5 ? 'rain' : Math.random() < .38 ? 'chat' : 'greet';
+    if (d < 4.5 && !(a.kind && G.phase === 'shift') /* the lab's staff have their own greetings */ && !WANTED.hot && !(curW() && G.cur !== 'none' && P.ads > .3) && SL.greetT <= 0 && !(a.greetVT > G.time) && Math.random() < dt * 1.8 && sees()) { a.greetVT = G.time + 40; SL.greetT = 4.5; const h = typeof SKY !== 'undefined' ? SKY.h : 12, night = h < 6 || h >= 19, wet = typeof SKY !== 'undefined' && SKY.rain > .3; const cat = night && SND.voices && SND.voices.night && Math.random() < .5 ? 'night' : wet && SND.voices && SND.voices.rain && Math.random() < .5 ? 'rain' : Math.random() < .38 ? 'chat' : 'greet';
       voiceLine(a, cat, { cool: 20000, filter: t => !(/Morning/.test(t) && h >= 12) && !(/Afternoon/.test(t) && (h < 12 || h >= 18)) && !(/Evening/.test(t) && h < 17) && !((night || wet) && /nice day|Good weather|Lovely day|walk/i.test(t)) && !(wet && /Looks like rain/i.test(t)) && !(/officer/i.test(t) && typeof G !== 'undefined' && G.stars > 0) }); }
   }
   climbTick(dt); dragTick(dt); handoverTick();
@@ -247,6 +248,14 @@ if (typeof startKick === 'function') { const _sk = startKick; startKick = functi
 function pedToCiv(a) { if (a && a.role === 'ped') { a.role = 'civ'; a.home = [a.x, a.z, a.h]; a.path.length = 0; } }
 
 /* crashes always get a reaction: the driver you hit yells at you, and someone nearby gasps */
+/* you fire a gun in public: whoever is closest shouts, and someone else screams (the distant crowd counts too) */
+function gunfireTalk() {
+  const s = G.lastShot; if (!s || s === SL.shotSeen) return; SL.shotSeen = s; if (G.time - s[2] > 1.5 || SL.shotVT > G.time) return;
+  const near = ACTORS.filter(a => a.alive && !a.gone && a.team === 'civ' && !a.downed && !a.hostage).map(a => [Math.hypot(a.x - s[0], a.z - s[1]), a]);
+  if (typeof AMB !== 'undefined' && AMB.peds && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) for (const p of AMB.peds) { if (p.dead || p.a) continue; const d = Math.hypot(p.x - s[0], p.z - s[1]); if (d < 32) near.push([d, { x: p.x, z: p.z, m: { fem: bbHash(p.x, p.z, 9) < .5 } }]); }
+  near.sort((p, q) => p[0] - q[0]); const L = near.filter(e => e[0] < 32); if (!L.length) return; SL.shotVT = G.time + rand(2.5, 4.5);
+  later(rand(.15, .4), () => voiceLine(L[0][1], 'gunfear', { force: true, range: 45 })); if (L[1]) later(rand(.5, 1.1), () => { if (Math.random() < .5) scream(L[1][1], .9); else voiceLine(L[1][1], 'gunfear', { force: true, range: 45 }); });
+}
 function crashTalk() {
   if (!(P.inCar && PCAR)) { SL.lastDmg = null; return; } const d = PCAR.dmg || 0;
   if (SL.lastDmg != null && d - SL.lastDmg > 3 && !(SL.crashTalkT > G.time)) { SL.crashTalkT = G.time + 2.5;

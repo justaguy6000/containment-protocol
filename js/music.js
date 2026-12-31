@@ -71,14 +71,17 @@ function musicTick() {
   MUS.el.volume = clamp(indoor ? .24 : VIDEO.music * (P.inCar ? 1 : .7), 0, 1);
   if (want && !ext) { if (!MUS.el.src) MUS.el.src = MUSIC_TRACKS[MUS.i][0]; if (MUS.el.paused) MUS.el.play().catch(() => {}); } else if (!MUS.el.paused) MUS.el.pause();
   /* your playlist: the service's own player in a small off-screen frame; we listen for it actually playing */
-  if (want && ext) { if (!MUS.frame || MUS.frameUrl !== ext) { musicFrameClose(); const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.src = ext; f.title = 'music';
+  if (want && ext) { if (!MUS.frame || MUS.frameUrl !== ext) { musicFrameClose(); const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.src = ext; f.title = 'music'; f.tabIndex = -1;
       f.style.cssText = 'position:fixed;left:-420px;bottom:0;width:400px;height:240px;border:0;opacity:.01;pointer-events:none'; document.body.appendChild(f); MUS.frame = f; MUS.frameUrl = ext; MUS.frameUrlSrc = u; MUS.frameT = performance.now(); MUS.playing = false;
       MUS.api = false; MUS.errs = 0; if (/youtube/.test(ext)) f.addEventListener('load', () => ytHello(f)); }
     /* YouTube: set the volume (24% indoors); give up after 10 s of silence and fall back to Helix FM */
     if (/youtube/.test(MUS.frameUrl) && MUS.frame.contentWindow) { const pct = Math.round(indoor ? 24 : clamp(VIDEO.music, 0, 1) * 100); if (MUS.ytVol !== pct) { MUS.ytVol = pct; try { MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [pct] }), '*'); } catch (e) {} } }
     if (!MUS.playing && /youtube/.test(MUS.frameUrl)) { const w = performance.now() - MUS.frameT;
-      if (MUS.api && w > 6000 && !MUS.shown) ytShow(true); /* YouTube answers but won't start on its own (the browser blocks autoplay): show the player so one click starts it */
-      else if (!MUS.api && w > 12000) { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ YouTube didn\'t load here (blocked or offline). Playing Helix FM instead.', 4); } } }
+      /* YouTube answers but won't start (slow, or the browser blocks autoplay). This used to show the player and let go of the mouse so you could
+         click it, which paused the game: a crash or a hit starts the chase music, so it looked like Esc pressed itself. Keep asking, then play the radio */
+      if (MUS.api && w > 3000 && !(MUS.askT > performance.now())) { MUS.askT = performance.now() + 2500; ytSend('playVideo'); }
+      if (MUS.api && w > 14000) { MUS.failed[MUS.frameUrlSrc] = true; const u_ = MUS.frameUrlSrc; setTimeout(() => { delete MUS.failed[u_]; }, 180000); musicFrameClose(); toast('♪ Your playlist didn\'t start. Playing Helix FM; it will be tried again in a few minutes.', 4); }
+      else if (MUS.frame && !MUS.api && w > 12000) { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ YouTube didn\'t load here (blocked or offline). Playing Helix FM instead.', 4); } } }
   else if (MUS.frame && (!want || !ext)) musicFrameClose();
 }
 addEventListener('message', e => { if (!MUS.frame || e.source !== MUS.frame.contentWindow) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (er) { return; }
@@ -93,7 +96,7 @@ function ytHello(f) { clearInterval(MUS.hello); let n = 0; const hi = () => { if
 function ytShow(on) { const f = MUS.frame; MUS.shown = on && !!f; let tip = document.getElementById('musTip');
   if (on && f) { f.style.cssText = 'position:fixed;left:12px;bottom:12px;width:256px;height:144px;border:2px solid #fff3;border-radius:8px;z-index:60;opacity:1;pointer-events:auto';
     if (!tip) { tip = document.createElement('div'); tip.id = 'musTip'; tip.style.cssText = 'position:fixed;left:12px;bottom:162px;z-index:60;font:600 12px system-ui;color:#fff;background:#000a;padding:4px 8px;border-radius:6px'; document.body.appendChild(tip); }
-    tip.textContent = '♪ Click ▶ to start your playlist (your browser blocked autoplay)'; try { document.exitPointerLock(); } catch (e) {} }
+    tip.textContent = '♪ Click ▶ to start your playlist (your browser blocked autoplay)'; }
   else { if (f) f.style.cssText = 'position:fixed;left:-420px;bottom:0;width:400px;height:240px;border:0;opacity:.01;pointer-events:none'; if (tip) tip.remove(); } }
 /* any click or key in the game is a chance to start a stalled player */
 addEventListener('pointerdown', () => { if (MUS.frame && MUS.api && !MUS.playing) ytSend('playVideo'); }, true);
