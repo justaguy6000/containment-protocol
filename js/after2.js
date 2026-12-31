@@ -107,6 +107,13 @@ function guardTick(dt) {
 /* a call across the camp: placed where they stand, over the radio if need be */
 function castShout(a, t) { const e = SPEECH.idx && SPEECH.idx[speechKey(t)], v = e && e.x; SPEECH.skip = true; try { say(a.name, t, false, 2); } finally { SPEECH.skip = false; } if (v && AU.ctx && VIDEO.speech !== false) voicePack(v[0]).then(pk => sndBuf(voiceSlice(pk, v[1], v[2]), a.x, a.z, 1.3, 60)).catch(() => {}); }
 
+/* walk past someone in the camp and they say something of their own, one person at a time */
+function campTalkTick() {
+  if (CPG.sayT > G.time || G.ui || !inCamp(P.x, P.z) || (typeof speechBusy === 'function' && speechBusy())) return;
+  const a = CPG.people.filter(q => !q.gone && !(q.passT > G.time) && !q.aiming && Math.hypot(q.x - P.x, q.z - P.z) < 4.5).sort((p, q) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z))[0]; if (!a) return;
+  const L = AFT_CAST[a.cast][castMood()], i = a.passI = ((a.passI == null ? L.length : a.passI) + 1) % L.length; a.passT = G.time + 45; CPG.sayT = G.time + 7; castShout(a, L[i]);
+}
+
 // ---------- the wrecked road to Helix ----------
 const ROUTE = { pts: [[392, 450], [450, 450], [450, 225], [45, 225], [45, 52]], spikes: [], built: false, n: {} };
 /* the point s metres along it, the way it runs, and its left */
@@ -183,7 +190,7 @@ function runOverTick(dt) {
 // ---------- hook-up ----------
 buildCheckpoint = function () { if (AFTER.cp) return; buildCamp(); castPeople(); buildRoute(); buildCart(AFTER_CP.x - 8.5, AFTER_CP.z + 3.6, Math.PI / 2); addInteract(CPG.desk[0], 1.3, CPG.desk[1] + .9, '', () => castTalk(AFTER.sgt), { r: 2.8, cond: () => !AFTER.kit, dyn: () => 'Talk to Sgt. Okafor — get suited up' }); };
 AFTER.nearRoute = (x, z) => nearRoute(x, z, 10.5);
-{ const _at = aftermathTick; aftermathTick = function (dt) { _at(dt); if (!AFTER.dead) return; gateTick(dt); guardTick(dt); cartTick(dt); runOverTick(dt); };
+{ const _at = aftermathTick; aftermathTick = function (dt) { _at(dt); if (!AFTER.dead) return; gateTick(dt); guardTick(dt); campTalkTick(); cartTick(dt); runOverTick(dt); };
   const _ia = infAttack; infAttack = function (z_) { if (P.inCar && PCAR && PCAR.golf && Math.random() < .3) { popTire(PCAR); return; } _ia(z_); }; /* they claw at the wheels too */
   const _is = infShoot; infShoot = function (z_, d) { _is(z_, d); if (P.inCar && PCAR && PCAR.golf && Math.random() < .22) popTire(PCAR); };
   const _dc = deformCar; deformCar = function (V, dx, dz, k, hy) { if (V && V.golf) { if (hy == null && k > 5) { V.dmg = Math.min(60, (V.dmg || 0) + k); if (k > 7 && Math.random() < .5) popTire(V); } return; } _dc(V, dx, dz, k, hy); };

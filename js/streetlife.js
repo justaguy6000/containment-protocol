@@ -82,7 +82,7 @@ function streetlifeTick(dt) {
     if (!a.alive || a.gone || a.hostage) continue; const d = Math.hypot(a.x - P.x, a.z - P.z); if (d > 30) continue;
     /* police shout their commands out loud */
     if (a.team === 'police' && a.shoutT && a.shoutT !== a._shoutSeen) { a._shoutSeen = a.shoutT; if (!(SL.copT > G.time)) { SL.copT = G.time + 3.2; voiceLine(a, 'police', { force: true, range: 45, cool: 3500, sub: false, filter: t => P.inCar ? /Pull over|Stop|hands/i.test(t) : !/Pull over|Taser/i.test(t) || (/Taser/.test(t) && typeof nonLethal === 'function' && nonLethal()) }); } }
-    if (a.team !== 'civ') continue;
+    if (a.team !== 'civ' || a.cast) continue; /* the people at the checkpoint speak for themselves (after2.js) */
     /* hit by a car and still alive (they're usually knocked down) */
     if (a.carHitT && a.carHitT !== a._carSeen) { a._carSeen = a.carHitT; const A = a; later(.7, () => { if (A.alive) voiceLine(A, 'carhit', { force: true }); else bystanderGasp(A.x, A.z, A); }); continue; }
     if (a.downed) continue;
@@ -251,7 +251,7 @@ function pedToCiv(a) { if (a && a.role === 'ped') { a.role = 'civ'; a.home = [a.
 /* you fire a gun in public: whoever is closest shouts, and someone else screams (the distant crowd counts too) */
 function gunfireTalk() {
   const s = G.lastShot; if (!s || s === SL.shotSeen) return; SL.shotSeen = s; if (G.time - s[2] > 1.5 || SL.shotVT > G.time) return;
-  const near = ACTORS.filter(a => a.alive && !a.gone && a.team === 'civ' && !a.downed && !a.hostage).map(a => [Math.hypot(a.x - s[0], a.z - s[1]), a]);
+  const near = ACTORS.filter(a => a.alive && !a.gone && a.team === 'civ' && !a.cast && !a.downed && !a.hostage).map(a => [Math.hypot(a.x - s[0], a.z - s[1]), a]);
   if (typeof AMB !== 'undefined' && AMB.peds && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) for (const p of AMB.peds) { if (p.dead || p.a) continue; const d = Math.hypot(p.x - s[0], p.z - s[1]); if (d < 32) near.push([d, { x: p.x, z: p.z, m: { fem: bbHash(p.x, p.z, 9) < .5 } }]); }
   near.sort((p, q) => p[0] - q[0]); const L = near.filter(e => e[0] < 32); if (!L.length) return; SL.shotVT = G.time + rand(2.5, 4.5);
   later(rand(.15, .4), () => voiceLine(L[0][1], 'gunfear', { force: true, range: 45 })); if (L[1]) later(rand(.5, 1.1), () => { if (Math.random() < .5) scream(L[1][1], .9); else voiceLine(L[1][1], 'gunfear', { force: true, range: 45 }); });
