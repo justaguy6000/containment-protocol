@@ -1,7 +1,7 @@
 # Containment Protocol — progress & handover
 
 Read this first in a new session. It covers what the game is, how the code is put together, what is done, what is broken,
-and the exact steps for making and shipping a change. (Last updated 2026-12-30.)
+and the exact steps for making and shipping a change. (Last updated 2026-12-31.)
 
 ---
 
@@ -72,7 +72,7 @@ Controls: see `CONTROLS` in `js/options.js` (F1 in game). Cheat menu: backtick (
 - Tell the user "updated the artifact", never "published".
 
 **Commits**
-- End messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- End messages with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - The user has authorised commit + push.
 
 ---
@@ -205,7 +205,7 @@ out/                  local test output (big, not in git)
    - Logic tests stub `renderer.render` (except `rendersweep`).
    - Print `T …` lines, `ERR …` on failure, and `DONE` at the end.
 4. Register a new test in the `tests.yml` matrix list.
-5. `git add … && git commit -m "…\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push`.
+5. `git add … && git commit -m "…\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" && git push`.
 6. Wait for CI. Find the newest run with `gh run list --workflow tests.yml --event push --limit 1`, then use these to read the results:
    ```
    gh run view <id> --json jobs -q '[.jobs[]|select(.conclusion!="success" and .conclusion!="skipped")|.name]'
@@ -242,7 +242,36 @@ out/                  local test output (big, not in git)
 - In the claude.ai artifact, YouTube/Spotify can't play (CSP). That's expected; GitHub Pages is the fix.
 - An earlier rating agent gave the game 5/10. Its main complaints (no respawn, deadly crashes, slow opening, fired endings, nothing to buy, broken music, traffic clipping, quiet world) have since been addressed. A fresh review would be useful.
 
-## 7. Latest session log (2026-12-30)
+## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
+
+**Bugs fixed**
+- **Winning left a black screen for good, and the jail scene was black.** Both scenes run instead of `step()`, so `G.time` stood still and their `later()` fades and endings never fired. `sceneClock(dt)` (game.js, called by `loop()`) now keeps the clock going. The old test hid this by calling `step` as well; `freeroam.js` now ticks scenes the way `loop()` does. **Any new scene that replaces `step()` must go through `sceneClock`.**
+- `later()` returns its timer; cancel it with `laterCancel(t)` (never `clearTimeout`). Due timers fire earliest first. Loading a save shifts pending timers instead of firing them all.
+- The bomb clock was cancelled as soon as you started tracing the SUVs (`updateHideout`).
+- People and cars on another floor pushed you. A dead player could keep driving. God mode didn't cover falls. The click that resumes the game fired your gun.
+- Toasts stayed ~6x too long (HUD runs at 10 Hz); they now use real time (`drawHUD.dt`), with a minimum based on text length.
+- Objective markers were redrawn 10x/s; now every frame.
+- Bandage and flashlight had no button in the inventory; bandages and paramedics edited `G.wounds` (doesn't exist) instead of `P.wounds`.
+- Cashier: closing a question with Esc got the shift stuck (`cashAsk`, `regrobAsk` ask again).
+- Escape phase with your car stored in the garage (`PCAR` null) broke every frame.
+- Called-off police cars stayed in `VEH` and the scene. An exception in `step()` no longer skips the render (it is rethrown asynchronously).
+
+**Optimisation** (render.js; downtown, measured headless, before -> after)
+- `matrixPass`: recomputes only transforms that changed, once per frame (`scene.autoUpdate = false`): 13.6 -> 5.1 ms.
+- `propCull`: instanced props are packed to the ones in view plus those within shadow range (~60% fewer prop triangles in lab/stores).
+- `detailCull`: sub-pixel meshes, and the institute's indoor furniture when you're >230 m away, are hidden through `layers` (not `visible`): 2,490 -> 1,831 draw calls in the busiest downtown view.
+- `instUpload`: only the used part of the ambient instance buffers is uploaded.
+- Real frame rates on the user's laptop have not been measured.
+
+**Fog bug (affected every sign, far tree and other Lambert/Basic material)**: the height fog used `cameraPosition`, which three.js r128 only sets for Standard/Phong/Toon/Shader materials. For the rest it was 0,0,0, so fog grew with distance from the map's centre: washed-out white trees and signs downtown. `installHeightFog` now derives everything from `viewMatrix`. **Don't use `cameraPosition` in shared shader chunks.** Sprites and points still get no fog (r128 doesn't set `viewMatrix` for them).
+
+**Visuals**: street lamps glow at night (`lampGlowTick`, life.js: two draw calls for the whole city); far trees and sunlit leaves no longer white; the night sky is less neon blue.
+
+**Tests**: new `frame.js` (timers, floors, bomb clock, matrix pass equals three.js, no visible prop skipped). New shot view `nightLamp`. Run suites on CI by pushing a branch (~4 min, doesn't deploy); one local job at a time.
+
+**Still open**: ~1,800 draw calls downtown is mostly one batch per unit x material (see below).
+
+### Earlier: 2026-12-30
 - **Performance finding:** one view issues ~1,900–2,700 draw calls (lab, downtown, commerce) on the low tier.
   - Only ~79 are skinned people. Shared-geometry repeats are few (≤33×).
   - So the cost is many unique batch meshes: one per unit × material.

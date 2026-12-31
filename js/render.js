@@ -110,17 +110,18 @@ const SUNDIR = new THREE.Vector3(90, 160, 60).normalize();
 function installHeightFog() {
   const C = THREE.ShaderChunk;
   C.fog_pars_vertex = `#ifdef USE_FOG
-  varying float vFogDepth; varying vec3 vFogWorld;
+  varying float vFogDepth; varying vec3 vFogRel; varying vec2 vFogY;
 #endif`;
   C.fog_vertex = `#ifdef USE_FOG
   vFogDepth = - mvPosition.z;
-  /* world position from the view-space one (the view matrix is a pure rotation + translation): works in every shader,
-     sprites included, which have no 'transformed' */
-  vec3 fogP = mvPosition.xyz - viewMatrix[3].xyz;
-  vFogWorld = vec3( dot( viewMatrix[0].xyz, fogP ), dot( viewMatrix[1].xyz, fogP ), dot( viewMatrix[2].xyz, fogP ) );
+  /* the way from the camera to this point, in world axes, and both heights, all from the view matrix (a pure rotation
+     + translation). Not from 'cameraPosition': three.js r128 leaves that at 0,0,0 for Lambert and Basic materials,
+     which fogged them by their distance from the middle of the map (snow-white trees downtown) */
+  vFogRel = vec3( dot( viewMatrix[0].xyz, mvPosition.xyz ), dot( viewMatrix[1].xyz, mvPosition.xyz ), dot( viewMatrix[2].xyz, mvPosition.xyz ) );
+  float fogCamY = - dot( viewMatrix[1].xyz, viewMatrix[3].xyz ); vFogY = vec2( fogCamY, fogCamY + vFogRel.y );
 #endif`;
   C.fog_pars_fragment = `#ifdef USE_FOG
-  uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogWorld;
+  uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogRel; varying vec2 vFogY;
   #ifdef FOG_EXP2
     uniform float fogDensity;
   #else
@@ -129,9 +130,9 @@ function installHeightFog() {
 #endif`;
   C.fog_fragment = `#ifdef USE_FOG
   {
-    vec3 fv = vFogWorld - cameraPosition; float fd = length(fv); vec3 vd = fv / max(fd, 1e-4);
+    vec3 fv = vFogRel; float fd = length(fv); vec3 vd = fv / max(fd, 1e-4);
     #ifdef FOG_EXP2
-      float k = 0.045; float y0 = max(cameraPosition.y, 0.0), y1 = max(vFogWorld.y, 0.0);
+      float k = 0.045; float y0 = max(vFogY.x, 0.0), y1 = max(vFogY.y, 0.0);
       float hd = abs(y1 - y0) > 0.01 ? (exp(-k * y0) - exp(-k * y1)) / (k * (y1 - y0)) : exp(-k * y0);
       float fogAmt = 1.0 - exp(-fd * fogDensity * hd);
     #else
