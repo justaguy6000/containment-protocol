@@ -282,6 +282,15 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - **Announcer:** `DJ`, `djTick` (called from `musicTick`), `djTopic` picks the subject. Script: `tools/voice/radio.json`; pushing a change to it runs `radio.yml`, then download the `radio` artifact into `assets/voice/`. Voice am_onyx + 20% am_fenrir. Music ducks through `DJ.duck`. Option `dj`.
 - Tests: `wet.js`, `radio.js`. Views: wet15, wet60, wetFull, wetN, wetCar, rough (use `-f qs='&q=high'`).
 
+## 6f. Aftermath, part two (js/after2.js, js/cast.js)
+- **Checkpoint** (`buildCamp`, `gateTick`, `guardTick`): wall across the avenue at x 384 with a double gate; opens within ~7 m of you once you're kitted out, never shuts on you. `AFT_SEALS`: every other street into the safe zone is walled off, so the gate is the only way. Soldiers (mason, lind on towers, adeyemi) shoot infected within ~34 m; anything inside dies at once. The win needs you inside the gate.
+- The old sergeant wasn't missing: they stood against a building front beside a dark tent. The camp now stands in the avenue, lit; Okafor is under the GEAR canopy.
+- **Cast:** `AFT_CAST` in cast.js is JSON read by the game AND by `tools/voice/cast_build.py` (keep it valid JSON). `castMood`: pre / out / bitten / vial. `castActs`: Okafor restocks, Hale heals, Torres changes tires. Pushing a change to cast.js re-voices it (workflow "extra voices"); then copy `cast.ogg` + `cast.json` into assets/voice.
+- **Wrecked road:** `ROUTE.pts` gate → Helix, built by `buildRoute` with its own seed; blocks alternate sides, at least 5 m stays open (test checks it).
+- **Golf cart:** `CART.V`, `cartMax` = 1.3 × current sprint speed × 0.72 per flat. `popTire`: claws, pistol shots, glass (`ROUTE.spikes`), hard crashes, your own bullets.
+- Sprint: `SPRINT` (2.43 × walking, was 1.62), `stamDrain` / 1.5; the player now moves in 20 cm steps so a slow frame can't pass through walls.
+- Test `after2.js`; views cpDesk, cpGate, cpWall, cpCars, cpFallen, cpCart.
+
 ## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
 
 **Bugs fixed**

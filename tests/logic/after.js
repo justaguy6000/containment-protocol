@@ -40,7 +40,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
       // lab doors and the vial
       labAfterDoors(); const ld=DOORS.filter(d=>inNavArea(d.x,d.z)); log('lab doors '+ld.length+' jammed '+ld.filter(d=>d.jammed).length+' stuck half-open '+ld.filter(d=>d.stuck).length);
       takeVial(); log('vial '+AFTER.vial+' in inventory '+INV.slots.some(it=>it&&it.vial));
-      P.x=AFTER_CP.x+3; P.z=AFTER_CP.z; run(5); log('at the checkpoint with the vial: phase '+AFTER.phase+' ends '+JSON.stringify(ends.map(e=>e[0]))); if(AFTER.phase!=='won') log('ERR no win at the checkpoint');
+      P.x=AFTER_CP.x-4; P.z=AFTER_CP.z; run(5); log('at the checkpoint with the vial: phase '+AFTER.phase+' ends '+JSON.stringify(ends.map(e=>e[0]))); if(AFTER.phase!=='won') log('ERR no win at the checkpoint');
       log('DONE');
     });
   }); });

@@ -472,7 +472,7 @@ function deadUnitDressing(u, rec) {
   if (u.kind === 'base' && D && D.xr) {
     // wrecks on the roads: abandoned at angles, crashed into each other, some burnt out
     for (let i = 0; i < 26; i++) { const alongX = Math.random() < .5, line = pick(alongX ? D.zr : D.xr), t = r(alongX ? D.x0 + 20 : D.z0 + 20, alongX ? D.x1 - 20 : D.z1 - 20), lat = r(-6, 6);
-      const x = alongX ? t : line + lat, z = alongX ? line + lat : t; if (AFTER_SAFE(x, z) || Math.hypot(x - AFTER_CP.x, z - AFTER_CP.z) < 40) continue;
+      const x = alongX ? t : line + lat, z = alongX ? line + lat : t; if (AFTER_SAFE(x, z) || Math.hypot(x - AFTER_CP.x, z - AFTER_CP.z) < 40 || (AFTER.nearRoute && AFTER.nearRoute(x, z))) continue; /* the main road has its own wreckage, with a way through (after2.js) */
       parkedCar(x, z, (alongX ? Math.PI / 2 : 0) + r(-.9, .9) + (Math.random() < .5 ? Math.PI : 0), rec, Math.random() < .35); }
     // cracks in the asphalt and blood on the ground
     for (let i = 0; i < 40; i++) { const alongX = Math.random() < .5, line = pick(alongX ? D.zr : D.xr), t = r(alongX ? D.x0 : D.z0, alongX ? D.x1 : D.z1), x = alongX ? t : line + r(-7, 7), z = alongX ? line + r(-7, 7) : t; if (AFTER_SAFE(x, z)) continue;
@@ -531,7 +531,7 @@ function giveKit(id, side, mags, o) {
   aftHazmatOverlay(true);
   if (o.restore) { setObj(AFTER.vial ? 'Carry the vial back to the army checkpoint at the edge of downtown.' : 'Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time; return; }
   AU.ok && AU.ok(); toast('Hazmat suit on (−20% stamina, +10 armour). Radio on. Medkits: H to use. L: flashlight — it\'s dark out there.', 6);
-  say('Sgt. Okafor', '"Gate\'s open. The Helix building is south-west — through downtown and past the market. Bring that vial back here. Good luck."', false, 5);
+  say('Sgt. Okafor', '"Gate\'s yours. Take the cart, follow the wrecked road past the market, and come back in through this gate. We\'ll cover you."', false, 5);
   setObj('Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time;
   if (!o.restore) later(1, () => { if (AFTER.phase === 'mission' && !G.ended) saveGame('auto'); }); /* checkpoint: kitted out */
   later(30, () => G && AFTER.phase === 'mission' && say('Radio — Checkpoint 1', 'Okafor here. Drones show movement all over Kessler. They hunt by sound — keep your shots short.', true, 5));
@@ -707,7 +707,7 @@ function takeVial() {
 }
 function missionTick() {
   if (AFTER.phase !== 'mission') return;
-  if (AFTER.vial && Math.hypot(P.x - AFTER_CP.x, P.z - AFTER_CP.z) < 12) { AFTER.phase = 'won'; endGame('winA', { text: `You walked out of the quarantine zone with the original strain in a sealed vial${AFTER.infected ? ', already burning with fever' : ''}. The cure team took it from your gloves before the gate had closed behind you.` }, 1.2); }
+  if (AFTER.vial && P.x < AFTER_CP.x - 1.5 && P.x > AFTER_CP.x - 40 && Math.abs(P.z - AFTER_CP.z) < 14) { /* safely through the gate */ AFTER.phase = 'won'; endGame('winA', { text: `You walked out of the quarantine zone with the original strain in a sealed vial${AFTER.infected ? ', already burning with fever' : ''}. The cure team took it from your gloves before the gate had closed behind you.` }, 1.2); }
   if (AFTER.shield && AFTER.shield.cd > 0) AFTER.shield.cd -= 1 / 30;
   if (inNavArea(P.x, P.z)) labAfterDoors();
 }

@@ -232,7 +232,7 @@ function realizeCar(s) {
   V.cols = s.cols; VEH.push(V); if (s.dist && DIST.built[s.dist]) DIST.built[s.dist].vehicles.push(V);
   return V;
 }
-function carLabel(V) { if (V.owned) return 'Get in'; if (V.traffic) return 'Carjack — drag the driver out'; return COP_CARS.includes(V.type) ? 'Steal the police car' : SUVS.includes(V) ? 'Take the black SUV' : 'Break into this car'; }
+function carLabel(V) { if (V.golf) return 'Drive the golf cart'; if (V.owned) return 'Get in'; if (V.traffic) return 'Carjack — drag the driver out'; return COP_CARS.includes(V.type) ? 'Steal the police car' : SUVS.includes(V) ? 'Take the black SUV' : 'Break into this car'; }
 function carMenu(V0) {
   if (V0.owned) { takeCar(V0, false, true); return; }
   const V = V0.isStatic ? realizeCar(V0) : V0, opts = [], cop = COP_CARS.includes(V.type);

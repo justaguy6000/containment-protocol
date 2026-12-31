@@ -105,7 +105,8 @@ const curW = () => WMAP[curId()] || null;
 function gearWeight() { let w = AMAP[G.armor].wt + HMAP[G.helmet].wt + G.ifak * .45 + (typeof INV !== 'undefined' ? INV.weight() : 0); for (const id of [G.prim, G.side]) if (id) { const W = WMAP[id]; w += W.wt + (G.mags[id] + 1) * W.mag * W.rw; } return w; }
 function mobility() { return (P.spdMul || 1) * AMAP[G.armor].mob * HMAP[G.helmet].mob * clamp(1 - Math.max(0, gearWeight() - 5) * .012, .62, 1); }
 const stamMax = () => 100 * D.stamina * (P.stamMul || 1);
-const stamDrain = () => 11 + gearWeight() * 1.7;
+const stamDrain = () => (11 + gearWeight() * 1.7) / 1.5; /* you can sprint 50% longer… */
+const SPRINT = 1.62 * 1.5 - 1; /* …and 50% faster than before (2.43 times a walk) */
 
 // ---------------------------------------------------------------- messages
 function say(who, text, radio, dur) {
@@ -163,11 +164,11 @@ function updatePlayer(dt) {
   const sm = stamMax(); P.sprinting = false;
   let spd = 4.3 * mobility() * (P.legInjured ? .58 : 1) * (G.hostage ? .45 : 1);
   if (k.ShiftLeft && P.legInjured && P.moving && !P.limpWarn) { P.limpWarn = true; toast('You can\'t sprint on that leg.', 2); }
-  if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1 + .62 * (P.sprintMul || 1); P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
+  if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1 + SPRINT * (P.sprintMul || 1); P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
   else { P.stamCd -= dt; if (P.stamCd <= 0) P.stam += 16 * dt; }
   P.stam = clamp(P.stam, 0, sm);
   if (P.crouch > .5) spd *= .5; if (P.ads > .5) spd *= .7;
-  if (ml > 0) { P.x += mx / ml * spd * dt; P.z += mz / ml * spd * dt; P.bob += dt * spd * 2.2; }
+  if (ml > 0) { /* in steps of at most 20 cm: at a sprint on a slow computer one frame could carry you through a thin wall */ const st = Math.max(1, Math.ceil(spd * dt / .2)); for (let i = 0; i < st; i++) { P.x += mx / ml * spd * dt / st; P.z += mz / ml * spd * dt / st; if (i < st - 1) collideCircle(P, .34, P.y, P.y + 1.75); } P.bob += dt * Math.min(spd, 7.5) * 2.2; }
   // jump & gravity
   const gy = floorY(P.x, P.z, P.y); P.onGround = P.y <= gy + .03;
   if (k.Space && P.onGround && !inUI && P.crouch < .3 && !P.legInjured) { P.vy = 4.2; }
@@ -257,7 +258,7 @@ function doShot(o, d, w, mz) {
     for (const [sx, sy, sz, r, prt] of hitSpheres(a)) { const t = raySphere(o.x, o.y, o.z, d.x, d.y, d.z, sx, sy, sz, r); if (t > 0 && t < best) { best = t; hitA = a; hitPart = prt; } }
   }
   let hitInf = null; if (typeof infectedRayHit === 'function' && AFTER.inf.length) { const ih = infectedRayHit(o, d, best); if (ih) { best = ih.t; hitInf = ih; hitA = null; } }
-  for (const V of SUVS) if (V.g.visible) for (const t of V.tires) {
+  for (const V of typeof CART !== 'undefined' && CART.V && CART.V !== P.inCar ? SUVS.concat(CART.V) : SUVS) if (V.g.visible) for (const t of V.tires) {
     const p = tireWorld(V, t); const tt = raySphere(o.x, o.y, o.z, d.x, d.y, d.z, p.x, p.y, p.z, t.r); if (tt > 0 && tt < best) { best = tt; hitTire = t; hitV = V; hitA = null; }
   }
   const hx = o.x + d.x * best, hy = o.y + d.y * best, hz = o.z + d.z * best;
@@ -271,7 +272,7 @@ function doShot(o, d, w, mz) {
     else Object.assign(r, friendlyHit(hitA, hitPart, w.cal) || {});
     if (r.note === 'plate' || r.note === 'helmet' || r.note === 'vest') { puff(hx, hy, hz, 0x3a3a3a, 5, 1.8); AU.tone(1400, .05, 'square', .05); }
     else { bloodBurst(hx, hy, hz, d.x, d.y, d.z, (hitPart === 'head' ? 2.2 : 1) * ((CAL[w.cal] || {}).hg ? 1 : 1.7), hitA.y || 0); woundSpray(hx, hy, hz, d.x, d.y, d.z, hitA, w.cal); }
-  } else if (hitTire) { puff(hx, hy, hz, 0x222222, 8, 2); if (!hitV.slowed) { hitV.slowed = true; hitTire.m.scale.y = hitTire.m.scale.x * .72; toast('Tire hit — that SUV is crippled (60% slower)'); hitMarker(false); } }
+  } else if (hitTire) { puff(hx, hy, hz, 0x222222, 8, 2); if (hitV.golf) popTire(hitV, hitTire); else if (!hitV.slowed) { hitV.slowed = true; hitTire.m.scale.y = hitTire.m.scale.x * .72; toast('Tire hit — that SUV is crippled (60% slower)'); hitMarker(false); } }
   else if (best === vbt) { if (vbV && typeof carShot === 'function') carShot(vbV, hx, hy, hz); else { puff(hx, hy, hz, 0xffd27a, 6, 2.2); AU.tone(rand(1800, 2600), .04, 'square', .05); } }
   else if (best < 300) {
     puff(hx, hy, hz, 0xcfc8b8, 4, 1.4);
@@ -377,7 +378,7 @@ function findInteract() {
   };
   for (const a of ACTORS) if (a.alive && !a.gone && (TALK[a.key] ? G.phase !== 'assault' && !G.rogue && !a.fleeing : canChat(a))) consider(a.x, (a.y || 0) + (a.downed ? .4 : 1.5), a.z, 3, { label: a.downed ? 'Help ' + (a.role === 'ped' ? 'the injured person' : a.name) : 'Talk to ' + (a.role === 'ped' ? 'passer-by' : a.name), act: () => openTalk(a) });
   for (const p of PICKUPS) consider(p.x, p.y + .2, p.z, 2.2, { label: `Pick up ${itemName(p.it)} (${itemWt(p.it).toFixed(1)} kg)`, act: () => takePickup(p) });
-  if (PCAR && !G.arrest) consider(PCAR.x, 1, PCAR.z, 4.5, { label: PCAR.stolen || PCAR.rented ? 'Get in your car' : 'Get in your patrol car', act: enterCar });
+  if (PCAR && !G.arrest) consider(PCAR.x, 1, PCAR.z, 4.5, { label: PCAR.golf ? 'Drive the golf cart' : PCAR.stolen || PCAR.rented ? 'Get in your car' : 'Get in your patrol car', act: enterCar });
   if (G.droppedGun && !G.arrest) { const g = G.droppedGun.position; consider(g.x, .2, g.z, 3, { label: 'Pick up your weapon', act: pickupGun }); }
   if (G.phase === 'track') consider(26, 1.2, 22.2, 3.5, { label: 'Use CCTV console — trace the SUVs', act: openCCTV });
   else consider(26, 1.2, 22.2, 2.8, { label: 'CCTV console', act: () => toast('All cameras nominal. Bishop has the feeds.') });
@@ -1194,8 +1195,8 @@ function updatePlayerCar(dt) {
   const V = PCAR, k = KEYS;
   let thr = k.KeyW || k.ArrowUp ? 1 : 0, brk = k.KeyS || k.ArrowDown ? 1 : 0, st = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), hb = k.ShiftLeft || k.ShiftRight;
   INPUT.clicked = false; if (!P.alive) { thr = st = 0; brk = V.v > .3 ? 1 : 0; hb = false; } /* nobody at the wheel: it rolls to a stop */
-  if (typeof fuelTick === 'function' && !fuelTick(V, dt, thr)) thr = 0; /* empty tank: no power */
-  const max = 46 * (1 - Math.min(.55, (V.dmg || 0) / 120));
+  if (!V.golf && typeof fuelTick === 'function' && !fuelTick(V, dt, thr)) thr = 0; /* empty tank: no power */
+  const max = V.golf ? cartMax(V) * (1 - Math.min(.2, (V.dmg || 0) / 300)) : 46 * (1 - Math.min(.55, (V.dmg || 0) / 120)); if (V.golf && V.v > max) V.v = Math.max(max, V.v - 6 * dt);
   if (G.forceBrake > 0) { G.forceBrake -= dt; V.v = Math.max(0, V.v - 30 * dt); }
   else {
     if (thr) V.v += (V.v < 0 ? 16 : 9 * (1 - V.v / max)) * dt;
@@ -1967,7 +1968,7 @@ function objectiveMarks() {
   if (G.phase === 'assault' && G.carrier) m.push([G.carrier.x, G.carrier.z, 'Carrier', true]);
   if (G.phase === 'assault' && G.caseDropped) m.push([G.casePos[0], G.casePos[1], 'Virus case', true]);
   if (G.phase === 'after' && typeof AFTER !== 'undefined' && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) { /* the Aftermath: where to go next */
-    if (AFTER.phase === 'hospital' || (AFTER.phase === 'mission' && !AFTER.kit) || (AFTER.phase === 'mission' && AFTER.vial)) m.push([AFTER_CP.x - 4, AFTER_CP.z - 10, AFTER.vial ? 'Checkpoint — hand in the vial' : 'Army checkpoint']);
+    if (AFTER.phase === 'hospital' || (AFTER.phase === 'mission' && !AFTER.kit) || (AFTER.phase === 'mission' && AFTER.vial)) m.push([AFTER_CP.x - 13, AFTER_CP.z - 4.6, AFTER.vial ? 'Checkpoint — hand in the vial' : 'Army checkpoint']);
     else if (AFTER.phase === 'mission' && !AFTER.vial) { const v = (typeof NAV !== 'undefined' && NAV.vault) || [0, -30.2]; m.push([v[0], v[1], 'Helix vault — the vial']); } }
   return m;
 }
