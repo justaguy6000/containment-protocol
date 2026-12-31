@@ -169,7 +169,7 @@ function callAmbulance() {
   later(rand(25, 40), () => { if (G !== g0 || G.ended || !P.alive) return;
     const near = Math.hypot(P.x - p[0], P.z - p[1]) < 30;
     if (!near) { say('Paramedic', 'Dispatch, nobody at the scene. Returning to Mercy General.', true, 3); return; }
-    const cost = P.hp < 60 ? 450 : 180; P.hp = Math.min(100, P.hp + 50); P.legInjured = false; if (G.wounds) G.wounds.length = 0; G.money = Math.max(0, G.money - cost);
+    const cost = P.hp < 60 ? 450 : 180; P.hp = Math.min(100, P.hp + 50); P.legInjured = false; if (P.wounds) for (const z in P.wounds) P.wounds[z] = []; P.armWound = 0; G.money = Math.max(0, G.money - cost);
     toast(`Paramedics patched you up (+50 health). The bill: ${money(cost)}.`, 4); say('Paramedic', 'Hold still… okay, you\'re good to walk. Take it easy.', false, 3); });
 }
 function callLab() {

@@ -94,17 +94,17 @@ function lampGlowTick() {
   if (now - L.t > 400) { L.t = now; let key = '', list = [];
     for (const [id, l] of WORLD.propReg.lamp) { const rec = DIST.built[id]; if (!rec || !rec.group.visible || !l.length) continue; key += id + ':' + l.length + ','; for (const e of l) list.push(e); }
     if (key !== L.key) { L.key = key; lampGlowBuild(list); } }
-  if (!L.pool) return; const k = clamp((night - .15) / .5, 0, 1); L.pool.visible = L.halo.visible = true; L.pool.material.opacity = .34 * k * (1 + SKY.rain * .35); L.halo.material.opacity = .85 * k;
+  if (!L.pool) return; const k = clamp((night - .15) / .5, 0, 1); L.pool.visible = L.halo.visible = true; L.pool.material.opacity = .62 * k * (1 + SKY.rain * .35); L.halo.material.opacity = .85 * k;
 }
 function lampGlowBuild(list) {
   const L = LAMPGLOW, n = list.length;
   if (L.pool) { scene.remove(L.pool); scene.remove(L.halo); L.pool.geometry.dispose(); L.halo.geometry.dispose(); L.pool.dispose && L.pool.dispose(); }
   if (!L.pm) {
     const grad = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [o, a] of stops) g.addColorStop(o, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
-    L.pm = new THREE.MeshBasicMaterial({ map: grad([[0, .95], [.25, .62], [.55, .22], [.8, .06], [1, 0]]), color: lin(0xffc27a), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-    L.hm = new THREE.PointsMaterial({ map: grad([[0, 1], [.1, .8], [.25, .25], [.6, .05], [1, 0]]), color: lin(0xffd9a0), size: 3.4, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); }
+    L.pm = new THREE.MeshBasicMaterial({ map: grad([[0, .95], [.25, .62], [.55, .22], [.8, .06], [1, 0]]), color: lin(0xffb866), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    L.hm = new THREE.PointsMaterial({ map: grad([[0, 1], [.1, .8], [.25, .25], [.6, .05], [1, 0]]), color: lin(0xffc277), size: 5.5, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); }
   /* flat quads merged into one mesh, a hand above the pavement */
-  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 12), uv = new Float32Array(n * 8), ix = new Uint32Array(n * 6), h = new Float32Array(n * 3), R = 7.5;
+  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 12), uv = new Float32Array(n * 8), ix = new Uint32Array(n * 6), h = new Float32Array(n * 3), R = 9;
   list.forEach((e, i) => { const s = Array.isArray(e[4]) ? e[4][1] : (e[4] || 1), y = e[1] + .07; [[-R, -R], [R, -R], [R, R], [-R, R]].forEach(([a, b], j) => { p.set([e[0] + a, y, e[2] + b], (i * 4 + j) * 3); uv.set([a > 0 ? 1 : 0, b > 0 ? 1 : 0], (i * 4 + j) * 2); }); const o = i * 4; ix.set([o, o + 2, o + 1, o, o + 3, o + 2], i * 6); h.set([e[0], e[1] + 6.75 * s, e[2]], i * 3); });
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1));
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(h, 3));

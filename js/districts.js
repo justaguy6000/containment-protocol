@@ -163,7 +163,7 @@ function treeImpostor() {
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; try { renderer.render(S_, cam); } finally { renderer.toneMapping = tm; } renderer.setRenderTarget(prevRT); renderer.setClearColor(cc, ca);
     const card = (ry) => { const q = new THREE.PlaneGeometry(hw * 2, h); q.translate(0, h / 2, 0); q.rotateY(ry); const n = q.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return q; }; /* normals up: lit like the canopy from above */
     const geo = mergeGeos([[card(0), new THREE.Matrix4()], [card(Math.PI / 2), new THREE.Matrix4()]]);
-    const mat = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: .45, side: THREE.DoubleSide });
+    const mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(.5, .52, .46), map: rt.texture, alphaTest: .45, side: THREE.DoubleSide });
     _treeImp = { geo, mat, rt };
   } catch (e) { console.warn('tree impostor', e); _treeImp = false; }
   return _treeImp || null;
