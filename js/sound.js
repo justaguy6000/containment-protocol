@@ -27,8 +27,8 @@ function sndPlace(x, z, vol, range) {
 function sndBuf(buf, x, z, vol, range, rate) {
   if (!AU.ctx || !buf) return false; const p = sndPlace(x, z, vol, range); if (!Number.isFinite(p.g) || !Number.isFinite(p.pan)) return false; /* a position or volume that isn't a number: stay silent */ if (p.g < .01) return true; const c = AU.ctx;
   const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate || 1; const g = c.createGain(); g.gain.value = p.g;
-  let last = g; if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
-  s.connect(g); last.connect(AU.master); s.start(); return true;
+  const out = AU.spatial(x, null, z); let last = g; if (out === AU.master && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
+  s.connect(g); last.connect(out); s.start(); return true;
 }
 /* play one of a family of samples (glass_break → any glass_break_N) */
 function sfx(name, x, z, vol = 1, range = 60, rate) {
@@ -61,12 +61,12 @@ function scream(a, vol) { if (!a || (a.screamT || 0) > performance.now()) return
 function carHorn(x, z, dur, pitch, vol) { pitch = pitch || 1;
   if (!AU.ctx) return; const c = AU.ctx, p = sndPlace(x, z, .55 * (vol || 1), 140); if (!(p.g > .01)) return; const t = c.currentTime, g = c.createGain(), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .7;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p.g, t + .02); g.gain.setValueAtTime(p.g, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .05);
-  let last = g; if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
+  const out = AU.spatial(x, null, z); let last = g; if (out === AU.master && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; }
   f.frequency.value = 900 * pitch; for (const fr of [(415 + Math.random() * 30) * pitch, (520 + Math.random() * 30) * pitch]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = fr; o.connect(f); o.start(t); o.stop(t + dur + .1); }
-  f.connect(g); last.connect(AU.master);
+  f.connect(g); last.connect(out);
 }
 
 /* a reversing truck somewhere down the block: beep… beep… beep… */
 function reverseBeep(x, z, n) { if (!AU.ctx) return; const c = AU.ctx, p = sndPlace(x, z, .22, 120); if (!(p.g > .01)) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 1030; g.gain.value = 0;
   for (let i = 0; i < n; i++) { g.gain.setValueAtTime(p.g, t + i * 1.0); g.gain.setValueAtTime(0, t + i * 1.0 + .5); }
-  let last = g; if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; } o.connect(g); last.connect(AU.master); o.start(t); o.stop(t + n + .1); }
+  const out = AU.spatial(x, null, z); let last = g; if (out === AU.master && c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p.pan; g.connect(pn); last = pn; } o.connect(g); last.connect(out); o.start(t); o.stop(t + n + .1); }

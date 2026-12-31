@@ -241,6 +241,7 @@ function playerFire() {
   VM.userData.light.position.set(VM.position.x, VM.position.y + .05, VM.position.z - .3); VM.userData.light.intensity = 3;
   FX.flashLight.position.copy(mz); FX.flashLight.intensity = 2.5; FX.flashT = .05;
   if (A.mag === 0 && A.res > 0) later(0.25, () => { if (P.reloadT <= 0 && G && !G.ended) startReload(); });
+  if (w.type !== 'Shotgun') fxCasing(mz.x - .3 * dir.x, mz.y, mz.z - .3 * dir.z, P.yaw, !(CAL[w.cal] || {}).hg); else later(.35, () => fxCasing(P.x, camera.position.y - .2, P.z, P.yaw, 'shell')); emit('gun', mz.x, mz.y, mz.z, 3, dir.x * 1.5, .3, dir.z * 1.5, .3);
   G.lastShot = [P.x, P.z, G.time]; if (typeof firedNearCops === 'function') firedNearCops();
   if (G.phase === 'suv') beginAssault('shots');
   if (G.phase === 'shift' && !G.rogue) onDischarge();
@@ -626,7 +627,7 @@ function aiShoot(a, t) {
   shatterAlong(mx, my, mz, dx / L, dy / L, dz / L, end);
   if (!hit && wall.box && !wall.box.car && end < L + 19) { const hxw = mx + dx / L * end, hyw = my + dy / L * end, hzw = mz + dz / L * end, n = boxNormal(wall.box, hxw, hyw, hzw); bulletHole(hxw, hyw, hzw, n[0], n[1], n[2]); puff(hxw, hyw, hzw, 0xcfc8b8, 3, 1.2); }
   tracer(mx, my, mz, mx + dx / L * end, my + dy / L * end, mz + dz / L * end, a.team === 'robber' ? 0xffc07a : 0xbfe0ff); muzzle(mx, my, mz);
-  const pd = dist2(P.x, P.z, a.x, a.z); AU.shot(clamp(1 - pd / 110, .03, .8) * .8, w.heavy);
+  const pd = dist2(P.x, P.z, a.x, a.z); AU.at(a.x, (a.y || 0) + 1.4, a.z, () => AU.shot(clamp(1 - pd / 110, .03, .8) * .8, w.heavy));
   if (!hit && t === P && d < 35 && Math.random() < .4) AU.tone(rand(2500, 4000), .05, 'sine', .05);
   if (hit) {
     const dmg = w.dmg * (a.team === 'robber' ? D.robDmg : 1);
@@ -1089,7 +1090,7 @@ function updateSUV(V, dt) {
     // gunmen firing from windows at the player
     V.gunT = (V.gunT || 0) - dt;
     if (V.gunT <= 0 && P.alive && !V.spin) { V.gunT = rand(.8, 1.6); const d = dist2(V.x, V.z, P.x, P.z);
-      if (d < 45 && los(V.x, 1.6, V.z, P.x, P.inCar ? 1.2 : 1.5, P.z)) { const hit = Math.random() < .28 * (1 - d / 60); tracer(V.x, 1.6, V.z, P.x + (hit ? 0 : rand(-2, 2)), 1.2, P.z + (hit ? 0 : rand(-2, 2)), 0xffc07a); muzzle(V.x, 1.6, V.z); AU.shot(clamp(1 - d / 80, .05, .6), .3); if (hit) damagePlayer(14 * D.robDmg, { reason: 'Gunmen in the getaway SUVs shot you during the pursuit.' }); } }
+      if (d < 45 && los(V.x, 1.6, V.z, P.x, P.inCar ? 1.2 : 1.5, P.z)) { const hit = Math.random() < .28 * (1 - d / 60); tracer(V.x, 1.6, V.z, P.x + (hit ? 0 : rand(-2, 2)), 1.2, P.z + (hit ? 0 : rand(-2, 2)), 0xffc07a); muzzle(V.x, 1.6, V.z); AU.at(V.x, 1.5, V.z, () => AU.shot(clamp(1 - d / 80, .05, .6), .3)); if (hit) damagePlayer(14 * D.robDmg, { reason: 'Gunmen in the getaway SUVs shot you during the pursuit.' }); } }
     if (V.s >= V.route.len - 1) { V.g.visible = false; }
   }
   placeVehicle(V); spinWheels(V, dt);
@@ -1100,7 +1101,7 @@ function updateConvoy(V, dt) {
   const want = clamp((goal - V.s) * .9 + (car ? car.v : 0), 0, 42); V.v = lerp(V.v, want, Math.min(1, dt * 1.5));
   V.s = Math.max(V.s, V.s + V.v * dt); const p = V.route.at(V.s); V.x = p.x + V.lat * -Math.cos(p.h); V.z = p.z + V.lat * Math.sin(p.h); V.h = p.h; placeVehicle(V); spinWheels(V, dt);
   V.gunT = (V.gunT || rand(0, 2)) - dt;
-  if (V.gunT <= 0 && car && car.g.visible && dist2(V.x, V.z, car.x, car.z) < 50) { V.gunT = rand(.7, 2); tracer(V.x, 1.5, V.z, car.x + rand(-1.5, 1.5), 1.2, car.z + rand(-1.5, 1.5), 0xbfe0ff); muzzle(V.x, 1.5, V.z); AU.shot(clamp(1 - dist2(V.x, V.z, P.x, P.z) / 90, .03, .5), 0); }
+  if (V.gunT <= 0 && car && car.g.visible && dist2(V.x, V.z, car.x, car.z) < 50) { V.gunT = rand(.7, 2); tracer(V.x, 1.5, V.z, car.x + rand(-1.5, 1.5), 1.2, car.z + rand(-1.5, 1.5), 0xbfe0ff); muzzle(V.x, 1.5, V.z); AU.at(V.x, 1.5, V.z, () => AU.shot(clamp(1 - dist2(V.x, V.z, P.x, P.z) / 90, .03, .5), 0)); }
 }
 function updateBackupCar(V, dt) {
   // follow the breadcrumb trail the player leaves
@@ -1510,7 +1511,7 @@ function updatePursuer(V, dt) {
   placeVehicle(V); spinWheels(V, dt);
   // occupants shoot from the window when close (not while you're boxed in)
   V.gunT = (V.gunT || rand(1, 3)) - dt;
-  if (!G.caught && V.gunT <= 0 && d < 35 && P.inCar && WANTED.stars >= 4 && !lk && losVeh(V.x, 1.6, V.z, PCAR.x, 1.2, PCAR.z)) { V.gunT = rand(1.2, 2.6); const hit = Math.random() < .2; tracer(V.x, 1.6, V.z, PCAR.x + (hit ? 0 : rand(-2, 2)), 1.2, PCAR.z + (hit ? 0 : rand(-2, 2)), 0xbfe0ff); muzzle(V.x, 1.6, V.z); AU.shot(clamp(1 - d / 80, .05, .5), 0); if (hit) damagePlayer(9, { reason: 'Police returned fire during the pursuit and hit you through the windshield.' }); }
+  if (!G.caught && V.gunT <= 0 && d < 35 && P.inCar && WANTED.stars >= 4 && !lk && losVeh(V.x, 1.6, V.z, PCAR.x, 1.2, PCAR.z)) { V.gunT = rand(1.2, 2.6); const hit = Math.random() < .2; tracer(V.x, 1.6, V.z, PCAR.x + (hit ? 0 : rand(-2, 2)), 1.2, PCAR.z + (hit ? 0 : rand(-2, 2)), 0xbfe0ff); muzzle(V.x, 1.6, V.z); AU.at(V.x, 1.5, V.z, () => AU.shot(clamp(1 - d / 80, .05, .5), 0)); if (hit) damagePlayer(9, { reason: 'Police returned fire during the pursuit and hit you through the windshield.' }); }
   // on foot: officers bail out
   if (!P.inCar && !V.bailed && d < 22 && !G.arrest && (WANTED.seen || d < 10)) { V.bailed = true; V.v = 0; spawnPolice(V.x + 2, V.z + 2, 2, V.type === 'swat').forEach(o => { o.role = 'hunt'; o.depot = V.depot; }); }
 }
@@ -2062,7 +2063,7 @@ function loop() {
   debugHUD(raw);
   if (G && !G.ended && !G.paused && !G.ui && worldTick(raw)) { renderFrame(false); return; }
   if (G && !G.ended && !G.ui && !G.paused) perfWatch(raw);
-  if (G && !G.ended && !G.ui && !G.paused) { try { if (CHEAT.speed > 1) { for (let i = 0; i < CHEAT.speed; i++) step(dt); } else step(dt * CHEAT.speed); } catch (e) { setTimeout(() => { throw e; }, 0); } } /* an error in the simulation is still reported, but this frame is drawn anyway: the picture never freezes */
+  if (G && !G.ended && !G.ui && !G.paused) { try { if (CHEAT.speed > 1) { for (let i = 0; i < CHEAT.speed; i++) step(dt); } else step(dt * CHEAT.speed * hitStopK(raw)); } catch (e) { setTimeout(() => { throw e; }, 0); } } /* an error in the simulation is still reported, but this frame is drawn anyway: the picture never freezes */
   else if (!G) menuCam(dt);
   else if (G && (G.ui || G.paused)) { flashBars(0); if (G.ui === 'dlg' && G.talkTo && G.talkTo.alive) { const t = G.talkTo; t.idleT += dt; t.moveSpd = 0; t.path.length = 0; t.lookAt = [P.x, P.z, camera.position.y]; t.pose = 'talk'; animateActor(t, dt); } }
   updateLighting(camera.position.x, camera.position.y, camera.position.z);

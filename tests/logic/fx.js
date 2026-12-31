@@ -1,0 +1,32 @@
+<script>
+window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c);
+{ const ce=console.error.bind(console); console.error=(...a)=>{ const t=a.map(String).join(' '); if(/WebGLProgram|shader/i.test(t)) console.log('ERR shader '+t.replace(/\s+/g,' ').slice(0,700)); ce(...a); }; }
+const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabled){setTimeout(__go,300);return;}
+ try{ const real=renderer.render; renderer.render=()=>{}; COMPOSER=null; $('pname').value='Tester'; VIDEO.crowd=0; startGame(); loop=()=>{}; G.paused=false; damagePlayer=()=>{}; const log=m=>console.log('T '+m), bad=m=>console.log('ERR '+m);
+  for(let i=0;i<10;i++) step(1/30); VIDEO.particles=2;
+  /* rigid bodies: thrown pieces land on the floor, lie flat and go to sleep; a wall stops them */
+  const X=P.x, Z=P.z, y0=floorY(X,Z,P.y+.5); RB.L.length=0; const bs=[]; for(let i=0;i<12;i++) bs.push(rbAdd('metal',X+rand(-1,1),y0+1.5,Z+rand(-1,1),.12,.05,.08,rand(-1,1),1,rand(-1,1),0x888888,60)); P.moving=false; let top=0;
+  for(let i=0;i<30*7;i++){ rbTick(1/30); for(const b of bs) top=Math.max(top,b.p.y-y0); } const low=Math.min(...bs.map(b=>b.p.y-floorY(b.p.x,b.p.z,b.p.y+.35))), asleep=bs.filter(b=>b.sleep).length; const flat=bs.filter(b=>{ const u=new THREE.Vector3(0,1,0).applyQuaternion(b.q); const v=new THREE.Vector3(1,0,0).applyQuaternion(b.q), w=new THREE.Vector3(0,0,1).applyQuaternion(b.q); return Math.max(Math.abs(u.y),Math.abs(v.y),Math.abs(w.y))>.97; }).length;
+  log('rigid bodies: asleep '+asleep+'/12, flat '+flat+'/12, lowest centre '+low.toFixed(3)+' m, highest '+top.toFixed(2)); if(asleep<9||flat<9||low<.02||top>3) bad('rigid bodies do not settle');
+  { const r=raycast(P.x,y0+1,P.z,1,0,.001,40); if(r.box){ const b=rbAdd('chip',P.x+r.t-1.2,y0+1,P.z,.05,.05,.05,30,0,0,0,60); for(let i=0;i<60;i++) rbTick(1/30); log('wall at '+r.t.toFixed(1)+' m, piece stopped at '+(b.p.x-P.x).toFixed(1)); if(b.p.x>P.x+r.t+.1) bad('a piece flew through a wall'); } }
+  /* particles */
+  emit('smoke',camera.position.x,1,camera.position.z-3,20,0,1,0); emit('spark',camera.position.x,1,camera.position.z-3,20,0,1,0); updateFX(1/30); const n1=PFX.n; for(let i=0;i<150;i++) pfxTick(1/30); log('particles '+n1+' then '+PFX.n); if(n1<(fxLow()?15:35)||PFX.n) bad('particles');
+  /* hit stop: the clock almost stands still, then runs on */
+  hitStop(.06); const k=[hitStopK(1/60),hitStopK(1/60),hitStopK(1/60),hitStopK(1/60),hitStopK(1/60),hitStopK(1/60)]; log('hit stop '+k.join(' ')); if(k[0]>.1||k[5]!==1) bad('hit stop');
+  /* foot IK: feet reach uneven ground, knees bend forwards */
+  { const a=ACTORS.find(a=>a.alive&&a.m&&a.m.B&&a.m.B('L_Foot')&&a.m.B('L_Calf')); if(!a) bad('no avatar to test'); else { a.x=P.x+2; a.z=P.z+2; a.sit=false; a.sitK=0; a.pose=null; a.moveSpd=0; a.y=0; camera.position.set(a.x,1.6,a.z-3); const fy=floorY; animateAvatar(a,1/30); const L=a.m.legs||['L','R'].map(s=>[a.m.B(s+'_Thigh'),a.m.B(s+'_Calf'),a.m.B(s+'_Foot')]); const v=new THREE.Vector3(), flat0=L.map(l=>l[2].getWorldPosition(v).y); const lx=L[0][2].getWorldPosition(v).x, side=x=>Math.abs(x-lx)<.05; floorY=(x,z,y)=>side(x)?.18:0; for(let i=0;i<40;i++) animateAvatar(a,1/30); const up=L.map(l=>l[2].getWorldPosition(v).y); floorY=fy;
+    const h=L[0][0].getWorldPosition(new THREE.Vector3()), kn=L[0][1].getWorldPosition(new THREE.Vector3()), ft=L[0][2].getWorldPosition(new THREE.Vector3()), mid=h.clone().add(ft).multiplyScalar(.5), fwd=(kn.x-mid.x)*Math.sin(a.h)+(kn.z-mid.z)*Math.cos(a.h); log('feet '+flat0.map(q=>q.toFixed(2))+' -> on a step '+up.map(q=>q.toFixed(2))+', knee forward '+fwd.toFixed(2)); if(up[0]-flat0[0]<.13||Math.abs(up[1]-flat0[1])>.05||fwd<-.01) bad('foot IK'); } }
+  /* sound: the master is always put back, even if a sound throws */
+  AU.init(); if(AU.ctx){ const m=AU.master; let via=null; AU.at(P.x+9,1,P.z,()=>{ via=AU.master; }); try{ AU.at(P.x+9,1,P.z,()=>{ throw 1; }); }catch(e){} log('spatial bus '+(via!==m)+' restored '+(AU.master===m)); if(via===m||AU.master!==m) bad('3D sound bus'); }
+  /* rounded boxes: every triangle faces outwards, same number of random draws as a plain box */
+  { const q=QUALITY.cur; QUALITY.cur='high'; const g=boxGeo(1,.8,.6,1), p=g.attributes.position, ix=g.index.array; let inw=0; const V=i=>new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)); for(let i=0;i<ix.length;i+=3){ const A=V(ix[i]),B=V(ix[i+1]),C=V(ix[i+2]), N=B.clone().sub(A).cross(C.clone().sub(A)); if(N.dot(A.clone().add(B).add(C))<=0) inw++; } const cnt=f=>{ const r=Math.random; let n=0; Math.random=()=>{ n++; return r(); }; f(); Math.random=r; return n; }; const c1=cnt(()=>boxGeo(1,.8,.6,1)); QUALITY.cur='mid'; const c0=cnt(()=>boxGeo(1,.8,.6,1)); QUALITY.cur=q; log('rounded box: '+ix.length/3+' triangles, inward '+inw+', random draws '+c1+' vs '+c0); if(inw||c1!==c0||ix.length!==132) bad('rounded box'); }
+  /* the High pipeline, really drawn: every shader compiles, three shadow maps, bloom sees values over 1 */
+  renderer.render=real; renderer.setPixelRatio(1); setQuality('high'); renderer.setPixelRatio(1); renderer.setSize(240,135,false); COMPOSER&&COMPOSER.setSize(240,135); P.x=0; P.z=40; P.y=0; step(1/30); emit('smoke',0,1,36,6,0,1,0); emit('spark',0,1,36,6,0,1,0); updateFX(1/60); updateLighting(camera.position.x,camera.position.y,camera.position.z); const t0=Date.now(); renderFrame0(false);
+  const maps=[SUN,...CSM.l].map(l=>l.shadow.map?l.shadow.map.width:0); const px=new Uint8Array(4*240*135), gl=renderer.getContext(); renderer.setRenderTarget(null); gl.readPixels(0,0,240,135,gl.RGBA,gl.UNSIGNED_BYTE,px); let lo=255,hi=0; for(let i=0;i<px.length;i+=4){ lo=Math.min(lo,px[i+1]); hi=Math.max(hi,px[i+1]); }
+  log('High: cascades '+CSM.on+' maps '+maps+' passes '+COMPOSER.passes.map(p=>p.constructor.name)+' beauty '+(PASSES.ssao&&PASSES.ssao.beautyRenderTarget.texture.type===THREE.HalfFloatType?'half float':'8 bit')+' picture '+lo+'..'+hi+' gl error '+gl.getError()); if(!CSM.on||maps.some(m=>!m)) bad('cascaded shadows'); if(hi-lo<30) bad('the High picture is empty');
+  const broken=renderer.info.programs.filter(p=>p.diagnostics&&!p.diagnostics.runnable); if(broken.length) bad('shader '+broken[0].name+' '+JSON.stringify(broken[0].diagnostics.fragmentShader.log).slice(0,300));
+  setQuality('low'); if(CSM.on||CSM.l.some(l=>l.visible)||PASSES.fxaa) bad('Low still pays for High'); log('back to Low: ok');
+  console.log('DONE');
+ }catch(e){console.log('ERR '+e.stack.replace(/\n/g,' | '))} };
+setTimeout(__go,500);
+</script>
