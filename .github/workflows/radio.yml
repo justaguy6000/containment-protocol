@@ -1,9 +1,9 @@
-name: radio
-# the radio announcer's lines (tools/voice/radio.json); runs when they change
+name: extra voices
+# the radio announcer (tools/voice/radio.json) and the Aftermath cast (js/cast.js); runs when they change
 on:
   workflow_dispatch:
   push:
-    paths: ['tools/voice/radio.json', 'tools/voice/radio_build.py', '.github/workflows/radio.yml']
+    paths: ['js/cast.js', 'tools/voice/cast_build.py', 'tools/voice/radio.json', 'tools/voice/radio_build.py', '.github/workflows/radio.yml']
 jobs:
   tts:
     runs-on: ubuntu-latest
@@ -18,6 +18,6 @@ jobs:
           [ -f kokoro-v1.0.onnx ] || curl -sL -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
           [ -f voices-v1.0.bin ] || curl -sL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
       - run: pip install -q kokoro-onnx soundfile numpy && sudo apt-get install -y -qq ffmpeg >/dev/null
-      - run: python3 tools/voice/radio_build.py kmodel out
+      - run: python3 tools/voice/radio_build.py kmodel out && python3 tools/voice/cast_build.py kmodel out
       - uses: actions/upload-artifact@v4
         with: { name: radio, path: out/ }
