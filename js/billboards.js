@@ -95,7 +95,7 @@ function bbPair(x, z) { const a = bbWide(x, z, 1); return [a, (a + 1 + Math.floo
 /* car parks and plazas downtown: a tall single-pole board on the corner, turned to face the junction */
 function cornerBoard(bx, bz, yb) { const s = bbHash(bx, bz, 3) < .5 ? 1 : -1, x = bx + s * 30.5, z = bz - 31.5; return bbQuiet(() => bulletin(x, z, -s * .55, yb, bbPair(x, z), 11.5)); }
 /* above a shop: only some of them, on the flat roof just behind the front (the shops' street side is -z) */
-function shopRoofBoard(cx, roofY, z0, w, d) { if (w < 9 || d < 9 || bbHash(cx, z0, 4) > .34) return false; return bbQuiet(() => roofBoard(cx, roofY, z0 + 2.2, Math.PI, bbWide(cx, z0, 5), Math.min(w - 2, 11))); }
+function shopRoofBoard(cx, roofY, z0, w, d) { if (w < 9 || d < 9 || bbHash(cx, z0, 4) > .34) return false; return bbQuiet(() => roofBoard(cx, roofY, z0 + 2.2, Math.PI, (((Math.round(cx / 22) * 3 + Math.round(z0 / 45) * 7) % 10) + 10) % 10, Math.min(w - 2, 11))); }
 /* two kiosks per downtown block, between the lamps and the trees */
 function blockKiosks(bx, bz) { bbQuiet(() => { for (const s of [-1, 1]) { const x = bx - 3 * s, z = bz + s * 35.2; if (bbHash(x, z, 6) < .7) { const a = bbTall(x, z, 7); posterKiosk(x, z, Math.PI / 2, a, 10 + (a - 9 + Math.floor(bbHash(x, z, 8) * 4)) % 5); } } }); }
 /* the expressway: along its open (east) side, clear of the ramps, the slip roads and the airport road; and one pair by the airport road.

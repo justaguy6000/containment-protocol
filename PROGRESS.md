@@ -247,6 +247,27 @@ out/                  local test output (big, not in git)
 - Highway positions: `HWY_BOARDS`. Downtown: `cornerBoard` (car parks, plazas), `shopRoofBoard` (from `makeShop`), `blockKiosks`.
 - **Anything new built inside a seeded unit must run in `bbQuiet()`**: three.js calls `Math.random` for every geometry's uuid, which shifts the seeded layout after it. Test: `billboards.js`. Views: bbHwy, bbHwyN, bbPole, bbRoof, bbKiosk, bbKioskN.
 
+## 6c. Graphics and effects layers (js/gfx.js, js/fx.js, 2026-12-31)
+Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky light, PCF soft shadows, hemisphere + rim light, exponential height fog with sun scattering, SSAO, Unreal bloom, ACES, skeletal animation, arm IK, ragdolls. Added:
+
+| Feature | Where | Tiers |
+|---|---|---|
+| Cascaded shadows: 3 maps (17/58/190 m); two dark twin lights + a patch in `lights_fragment_begin`, active only with exactly 3 sun shadows in the scene | `CSM`, `csmTick` | High |
+| FXAA after the grade | `FXAAShader`, `initPost` wrap, option `aa` | High (others use MSAA) |
+| Rounded box edges (`boxGeo` wrap; must stay ONE geometry per box, the seeded city counts random draws) | `CHAMFER` | High, blocks built after switching |
+| Surface wear (define `SURF_VAR`; static materials only) | `surfVar` | High, Balanced |
+| Ground decals, lamp light shafts | `blockDecals`, `lampGlowBuild` wrap | all but Potato / High, Balanced |
+| Particle emitters: `emit(kind,x,y,z,n,vx,vy,vz,spread,size)` | `PK`, `PFX` | all, scaled |
+| Rigid bodies: `rbAdd`, `debris`, `fxCasing` (impulse solver, 8 corner contacts, sleeping) | `RB` | all (36 bodies on Low, 110 above) |
+| Hit stop `hitStop(sec)` (applied in `loop`) | option `hitstop` | all |
+| Foot IK on uneven ground | `footIK`, `legIK` | all but Potato |
+| 3D sound: `AU.at(x,y,z,()=>AU.tone(...))`, HRTF, wall muffling, echo | `AU.spatial`, option `spatial` | all (simple panning and no echo on Low) |
+
+- Two High-tier bugs fixed: the SSAO pass kept the picture in 8 bits (bloom never fired), and every shadow map was drawn 3x per frame.
+- Cost on the user's laptop (Low, simulation only): 0.3 ms quiet, ~2 ms with all debris moving. GPU cost of High not measured on real hardware.
+- Test `fx.js` draws the High pipeline for real and fails on shader errors. High screenshots: `-f qs='&q=high'`. View `fxStreet`.
+- Not physical: street furniture (bins, benches) doesn't get knocked over; rigid bodies are debris only.
+
 ## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
 
 **Bugs fixed**

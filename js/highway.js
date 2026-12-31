@@ -16,8 +16,8 @@ LEVELS.push([HWY.x1, 538, HWY.x1 + 9, 560, HWY.y], [HWY.x0 - 9, 538, HWY.x0, 560
 function buildHighway() {
   if (HWY.built || !MAT.road) return; HWY.built = true; const g = new THREE.Group(); g.name = 'highway'; const prev = scene; scene = g;
   try {
-    const conc = MAT.precast || MAT.concrete, Y = HWY.y, W = HWY.x1 - HWY.x0, cx = (HWY.x0 + HWY.x1) / 2, L = HWY.z1 - HWY.z0, cz = (HWY.z0 + HWY.z1) / 2, white = MAT.white, yel = MAT.yellow || MAT.hazard;
-    sbox(cx, Y - .9, cz, W, .9, L, conc, false, 8); solid(HWY.x0, Y - .9, HWY.z0, HWY.x1, Y - .05, HWY.z1); sbox(cx, Y - .04, cz, W - .2, .04, L, MAT.road, false, 10); /* deck (solid to bullets and sight) + asphalt */
+    const tar = MAT.asphalt || MAT.road, /* plain asphalt: MAT.road has the city street's markings painted in, which ran across the deck */ conc = MAT.precast || MAT.concrete, Y = HWY.y, W = HWY.x1 - HWY.x0, cx = (HWY.x0 + HWY.x1) / 2, L = HWY.z1 - HWY.z0, cz = (HWY.z0 + HWY.z1) / 2, white = MAT.white, yel = MAT.yellow || MAT.hazard;
+    sbox(cx, Y - .9, cz, W, .9, L, conc, false, 8); solid(HWY.x0, Y - .9, HWY.z0, HWY.x1, Y - .05, HWY.z1); sbox(cx, Y - .04, cz, W - .2, .04, L, tar, false, 10); /* deck (solid to bullets and sight) + asphalt */
     for (let z = HWY.z0 + 6; z < HWY.z1; z += 12) for (const lx of [cx - 3.5, cx + 3.5]) sbox(lx, Y + .005, z, .15, .01, 5, white, false); /* lane dashes, just above the asphalt */
     sbox(cx, Y + .005, cz, .2, .01, L, yel, false); /* median line */
     const rail = (x, z0, z1, y0) => { sbox(x, y0, (z0 + z1) / 2, .45, 1.05, z1 - z0, MAT.jersey || conc, false, 4); solid(x - .23, y0, Math.min(z0, z1), x + .23, y0 + 1.05, Math.max(z0, z1)); };
@@ -25,7 +25,7 @@ function buildHighway() {
     for (let z = HWY.z0 + 15; z < HWY.z1; z += 30) { if (Math.abs(z - 450) < 14) continue; sbox(cx, 0, z, 3, Y - .9, 2, conc, true, 4); sbox(cx, Y - 1.6, z, W - 1, .8, 2.4, conc, false, 4); } /* piers, clear of the road below */
     /* ramps: inclined slabs with stepped side rails */
     const ramp = (x0, x1, zA, zB, yA, yB) => { const len = Math.hypot(zB - zA, yB - yA), ang = Math.atan2(yB - yA, zB - zA), mx = (x0 + x1) / 2, mz = (zA + zB) / 2, my = (yA + yB) / 2;
-      const gm = new THREE.BoxGeometry(x1 - x0, .6, len); gm.rotateX(-ang); sgeo(gm, conc, mx, my - .32, mz); const ga = new THREE.BoxGeometry(x1 - x0 - .2, .04, len); ga.rotateX(-ang); sgeo(ga, MAT.road, mx, my, mz);
+      const gm = new THREE.BoxGeometry(x1 - x0, .6, len); gm.rotateX(-ang); sgeo(gm, conc, mx, my - .32, mz); const ga = new THREE.BoxGeometry(x1 - x0 - .2, .04, len); ga.rotateX(-ang); sgeo(ga, tar, mx, my, mz);
       const n = Math.ceil(Math.abs(zB - zA) / 6); for (let i = 0; i < n; i++) { const za = zA + (zB - zA) * i / n, zb = zA + (zB - zA) * (i + 1) / n, ya = Math.min(yA, yB) + Math.abs(yB - yA) * Math.min(i, n - i - 1) / n, yy = yA + (yB - yA) * (i + .5) / n;
         for (const rx of [x0 + .2, x1 - .2]) solid(rx - .2, yy - .2, Math.min(za, zb), rx + .2, yy + 1, Math.max(za, zb)); }
       for (let z = Math.min(zA, zB) + 10; z < Math.max(zA, zB) - 4; z += 20) { const t = (z - zA) / (zB - zA), yy = yA + (yB - yA) * t; if (yy > 2.5) sbox(mx, 0, z, 2, yy - .6, 1.6, conc, true, 4); } };
@@ -35,7 +35,7 @@ function buildHighway() {
     for (const [x, z, t, ry] of [[cx, HWY.z0 + 40, 'EASTSIDE EXPWY · NORTH', 0], [cx, HWY.z1 - 40, 'EASTSIDE EXPWY · SOUTH', Math.PI], [HWY.x1 - 1, 620, 'EXIT 4 · AIRPORT ↘', Math.PI]]) { sbox(x, Y + 5.2, z, W + 1, .6, .3, MAT.dsteel || MAT.dark, false); for (const px of [HWY.x0 + .2, HWY.x1 - .2]) sbox(px, Y, z, .3, 5.2, .3, MAT.dsteel || MAT.dark, false); /* gantry posts */ sign(t, x, Y + 4.6, z + (ry ? -.2 : .2), ry, 7, 1, '#1b6b3a', '#ffffff'); }
     if (typeof highwayBoards === 'function') highwayBoards();
     /* the ground roads to the ramp feet */
-    sbox(cx, -.06, HWY.z0 - 130, W, .12, 70, MAT.road, false, 10); sbox(cx, -.06, HWY.z1 + 130, W, .12, 70, MAT.road, false, 10);
+    sbox(cx, -.06, HWY.z0 - 130, W, .12, 70, tar, false, 10); sbox(cx, -.06, HWY.z1 + 130, W, .12, 70, tar, false, 10);
     flushBatches(g);
   } finally { scene = prev; }
   scene.add(g); HWY.g = g;
