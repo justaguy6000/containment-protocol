@@ -11,7 +11,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
    const s=STATIC_CARS.find(c=>Math.hypot(c.x+32.4,c.z-33.2)<1); L('static cars', STATIC_CARS.length, 'front-lot car found', !!s);
    P.x=-32.4; P.z=31; P.y=0; const v=carNear(); L('carNear static', v&&v.isStatic, 'label', carLabel(v));
    carMenu(v); L('menu', G.ui, [...document.querySelectorAll('#dopts button, .opt, #dlg button')].map(b=>b.textContent).join(' | ').slice(0,120));
-   dlg.opts.find(o=>/Smash/.test(o[0]))[1](); L('stole static: inCar', !!P.inCar, 'type', PCAR.type, 'hidden ranges', s.ranges.length, 'col off', s.cols.every(b=>b.off));
+   /* now and then this space gets a police car: you just get in, and no menu opens */ if(!P.inCar) dlg.opts.find(o=>/Smash/.test(o[0]))[1](); L('stole static: inCar', !!P.inCar, 'type', PCAR.type, 'hidden ranges', s.ranges.length, 'col off', s.cols.every(b=>b.off));
    exitCar(); const own=PCAR; P.inCar=null; const old0=VEH.find(V=>V.owned&&V!==PCAR); L('old patrol car owned', !!old0, old0&&carLabel(old0));
    // police car from the station lot
    cheatCmd('tp:'+TP_SPOTS.findIndex(t=>t[0]==='Police station'));

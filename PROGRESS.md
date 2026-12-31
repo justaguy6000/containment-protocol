@@ -236,7 +236,7 @@ out/                  local test output (big, not in git)
   - `tests/logic/rendersweep.js`: a heal check, scene health (NaN matrices, bounding spheres that are too small, instance counts), and real-render sweeps of lab/downtown.
   - Headless Chrome uses the float-texture skinning path, so the uniform-path crash itself doesn't reproduce there.
   - No stale bounds or render errors were found in lab, downtown, stores or commerce. Far LOD chunk meshes (`userData.ck`) collapse hidden parts to the origin; that's harmless, so they're excluded.
-- **logic18:** a rare `Cannot read properties of undefined (reading 'find')` in `carMenu` → police car. Seen once in CI and not reproduced locally.
+- logic18's rare `reading 'find'` failure: solved. The front-lot car is sometimes a police car, which opens no menu; the test now allows for it.
 - **"Two cars spawn inside each other in the lab hall":** not reproduced. Ask the user for the exact spot. Jam pile-up overlaps were fixed.
 - Voice lines with names or amounts use the browser's voice (no Kokoro clip).
 - In the claude.ai artifact, YouTube/Spotify can't play (CSP). That's expected; GitHub Pages is the fix.

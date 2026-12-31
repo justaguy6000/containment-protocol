@@ -11,7 +11,7 @@
 //  A material opts in with a define: WET (puddles), SURF_BUMP (grain),
 //  SSRM (how strongly a floor mirrors, 0..1).
 // ======================================================================
-const PUD = { STEP: 15, STEPS: 8, age: 0, lvl: 0, u: { map: { value: null }, thr: { value: 2 }, soft: { value: .03 }, rain: { value: 0 }, t: { value: 0 } } };
+const PUD = { STEP: 15, STEPS: 8, age: 0, lvl: 0, u: { map: { value: null }, thr: { value: 2 }, soft: { value: .03 }, rain: { value: 0 }, t: { value: 0 }, grey: { value: 0 } } };
 
 // ---------- where puddles lie: one tiling height picture, read by the shader and by the game alike ----------
 { const N = 256, h = new Float32Array(N * N); let sd = 4711; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -28,7 +28,7 @@ const inPuddle = (x, z) => PUD.lvl > .01 && PUD.h(x, z) > PUD.u.thr.value + PUD.
 function puddleTick(dt) {
   const full = PUD.STEP * PUD.STEPS, wet = SKY.rain > .15; if (SKY.after) PUD.age = full; else PUD.age = clamp(PUD.age + (wet ? dt : -dt * .8), 0, full);
   const goal = PUD.age <= 0 ? 0 : wet ? Math.min(PUD.STEPS, 1 + Math.floor(PUD.age / PUD.STEP)) / PUD.STEPS : PUD.age / full; PUD.goal = goal; const d = goal - PUD.lvl; PUD.lvl = Math.abs(d) < 1e-4 ? goal : PUD.lvl + clamp(d, -dt / 60, dt / (PUD.STEP * PUD.STEPS * .8));
-  PUD.u.thr.value = PUD.lvl > 0 ? PUD.q(pudShare(PUD.lvl)) : 2; PUD.u.rain.value = SKY.rain; PUD.u.t.value = (PUD.u.t.value + dt) % 1000;
+  PUD.u.thr.value = PUD.lvl > 0 ? PUD.q(pudShare(PUD.lvl)) : 2; PUD.u.rain.value = SKY.rain; PUD.u.grey.value = clamp(Math.max(SKY.cloud * 1.1, 1 - dayK()), 0, 1); PUD.u.t.value = (PUD.u.t.value + dt) % 1000;
   /* driving through one throws water up */
   if (P.inCar && PCAR && PUD.lvl > .05 && Math.abs(PCAR.v || 0) > 5 && (PUD.spT = (PUD.spT || 0) - dt) <= 0 && Math.abs(PCAR.y || 0) < .3) { PUD.spT = .05; const V = PCAR, s = Math.sin(V.h), c = Math.cos(V.h), v = Math.min(1.6, Math.abs(V.v) / 14); let hit = false;
     for (const q of [-1, 1]) { const x = V.x + s * 1.4 + c * q * .85, z = V.z + c * 1.4 - s * q * .85; if (inPuddle(x, z)) { hit = true; emit('spray', x, .1, z, 4, c * q * 2.6 * v, 2.4 * v, -s * q * 2.6 * v, .8 * v, v); } }
@@ -42,7 +42,7 @@ function puddleTick(dt) {
   float ssrK = 0.0;
 #endif
 #ifdef WET
-  uniform sampler2D pudMap; uniform float pudThr, pudSoft, pudRain, pudT; float pudK = 0.0;
+  uniform sampler2D pudMap; uniform float pudThr, pudSoft, pudRain, pudT, pudGrey; float pudK = 0.0;
   float pudHash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
   /* rings where drops land: one drop at a time in each cell */
   vec2 pudRing(vec2 p){ vec2 i = floor(p), o = vec2(pudHash(i), pudHash(i + 7.3)) * 0.5 - 0.25, d = fract(p) - 0.5 - o; float ph = fract(pudT * 1.15 + pudHash(i + 3.1)), r = length(d), e = r - ph * 0.42; return d / max(r, 0.001) * sin(e * 60.0) * smoothstep(0.075, 0.0, abs(e)) * (1.0 - ph); }
@@ -75,6 +75,11 @@ function puddleTick(dt) {
     #endif
     normal = normalize( mix( normal, normalize( ( viewMatrix * vec4( wn, 0.0 ) ).xyz ), pudK ) ); }
 #endif`;
+  /* the sky picture is a blue day with white clouds: under cloud, and at night, water shows the colour of the real sky instead */
+  C.lights_fragment_maps += `
+#if defined( WET ) && defined( USE_FOG ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+  radiance = mix( radiance, fogColor, pudK * pudGrey );
+#endif`;
   /* the picture's alpha tells the reflection pass where the mirrors are (1 = none). Cut-out leaves would leave holes in it */
   C.dithering_fragment += `
 #if defined( SSR_ON ) && ( defined( WET ) || defined( SSRM ) )
@@ -89,7 +94,7 @@ function grainTex() { if (GRAINTEX.value) return; const N = 256, d = new Uint8Ar
   for (let k = 0; k < 70; k++) { const cx = Math.floor(R() * N), cy = Math.floor(R() * N), r = 1.5 + R() * 4; for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const q = Math.hypot(x, y) / r; if (q < 1) h[((cy + y + N) % N) * N + (cx + x + N) % N] -= (1 - q * q) * 1.1; } }
   for (const v of h) { lo = Math.min(lo, v); hi = Math.max(hi, v); } for (let i = 0; i < h.length; i++) d[i] = (h[i] - lo) / (hi - lo) * 255;
   const t = new THREE.DataTexture(d, N, N, THREE.LuminanceFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; GRAINTEX.value = t; }
-function pudUniforms(sh) { sh.uniforms.grainMap = GRAINTEX; sh.uniforms.pudMap = PUD.u.map; sh.uniforms.pudThr = PUD.u.thr; sh.uniforms.pudSoft = PUD.u.soft; sh.uniforms.pudRain = PUD.u.rain; sh.uniforms.pudT = PUD.u.t; }
+function pudUniforms(sh) { sh.uniforms.grainMap = GRAINTEX; sh.uniforms.pudMap = PUD.u.map; sh.uniforms.pudThr = PUD.u.thr; sh.uniforms.pudSoft = PUD.u.soft; sh.uniforms.pudRain = PUD.u.rain; sh.uniforms.pudT = PUD.u.t; sh.uniforms.pudGrey = PUD.u.grey; }
 /* switch a define on a material; recompiles only when it changes */
 function matDef(m, k, v) { if (!m || !m.isMaterial) return; const d = m.defines || (m.defines = {}); if (v == null ? !(k in d) : d[k] === v) return; if (v == null) delete d[k]; else d[k] = v; m.needsUpdate = true; }
 
