@@ -46,9 +46,9 @@ function ruinRect(x, z, m) { for (const q of RUIN.rects) if (inRect(q, x, z, m))
         for (const q of rects) { Math.random = seeded(Math.abs(Math.round(q.x0 * 31 + q.z0 * 17)) + 5); ruinFittings(rec, (x, z) => inRect(q, x, z, .4)); BATCH_TAG = q.tag; try { ruinScatter(q.x0 + .5, q.z0 + .5, q.x1 - .5, q.z1 - .5, H - .15, q.shop); } finally { BATCH_TAG = null; } ruinPanes(rec, q); if (q.shop.svc === 'gunstore') for (const o of rec.group.children.slice()) if (o.isGroup && Math.abs(o.position.y - 2.2) < .01 && inRect(q, o.position.x, o.position.z, 0)) rec.group.remove(o); /* the gun wall is bare */ }
         if (ins) { Math.random = seeded(DISTRICTS.interior.seed + 9); ruinFittings(rec, () => true, true); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const b of BOXES) if (b.dist === 'interior') { x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); z0 = Math.min(z0, b.z0); z1 = Math.max(z1, b.z1); } if (x1 > x0) ruinScatter(x0, z0, x1, z1, INTERIOR.floor ? 3 : 0, null); }
       } finally { Math.random = R0; RUIN.off = false; } }
-    /* street trees by a shop are cut back, or their branches hang through the broken front */
-    if (rects.length) for (const e of PROP_PLACE.treeM || []) if (e[4] > .7 && rects.some(q => inRect(q, e[0], e[2], 5))) e[4] = .7;
-    const r = _eb(id, rec); for (const q of rects) if (AFTER.rubble.has(shopKey(q.shop))) razeShop(q.shop); return r; }; }
+    const r = _eb(id, rec); if (deadNow()) cutTrees(id, rects); for (const q of rects) if (AFTER.rubble.has(shopKey(q.shop))) razeShop(q.shop); return r; }; }
+/* street trees by a shop are cut back, or their branches hang through the broken front; tree and shop are often in different blocks, and either can be built first */
+function cutTrees(id, rects) { const reg = WORLD.propReg.treeM; if (!reg) return; const all = SHOPLIST.filter(s => s.ruin).map(s => s.ruin); for (const [uid, L] of reg) { const R = uid === id ? all : rects; if (R.length) for (const e of L) if (e[4] > .7 && R.some(q => inRect(q, e[0], e[2], 5))) { e[4] = .7; WORLD.propDirty.add('treeM'); } } }
 /* nobody to talk to, nothing to buy or search; the lights mostly out; furniture shoved about and knocked over */
 function ruinFittings(rec, at, inside) {
   for (let i = INTERACTS.length - 1; i >= rec.inter; i--) { const it = INTERACTS[i]; if (!at(it.x, it.z)) continue; if (inside && /stairs|lift/i.test(it.label || '')) continue; INTERACTS.splice(i, 1); }
