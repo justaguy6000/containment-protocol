@@ -51,7 +51,7 @@ function prepVehicle(root, name) {
   });
   const size = box.getSize(new THREE.Vector3()); // model frame: x = length
   const st = steer ? new THREE.Vector3(steer.x, steer.y, steer.z) : new THREE.Vector3(.4, .9, 1.2);
-  return { name, parts, wheels, len: size.x, wid: size.z, height: size.y, roofY: size.y, noSteer: !steer, eye: steer ? { x: st.x, y: st.y + .32, z: st.z - .55 } : { x: size.z * .21, y: Math.min(size.y * .8, size.y - .24), z: size.x * .03 } }; /* no wheel in the file: sit where the front seat would be */
+  return { name, parts, wheels, len: size.x, wid: size.z, height: size.y, roofY: size.y, noSteer: !steer, cam: steer ? null : { x: .4, y: Math.max(1.22, size.y * .72), z: .65 }, /* their windscreens are solid from inside: you look out from in front of it */ eye: steer ? { x: st.x, y: st.y + .32, z: st.z - .55 } : { x: size.z * .21, y: Math.min(size.y * .8, size.y - .24), z: size.x * .03 } }; /* no wheel in the file: sit where the front seat would be */
 }
 function pickVehicleModel(type) { const L = VEHICLE_MODELS[type]; if (!L || !ASSETS.veh) return null; if (pickVehicleModel.force && ASSETS.veh[pickVehicleModel.force]) return ASSETS.veh[pickVehicleModel.force]; /* a crowd car becoming real keeps its model */ const n = pick(L); return ASSETS.veh[n] || null; }
 // called by makeVehicle once the light procedural car exists: add the real model alongside it

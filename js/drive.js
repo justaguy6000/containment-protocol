@@ -41,6 +41,8 @@ function radioLcd(now) {
   x.fillStyle = '#07252a'; x.fillRect(0, 0, 384, 96); x.fillStyle = '#7ff3e4'; x.font = '700 32px "Barlow Condensed", Arial'; x.fillText(['HELIX FM 98.7', 'MY PLAYLIST', 'ONE MORE LAWN'][m], 14, 38); const tr = typeof DJ !== 'undefined' && DJ.src ? 'ON AIR' : m === 0 ? (MUSIC_TRACKS[MUS.i] || ['', ''])[1] : MUS.locKey && MUS.local[MUS.locKey] && MUS.local[MUS.locKey][MUS.locI] ? MUS.local[MUS.locKey][MUS.locI].name : playing ? 'YouTube' : 'tuning…'; x.font = '500 24px "Barlow Condensed", Arial'; const w = x.measureText(tr).width, sc = w > 236 ? (now / 28) % (w + 60) : 0; x.save(); x.beginPath(); x.rect(14, 48, 240, 36); x.clip(); x.fillText(tr, 14 - sc, 76); if (sc) x.fillText(tr, 14 - sc + w + 60, 76); x.restore();
   for (let i = 0; i < 12; i++) { const h = playing ? 6 + Math.abs(Math.sin(now / 130 + i * 1.7) * Math.cos(now / 210 + i * .6)) * 56 : 4; for (let y = 0; y < h; y += 7) { x.fillStyle = y > 44 ? '#ffb84a' : '#58d9c9'; x.fillRect(268 + i * 9, 82 - y, 6, 5); } } D.tx.needsUpdate = true; }
 
+{ const _de = driverEye; driverEye = function (V) { return P.inCar === V && V.model && V.model.cam || _de(V); }; }
+
 // ---------- every frame in the driver's seat ----------
 const _gripR = [new THREE.Quaternion().setFromEuler(new THREE.Euler(.1, -.1, 1.35, 'YXZ')), new THREE.Quaternion().setFromEuler(new THREE.Euler(.1, .1, -1.35, 'YXZ'))];
 function driveTick(dt) {
