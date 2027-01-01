@@ -361,3 +361,5 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - **Driving** (`DRIVE`): wheel, hands and 4-button radio in `vmScene`, placed by the car's matrix. `MUS.station`: 0 Helix, 1 playlists, 2 One More Lawn. Out of the car it plays on, muffled, within 15 m.
 - `track3.ogg` is made by `tests/tools/song.js`.
 - Tests: `tests/logic/moves.js`; pictures: `mvRest mvJab mvCross mvKick mvVault mvUp mvPin mvJack1-3 mvDrive mvRadio`.
+- Artifact: version 1798766750-c0ce (v43) = commit 88b73c6.
+- Not checked by ear or by hand yet: YouTube playback through radio button 3, the muffled radio outside the car, the left hand during reloads.
