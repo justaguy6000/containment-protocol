@@ -42,4 +42,6 @@ function seatPlace(D) { const V = D.V, g = D.m.g; if (!V || !D.off) return; if (
 function seatRise(m, S) { if (!m || !m.pelvis) return S.y - .5; m.g.updateMatrixWorld(true); return S.y + .09 - (m.pelvis.getWorldPosition(_stA).y - m.g.position.y); }
 { /* the last word each frame, after every car has moved */ const _st = step; step = function (dt) { _st(dt); for (const D of DRIVERS.pool) if (D.V && D.m.g.visible) seatPlace(D); };
   /* the driver being dragged out is still in the driving position until they leave the seat */
-  const _aa = animateAvatar; animateAvatar = function (a, dt) { _aa(a, dt); const S = a.carSeat; if (S && a.alive && a.m && a.m.pelvis && a.m.B) seatBody(a.m, S.y + .09 - S.floor, .15); }; }
+  const _aa = animateAvatar; animateAvatar = function (a, dt) { _aa(a, dt); const S = a.carSeat; if (S && a.alive && a.m && a.m.pelvis && a.m.B) { seatBody(a.m, S.y + .09 - S.floor, a.carLean || .15);
+    /* under a low roof they lean back until their head is clear of it */
+    if (a.carRoof && a.m.head) for (let k = 0; k < 4 && (a.carLean || .15) < .6; k++) { a.m.g.updateMatrixWorld(true); if (a.m.head.getWorldPosition(_stB).y + .23 <= a.carRoof) break; a.carLean = (a.carLean || .15) + .1; seatBody(a.m, S.y + .09 - S.floor, a.carLean); } } }; }

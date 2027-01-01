@@ -114,3 +114,12 @@ function clearRecord() {
 }
 /* reports already on their way when you were released don't count: a short grace after the slate is wiped (not for anything serious) */
 { const _cr = crime; crime = function (level, desc) { if (G && G.cleanUntil > G.time && level < 5 && desc !== 'cheat menu') return; return _cr(level, desc); }; }
+
+/* the bomb always leads to the ward (unless it kills you itself):
+   - every way into it (fired, the cheat menu, the clock running out) leaves a fresh checkpoint, so a retry never loads an old
+     save from the vial mission and drops you at the lab's doorstep
+   - shot, arrested or sacked while the blast has you on the ground: you wake up in hospital all the same */
+{ const _te = truckEnding; truckEnding = function (then) { if (then === 'after' && G && !G.ended && !CUT.on && !AFTER.phase && P.alive) { if (!G.preSaved) { G.preSaved = true; saveGame('preblast'); } } return _te(then); };
+  const _as = aftermathStart; aftermathStart = function () { if (AFTER.phase || !G || G.ended) return; if (!G.preSaved && P.alive) { G.preSaved = true; saveGame('preblast'); } G.arrest = null; G.surrendered = false; G.respawning = false; G.pendingEnd = null; $('qte') && $('qte').classList.remove('on'); Object.assign(WANTED, { stars: 0, hot: false, cold: false }); return _as(); };
+  const _aw = aftermathWake; aftermathWake = function () { JAIL.on = false; G.arrest = null; G.surrendered = false; G.pendingEnd = null; return _aw(); };
+  const _eg = endGame; endGame = function (kind, o, delay) { if (kind === 'lose' && AFTER.phase === 'blast' && !(o && o.mode === 'after')) { P.alive = true; P.hp = Math.max(P.hp, 1); G.arrest = null; $('fade').style.opacity = 1; later(2, () => aftermathWake()); return; } return _eg(kind, o, delay); }; }
