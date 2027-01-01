@@ -432,7 +432,7 @@ const GUNCACHE = {};
 function gunModel(id, npc) {
   const key = id + (npc ? ':n' : ''); let c = GUNCACHE[key];
   if (!c) { const K = new Kit(); const info = buildGunKit(id, K); if (npc) K.collapse('poly', ['emit']); c = GUNCACHE[key] = { geos: K.geos(), info }; }
-  if (!npc && typeof realGunGroup === 'function') { const R = realGunGroup(id, c.info, c.geos); if (R) return Object.assign({}, c.info, { group: R.group, sight: R.sight, real: true }); } // the real model in your hands
+  if (!npc && typeof realGunGroup === 'function') { const R = realGunGroup(id, c.info, c.geos); if (R) return Object.assign({}, c.info, R.info, { group: R.group, sight: R.sight, real: true }); } // the real model in your hands
   const group = new THREE.Group();
   for (const ch in c.geos) { const m = new THREE.Mesh(c.geos[ch], KM[ch]); group.add(m); }
   return Object.assign({ group }, c.info);

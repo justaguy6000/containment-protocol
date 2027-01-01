@@ -64,6 +64,7 @@ function loadAssets(onProgress) {
     for (const t of TEX_FILES) for (const s of ['diff', 'nor', 'rough']) { start(); tl.load('assets/tex/' + t + '_' + s + '.jpg', tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; if (s === 'diff') tx.encoding = THREE.sRGBEncoding; (ASSETS.tex[t] = ASSETS.tex[t] || {})[s] = tx; done(); }, undefined, () => { done(); }); }
     if (typeof loadVehicleModels === 'function') loadVehicleModels(gl, start, done, prog);
     if (typeof loadGunModels === 'function') loadGunModels(gl, start, done);
+    if (typeof loadHands === 'function') loadHands(gl, start, done);
     if (typeof loadBuildingLibrary === 'function') loadBuildingLibrary(gl, start, done);
     if (typeof loadKits === 'function') loadKits(gl, start, done);
     if (typeof loadGasStation === 'function') loadGasStation(gl, start, done);

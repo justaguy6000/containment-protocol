@@ -210,8 +210,8 @@ function updatePlayer(dt) {
   }
   const sight = VMINFO ? VMINFO.sight : .06, pist = VMINFO && VMINFO.kind === 'pistol';
   const hipX = pist ? .125 : .12, hipY = pist ? -.125 : -.112, hipZ = pist ? -.3 : -.24;
-  VM.position.set(lerp(hipX, 0, P.ads) + sw + ck * .08, lerp(hipY, -sight * VMS, P.ads) - rl * .14 - Math.abs(sw) * .5 - (P.swapT > 0 ? P.swapT * .6 : 0) - (P.sprinting ? .04 : 0) - ck * .16 + br, lerp(hipZ, pist ? -.24 : -.17, P.ads) + P.kick * .35 * (1 - P.ads * .5));
-  VM.rotation.set(rl * .6 + P.kick * (2 - P.ads) + (P.sprinting ? -.35 : 0) - ck * .5, (P.sprinting ? .55 : 0) + rl * .25 + ck * .3, rl * .5 + (P.sprinting ? .25 : 0) + ck * .2);
+  VM.position.set(lerp(hipX, 0, P.ads) + sw + ck * .08, lerp(hipY, -sight * VMS, P.ads) - rl * (pist ? -.035 : .03) - Math.abs(sw) * .5 - (P.swapT > 0 ? P.swapT * .6 : 0) - (P.sprinting ? .04 : 0) - ck * .16 + br, lerp(hipZ, pist ? -.24 : -.17, P.ads) + P.kick * .35 * (1 - P.ads * .5));
+  VM.rotation.set(rl * .3 + P.kick * (2 - P.ads) + (P.sprinting ? -.35 : 0) - ck * .5, (P.sprinting ? .55 : 0) + rl * .25 + ck * .3, rl * .5 + (P.sprinting ? .25 : 0) + ck * .2);
   VM.visible = !(G.doorPick || G.kickDoor);
   vmCam.fov = lerp(60, 48, P.ads);
   if (VMmuzzle.visible) { VMmuzzle.userData.t -= dt; if (VMmuzzle.userData.t <= 0) { VMmuzzle.visible = false; VM.userData.light.intensity = 0; } }
