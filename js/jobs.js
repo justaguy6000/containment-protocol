@@ -268,7 +268,7 @@ function upgradeMenu() {
 function upgradesTick(dt) {
   const V = P.inCar && PCAR; if (!V || !V.upg) return; const U = V.upg;
   if (U.tyres && G.spiked) G.spiked = false; /* bulletproof tyres shrug off the spike strip */
-  if (U.speed && KEYS.KeyW && V.v > 0 && V.v < 54) V.v += 2.2 * dt; /* the tune: extra pull up to a higher top speed */
+  if (U.speed && KEYS.KeyW && V.v > 0 && V.v < carSpec(V).top * 1.17) V.v += 2.2 * dt; /* the tune: extra pull up to a higher top speed */
   if (U.nitro) { V.nitro = V.nitro == null ? 1 : V.nitro;
     if (KEYS.KeyX && V.nitro > 0 && V.v > 2) { V.nitro = Math.max(0, V.nitro - dt / 4); V.v = Math.min(V.v + 16 * dt, 62); P.kick = Math.max(P.kick || 0, .04); if (Math.random() < .5) puff(V.x - Math.sin(V.h) * (V.l / 2 + .3), .5, V.z - Math.cos(V.h) * (V.l / 2 + .3), 0x7fb6ff, 1, 2); if (!V.nitroSnd) { V.nitroSnd = true; AU.tone(90, .6, 'sawtooth', .08); } }
     else { V.nitro = Math.min(1, V.nitro + dt / 20); V.nitroSnd = false; } }

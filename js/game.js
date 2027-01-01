@@ -273,7 +273,7 @@ function doShot(o, d, w, mz) {
     if (r.note === 'plate' || r.note === 'helmet' || r.note === 'vest') { puff(hx, hy, hz, 0x3a3a3a, 5, 1.8); AU.tone(1400, .05, 'square', .05); }
     else { bloodBurst(hx, hy, hz, d.x, d.y, d.z, (hitPart === 'head' ? 2.2 : 1) * ((CAL[w.cal] || {}).hg ? 1 : 1.7), hitA.y || 0); woundSpray(hx, hy, hz, d.x, d.y, d.z, hitA, w.cal); }
   } else if (hitTire) { puff(hx, hy, hz, 0x222222, 8, 2); if (hitV.golf) popTire(hitV, hitTire); else if (!hitV.slowed) { hitV.slowed = true; hitTire.m.scale.y = hitTire.m.scale.x * .72; toast('Tire hit — that SUV is crippled (60% slower)'); hitMarker(false); } }
-  else if (best === vbt) { if (vbV && typeof carShot === 'function') carShot(vbV, hx, hy, hz); else { puff(hx, hy, hz, 0xffd27a, 6, 2.2); AU.tone(rand(1800, 2600), .04, 'square', .05); } }
+  else if (best === vbt || carBehind(wr, best, hx, hz)) { const cv = best === vbt ? vbV : carBehind.V; if (cv) carShotRay(cv, o, d, hx, hy, hz); else { puff(hx, hy, hz, 0xffd27a, 6, 2.2); AU.tone(rand(1800, 2600), .04, 'square', .05); } }
   else if (best < 300) {
     puff(hx, hy, hz, 0xcfc8b8, 4, 1.4);
     if (wr.box && !wr.box.glass && !wr.box.car && best === wr.t) { const n = boxNormal(wr.box, hx, hy, hz); bulletHole(hx, hy, hz, n[0], n[1], n[2], !(CAL[w.cal] || {}).hg); }
@@ -624,7 +624,7 @@ function aiShoot(a, t) {
   if (hit && wall.box) hit = false;
   const vbt = vehicleBlockT(mx, my, mz, dx / L, dy / L, dz / L, hit ? L - .25 : L + 20, t === P && P.inCar ? PCAR : null); // cars and trucks stop rounds too
   if (hit && vbt < L - .25) hit = false;
-  const end = hit ? L : Math.min(L + 20, wall.t, vbt);
+  const end = hit ? L : Math.min(L + 20, wall.t, vbt); { const cv = t === P && P.inCar ? PCAR : !hit && vbt <= wall.t && vbt < L + 20 ? vehicleBlockT.V : null; if (cv && !(cv.shotT > G.time)) { cv.shotT = G.time + .09; const q = cv === PCAR ? L : vbt; carShotRay(cv, { x: mx, y: my, z: mz }, { x: dx / L, y: dy / L, z: dz / L }, mx + dx / L * q, my + dy / L * q, mz + dz / L * q); } } /* their rounds mark cars as well, yours included */
   shatterAlong(mx, my, mz, dx / L, dy / L, dz / L, end);
   if (!hit && wall.box && !wall.box.car && end < L + 19) { const hxw = mx + dx / L * end, hyw = my + dy / L * end, hzw = mz + dz / L * end, n = boxNormal(wall.box, hxw, hyw, hzw); bulletHole(hxw, hyw, hzw, n[0], n[1], n[2]); puff(hxw, hyw, hzw, 0xcfc8b8, 3, 1.2); }
   tracer(mx, my, mz, mx + dx / L * end, my + dy / L * end, mz + dz / L * end, a.team === 'robber' ? 0xffc07a : 0xbfe0ff); muzzle(mx, my, mz);
@@ -1196,16 +1196,16 @@ function updatePlayerCar(dt) {
   let thr = k.KeyW || k.ArrowUp ? 1 : 0, brk = k.KeyS || k.ArrowDown ? 1 : 0, st = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0), hb = k.ShiftLeft || k.ShiftRight;
   INPUT.clicked = false; if (!P.alive) { thr = st = 0; brk = V.v > .3 ? 1 : 0; hb = false; } /* nobody at the wheel: it rolls to a stop */
   if (!V.golf && typeof fuelTick === 'function' && !fuelTick(V, dt, thr)) thr = 0; /* empty tank: no power */
-  const max = V.golf ? cartMax(V) * (1 - Math.min(.2, (V.dmg || 0) / 300)) : 46 * (1 - Math.min(.55, (V.dmg || 0) / 120)); if (V.golf && V.v > max) V.v = Math.max(max, V.v - 6 * dt);
+  const S = carSpec(V), max = V.golf ? cartMax(V) * (1 - Math.min(.2, (V.dmg || 0) / 300)) : S.top * (1 - Math.min(.55, (V.dmg || 0) / 120)); if (V.golf && V.v > max) V.v = Math.max(max, V.v - 6 * dt);
   if (G.forceBrake > 0) { G.forceBrake -= dt; V.v = Math.max(0, V.v - 30 * dt); }
   else {
-    if (thr) V.v += (V.v < 0 ? 16 : 9 * (1 - V.v / max)) * dt;
-    if (brk) { V.v -= (V.v > 0 ? 17 : 6) * dt; V.v = Math.max(V.v, -12); }
+    if (thr) V.v += (V.v < 0 ? S.brk : S.acc * (1 - V.v / max)) * dt;
+    if (brk) { V.v -= (V.v > 0 ? S.brk : S.acc * .65) * dt; V.v = Math.max(V.v, -12); }
     if (!thr && !brk) V.v -= Math.sign(V.v) * Math.min(Math.abs(V.v), 2.2 * dt);
-    if (hb) V.v -= Math.sign(V.v) * Math.min(Math.abs(V.v), 9 * dt);
+    if (hb) V.v -= Math.sign(V.v) * Math.min(Math.abs(V.v), S.brk * .53 * dt);
   }
   if (G.spiked) { V.v = Math.min(V.v, 11) * (1 - dt * .7); }
-  const steerMax = .6 / (1 + Math.abs(V.v) * .05); V.steer = lerp(V.steer, st * steerMax + (G.spiked ? Math.sin(G.time * 19) * .06 : 0), Math.min(1, dt * 6));
+  const steerMax = .6 * S.turn / (1 + Math.abs(V.v) * .05); V.steer = lerp(V.steer, st * steerMax + (G.spiked ? Math.sin(G.time * 19) * .06 : 0), Math.min(1, dt * 6));
   V.h += V.v / 2.8 * Math.tan(V.steer) * (hb ? 1.5 : 1) * dt;
   let fx = Math.sin(V.h), fz = Math.cos(V.h);
   V.x += fx * V.v * dt; V.z += fz * V.v * dt; vehHeightAt(V, dt); const vy0 = V.y || 0;

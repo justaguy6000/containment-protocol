@@ -19,6 +19,20 @@ function loadVehicleModels(gl, start, done, prog) {
   for (const n of VEHICLE_FILES) { start(); gl.load('assets/vehicles/' + n + '.glb', g => { try { ASSETS.veh[n] = prepVehicle(g.scene, n); } catch (e) { console.warn('vehicle prep', n, e); } done(); }, prog && prog('veh_' + n), () => done()); }
   for (const n in VEHICLE_EXTRA) { start(); gl.load('assets/vehicles/' + n + '.glb', g => { try { const M = prepVehicle(normExtraVehicle(g.scene, VEHICLE_EXTRA[n]), n); M.sizeFromModel = true; ASSETS.veh[n] = M; } catch (e) { console.warn('vehicle prep', n, e); } done(); }, prog && prog('veh_' + n), () => done()); }
 }
+/* some files hold all their windows in one mesh: cut it into connected pieces, so that a shot breaks the window it hits and not all of them */
+function splitPanes(geo, hgt) {
+  const pos = geo.attributes.position, ix = geo.index, n = ix ? ix.count : pos.count, at = i => ix ? ix.getX(i) : i, id = new Map(), par = [], key = new Int32Array(n), find = a => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; };
+  for (let i = 0; i < n; i++) { const v = at(i), k = Math.round(pos.getX(v) * 250) + ',' + Math.round(pos.getY(v) * 250) + ',' + Math.round(pos.getZ(v) * 250); let q = id.get(k); if (q == null) { q = par.length; par.push(q); id.set(k, q); } key[i] = q; }
+  for (let i = 0; i + 2 < n; i += 3) { const a = find(key[i]); par[find(key[i + 1])] = a; par[find(key[i + 2])] = a; }
+  const C = new Map(); for (let i = 0; i + 2 < n; i += 3) { const r = find(key[i]); let c = C.get(r); if (!c) C.set(r, c = { t: [], b: new THREE.Box3() }); c.t.push(i); for (let k = 0; k < 3; k++) c.b.expandByPoint(_spV.fromBufferAttribute(pos, at(i + k))); }
+  /* inner and outer skins of one window lie on top of each other: one pane */
+  const panes = [], rest = []; for (const c of C.values()) { const s = c.b.getSize(new THREE.Vector3()), m = c.b.getCenter(new THREE.Vector3()); if (m.y < hgt * .5 || Math.hypot(s.x, s.y, s.z) < .3) { rest.push(...c.t); continue; } const same = panes.find(p => p.m.distanceTo(m) < .14); if (same) { same.t.push(...c.t); same.b.union(c.b); } else panes.push({ t: c.t.slice(), b: c.b, m }); }
+  while (panes.length > 10) { panes.sort((a, b) => a.t.length - b.t.length); const p = panes.shift(), q = panes.reduce((a, b) => b.m.distanceTo(p.m) < a.m.distanceTo(p.m) ? b : a); q.t.push(...p.t); }
+  if (panes.length === 1 && !rest.length) return [{ geo, pane: true, c: panes[0].m }];
+  const cut = t => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) { const a = geo.attributes[k], s = a.itemSize, A = new a.array.constructor(t.length * 3 * s); let o = 0; for (const i of t) for (let q = 0; q < 3; q++) { const v = at(i + q); for (let c = 0; c < s; c++) A[o++] = a.array[v * s + c]; } g.setAttribute(k, new THREE.BufferAttribute(A, s, a.normalized)); } return g; };
+  const out = panes.map(p => ({ geo: cut(p.t), pane: true, c: p.m })); if (rest.length) out.push({ geo: cut(rest) }); return out;
+}
+const _spV = new THREE.Vector3();
 function prepVehicle(root, name) {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3());
@@ -39,7 +53,9 @@ function prepVehicle(root, name) {
     (body.get(o.material) || body.set(o.material, []).get(o.material)).push([o.geometry, m]);
   });
   const parts = []; for (const [mat, list] of body) { mat.vertexColors = false; mat.vertexTangents = false; parts.push({ mat, geo: mergeGeos(list), paint: mat === paintMat }); } // merged geometry has no vertex colours
-  for (const gp of glassParts) { gp.mat.vertexColors = false; gp.mat.vertexTangents = false; parts.push({ mat: gp.mat, geo: mergeGeos([[gp.geo, gp.m]]), glass: true, c: gp.c.clone() }); }
+  /* real windows, each pane on its own; number plates, badges and lamp lenses are see-through too, but they are not windows */
+  const hgt = box.max.y - box.min.y; for (const gp of glassParts) { gp.mat.vertexColors = false; gp.mat.vertexTangents = false; const G0 = mergeGeos([[gp.geo, gp.m]]); if (/plate|badge|orange|red|yellow|light_?f/i.test(gp.mat.name || '')) { parts.push({ mat: gp.mat, geo: G0, lens: true }); continue; }
+    for (const q of splitPanes(G0, hgt)) parts.push(q.pane ? { mat: gp.mat, geo: q.geo, glass: true, c: q.c } : { mat: gp.mat, geo: q.geo, lens: true }); }
   for (const [geo, m, mat] of steerParts) { mat.vertexColors = false; mat.vertexTangents = false; parts.push({ mat, geo: mergeGeos([[geo, m]]), steer: true }); }
   // wheels: one pivot per corner at the tyre centre; the axle is the game's x axis
   const corners = {};
@@ -67,7 +83,7 @@ function attachVehicleModel(V, type, color, loList) {
   for (const p of M.parts) {
     let mat = p.mat;
     if (p.paint && !NO_TINT.has(M.name)) { mat = p.mat.clone(); mat.color = lin(color != null ? color : 0x8a8d91).multiplyScalar(1.15); mat.userData.cloned = true; }
-    const m = new THREE.Mesh(p.geo, mat); m.castShadow = !p.glass; m.userData.hi = true; if (p.glass) { m.userData.glass = true; m.userData.gc = p.c; } if (p.steer) m.userData.steer = true; V.g.add(m); hi.push(m);
+    const m = new THREE.Mesh(p.geo, mat); m.castShadow = !p.glass && !p.lens; m.userData.hi = true; if (p.lens) m.userData.lens = true; if (p.glass) { m.userData.glass = true; m.userData.gc = p.c; } if (p.steer) m.userData.steer = true; V.g.add(m); hi.push(m);
   }
   for (const w of M.wheels) {
     const piv = new THREE.Group(); piv.position.copy(w.c); for (const p of w.parts) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = true; piv.add(m); }

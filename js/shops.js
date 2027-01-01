@@ -227,7 +227,8 @@ function carNear() {
 // swap a static parked car for a real one in the same spot
 function realizeCar(s) {
   if (!s.isStatic) return s; s.taken = true; hideTagged(s); const i = STATIC_CARS.indexOf(s); if (i >= 0) STATIC_CARS.splice(i, 1);
-  const V = makeVehicle(s.type, COP_CARS.includes(s.type) && s.type !== 'interceptor' ? null : s.hex); V.x = s.x; V.z = s.z; V.h = s.h; V.parked = true; placeVehicle(V);
+  const same = typeof pickVehicleModelSeeded === 'function' && ASSETS.veh ? pickVehicleModelSeeded(s) : null; pickVehicleModel.force = same ? same.name : null; /* the same model you saw parked there */
+  const V = makeVehicle(s.type, COP_CARS.includes(s.type) && s.type !== 'interceptor' ? null : s.hex); pickVehicleModel.force = null; V.x = s.x; V.z = s.z; V.h = s.h; V.parked = true; placeVehicle(V);
   if (V.g.parent !== scene) { if (V.g.parent) V.g.parent.remove(V.g); scene.add(V.g); }
   V.cols = s.cols; VEH.push(V); if (s.dist && DIST.built[s.dist]) DIST.built[s.dist].vehicles.push(V);
   return V;

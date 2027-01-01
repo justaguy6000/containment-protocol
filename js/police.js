@@ -30,7 +30,14 @@ function kerbFor(x, z) {
   const lx = nearestLine(ALL_X, x), lz = nearestLine(ALL_Z, z), dx = x - lx, dz = z - lz, W = 5.4; if (Math.abs(dx) <= W || Math.abs(dz) <= W) return [x, z];
   return Math.abs(dz) <= Math.abs(dx) ? [x, lz + Math.sign(dz) * W] : [lx + Math.sign(dx) * W, z];
 }
-function lotRoute(k, tx, tz) { [tx, tz] = kerbFor(tx, tz); const [sx, sz] = depotLotStart(k, false), ex = DEPOT_LOTS[k].exit, last = ex.length ? ex[ex.length - 1] : [sx, sz]; return [[sx, sz], ...ex, ...roadRoute(last[0], last[1], tx, tz).slice(1)]; }
+/* and each car gets its own stretch of kerb, a car's length from the next */
+const KERBS = [];
+function kerbSlot(x, z) {
+  [x, z] = kerbFor(x, z); const alongX = Math.abs(z - nearestLine(ALL_Z, z)) <= Math.abs(x - nearestLine(ALL_X, x)); while (KERBS.length && G.time - KERBS[0][2] > 60 || KERBS.length && KERBS[0][2] > G.time) KERBS.shift();
+  for (const o of [0, 6.5, -6.5, 13, -13, 19.5, -19.5]) { const X = x + (alongX ? o : 0), Z = z + (alongX ? 0 : o); if (KERBS.some(q => Math.hypot(q[0] - X, q[1] - Z) < 6) || VEH.some(V => !V.gone && V !== PCAR && Math.abs(V.v || 0) < .5 && Math.hypot(V.x - X, V.z - Z) < 5)) continue; x = X; z = Z; break; }
+  KERBS.push([x, z, G.time]); return [x, z];
+}
+function lotRoute(k, tx, tz) { [tx, tz] = kerbSlot(tx, tz); const [sx, sz] = depotLotStart(k, false), ex = DEPOT_LOTS[k].exit, last = ex.length ? ex[ex.length - 1] : [sx, sz]; return [[sx, sz], ...ex, ...roadRoute(last[0], last[1], tx, tz).slice(1)]; }
 function dispatchRadio(k) { if (G.time - (dispatchRadio.t || -99) < 20) return; dispatchRadio.t = G.time; say('Dispatch', `Units from ${DEPOTS[k].name} are rolling. ETA about ${DISPATCH_DELAY + 20} seconds.`, false, 3.5); }
 const DEPOT_MAX = JSON.parse(JSON.stringify(DEPOTS));
 function depotReset() { for (const k in DEPOTS) Object.assign(DEPOTS[k], { officers: DEPOT_MAX[k].officers, cars: DEPOT_MAX[k].cars, swat: DEPOT_MAX[k].swat, swatCars: DEPOT_MAX[k].swatCars }); }

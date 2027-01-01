@@ -363,14 +363,14 @@ function deformCar(V, dx, dz, k, hy) {
   if (!V.deform) { V.deform = true; V.g.traverse(o => { if (o.isMesh && o.parent === V.g && o.position.lengthSq() < 1e-6 && Math.abs(o.rotation.y) < 1e-6 && o.geometry && o.geometry.attributes.position && !o.userData.glass) { o.geometry = o.geometry.clone(); o.userData.dg = true; o.userData.acc = new Float32Array(o.geometry.attributes.position.count); } }); }
   const c = Math.cos(V.h), sn = Math.sin(V.h), lx = dx * c - dz * sn, lz = dx * sn + dz * c, L = Math.hypot(lx, lz) || 1;
   const ux = lx / L, uz = lz / L, t = Math.min((V.w / 2) / Math.max(1e-3, Math.abs(ux)), (V.l / 2) / Math.max(1e-3, Math.abs(uz)));
-  const px = ux * t, pz = uz * t, py = hy != null ? hy : .7, depth = Math.min(.6, .02 + k * .03), R = hy != null ? .35 + k * .045 : 1 + Math.min(1.4, k * .055);
+  const B = hy != null ? CARHIT.at : null; /* a bullet: exactly where it went in */ const px = B ? B.x : ux * t, pz = B ? B.z : uz * t, py = hy != null ? hy : .7, depth = Math.min(.6, .02 + k * .03), R = hy != null ? .35 + k * .045 : 1 + Math.min(1.4, k * .055);
   V.g.traverse(o => {
     if (!o.userData || !o.userData.dg) return; const pa = o.geometry.attributes.position, A = pa.array, N = o.geometry.attributes.normal, NA = N && N.array, acc = o.userData.acc;
     for (let i = 0; i < pa.count; i++) {
       const vx = A[i * 3], vy = A[i * 3 + 1], vz = A[i * 3 + 2], d = Math.hypot(vx - px, (vy - py) * .8, vz - pz); if (d > R) continue;
       const ripple = .85 + .15 * Math.sin(vx * 9.1 + vy * 7.3 + vz * 5.7); /* the same for every copy of a shared corner */
       let f = (1 - d / R) ** 2 * ripple * depth; f = Math.min(f, Math.max(0, .6 - acc[i])); if (f <= 0) continue; acc[i] += f;
-      A[i * 3] -= ux * f; A[i * 3 + 2] -= uz * f; A[i * 3 + 1] -= f * .25;
+      if (B) { A[i * 3] += B.dx * f; A[i * 3 + 1] += B.dy * f; A[i * 3 + 2] += B.dz * f; } else { A[i * 3] -= ux * f; A[i * 3 + 2] -= uz * f; A[i * 3 + 1] -= f * .25; }
       if (NA) { const w = Math.min(.6, f * 2.5), ax = NA[i * 3] + ux * w * Math.sign(vx - px || 1), ay = NA[i * 3 + 1], az = NA[i * 3 + 2] + uz * w * Math.sign(vz - pz || 1), l = Math.hypot(ax, ay, az) || 1; NA[i * 3] = ax / l; NA[i * 3 + 1] = ay / l; NA[i * 3 + 2] = az / l; }
     }
     pa.needsUpdate = true; if (N) N.needsUpdate = true; o.geometry.computeBoundingSphere();
@@ -429,7 +429,9 @@ function carGlass(V, level, lx, lz) {
   if (level === 2) for (let i = 0; i < 14; i++) puff(hx + rand(-1, 1), 1.3, hz + rand(-1, 1), 0xcfe6f2, 1, 3.5);
 }
 /* a round hits a car: glass cracks then shatters; metal takes a small dent, sparks and rings */
+const CARHIT = { o: null, d: null, at: null };
 function carShot(V, hx, hy, hz) {
+  if (CARHIT.d && typeof carBullet === 'function' && carBullet(V, CARHIT.o, CARHIT.d)) return;
   const hh = vehHeight(V), dx = hx - V.x, dz = hz - V.z, lx = dx * Math.cos(V.h) - dz * Math.sin(V.h), lz = dx * Math.sin(V.h) + dz * Math.cos(V.h); if (hy > hh * .64 && Math.abs(lz) < (V.l || 4.6) * .33) { carGlass(V, 2, lx, lz); return; } /* the greenhouse: that window shatters */
   const wx = hx - V.x, wz = hz - V.z; deformCar(V, wx, wz, 2.2, hy); AU.tone(rand(1500, 2400), .05, 'square', .05); puff(hx, hy, hz, 0xffd27a, 2, 3);
 }
