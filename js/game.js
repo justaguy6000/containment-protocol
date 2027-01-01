@@ -102,7 +102,7 @@ function newState(name, dk) {
 function refill(id) { const w = WMAP[id]; if (!w) return; if (G.mags[id] == null) G.mags[id] = 3; G.ammo[id] = { mag: w.mag, res: G.mags[id] * w.mag }; }
 const curId = () => G.cur === 'none' ? null : G.cur === 'prim' && G.prim ? G.prim : G.side;
 const curW = () => WMAP[curId()] || null;
-function gearWeight() { let w = AMAP[G.armor].wt + HMAP[G.helmet].wt + G.ifak * .45 + (typeof INV !== 'undefined' ? INV.weight() : 0); for (const id of [G.prim, G.side]) if (id) { const W = WMAP[id]; w += W.wt + (G.mags[id] + 1) * W.mag * W.rw; } return w; }
+function gearWeight() { let w = AMAP[G.armor].wt + HMAP[G.helmet].wt + G.ifak * .45 + (typeof INV !== 'undefined' ? INV.weight() : 0); for (const id of [G.prim, G.side]) if (id) { const W = WMAP[id]; w += W.wt + ((G.mags[id] || 0) + 1) * W.mag * W.rw; } return w; }
 function mobility() { return (P.spdMul || 1) * AMAP[G.armor].mob * HMAP[G.helmet].mob * clamp(1 - Math.max(0, gearWeight() - 5) * .012, .62, 1); }
 const stamMax = () => 100 * D.stamina * (P.stamMul || 1);
 const stamDrain = () => (11 + gearWeight() * 1.7) / 1.5; /* you can sprint 50% longer… */

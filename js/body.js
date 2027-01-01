@@ -21,12 +21,39 @@ function vmLight(dt) {
   /* in the shade of a building the sun is off the gun too */
   if ((VML.t -= dt) <= 0) { VML.t = .2; VML.want = inside || !los(cp.x, cp.y, cp.z, cp.x + d.x * 70, cp.y + d.y * 70, cp.z + d.z * 70) ? 1 : 0; } VML.shade += (VML.want - VML.shade) * (1 - Math.exp(-dt * 7));
   _bodyQ[0].copy(camera.quaternion).invert(); VML.sun.position.copy(d).applyQuaternion(_bodyQ[0]).multiplyScalar(2).add(VML.sun.target.position); VML.sun.color.copy(SUN.color); VML.sun.intensity = SUN.intensity * .8 * (1 - VML.shade);
-  VML.hemi.color.copy(HEMI.color); VML.hemi.groundColor.copy(HEMI.groundColor); VML.hemi.position.set(0, 1, 0).applyQuaternion(_bodyQ[0]); VML.hemi.intensity = HEMI.intensity + .08; VML.fill.color.copy(HEMI.color); VML.fill.intensity = inside ? .45 : .14 + .4 * dayK();
+  VML.hemi.color.copy(HEMI.color); VML.hemi.groundColor.copy(HEMI.groundColor); VML.hemi.position.set(0, 1, 0).applyQuaternion(_bodyQ[0]); VML.hemi.intensity = HEMI.intensity + (inside ? .3 : .08); VML.fill.color.copy(HEMI.color); VML.fill.intensity = inside ? .7 : .14 + .4 * dayK();
   /* the strongest lamp near you */
   let L = null, bs = 0; for (const l of LPOOL) { if (!(l.intensity > 0) || !l.visible) continue; const q = l.position.distanceTo(cp), s = l.intensity * Math.max(0, 1 - q / l.distance); if (s > bs) { bs = s; L = l; } } if (L) { VML.lamp.color.copy(L.color); VML.lamp.distance = L.distance; VML.lamp.position.copy(L.position).sub(cp).applyQuaternion(_bodyQ[0]); } VML.lamp.intensity += ((L ? L.intensity : 0) - VML.lamp.intensity) * (1 - Math.exp(-dt * 8));
   const sh = renderer.shadowMap.enabled && QUALITY.cur === 'high'; if (VML.sun.castShadow !== sh) { VML.sun.castShadow = sh; vmScene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
+  gunLight(dt, inside);
   /* reflections dim at night and indoors */
-  const k = (inside ? .5 : .1 + .9 * dayK()) * (1 - .3 * (SKY.cloud || 0)) * (1 - .35 * VML.shade); if (Math.abs(k - VML.k) > .02 || (VML.n = (VML.n || 0) + 1) % 45 === 0) { VML.k = k; vmScene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) { if (m.userData.vmE == null) m.userData.vmE = m.envMapIntensity * (m.userData.gun ? 1.7 : 1); m.envMapIntensity = m.userData.vmE * k; } }); }
+  const k = (inside ? .5 : .1 + .9 * dayK()) * (1 - .3 * (SKY.cloud || 0)) * (1 - .35 * VML.shade); if (Math.abs(k - VML.k) > .02 || (VML.n = (VML.n || 0) + 1) % 45 === 0) { VML.k = k; vmScene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) { if (m.userData.vmE == null) m.userData.vmE = m.envMapIntensity * (m.userData.gun ? 1.7 : 1); m.envMapIntensity = m.userData.vmE * k * (!m.userData.gun || m.metalness > .5 ? 1 : lerp(.5, .3, GUNL.lv)); /* plain painted finishes turn silver with more than this */ } }); }
+}
+
+/* How bright it is where you stand, 0 (moonless street) to 1 (open sun): time of day, clouds, shade, lamps, lightning. Most guns are
+   almost black, so the same light barely shows on them; their finish is lifted with this level, the darkest finishes the most. */
+const GUNL = { lv: .5, set: -1, n: 0 };
+function gunFinish(m) { /* average brightness of the finish, measured once from its texture */
+  let v = 1; const im = m.map && m.map.image;
+  if (im) try { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let t = 0, n = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 20) continue; t += Math.pow((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255, 2.2); n++; } if (n) v = t / n; } catch (e) { v = .05; }
+  return v * (m.color.r * .3 + m.color.g * .59 + m.color.b * .11);
+}
+/* the gun in your hands has its own copy of the finish: guns lying around or in other people's hands keep the street's lighting */
+const GUN_OWN = new Map();
+function gunOwn(m) {
+  if (!m.userData.gun || m.userData.own) return m; let c = GUN_OWN.get(m); if (c) return c;
+  
+  if (m.isGLTFSpecularGlossinessMaterial) { /* five of the models were saved with no shine at all (flat black cut-outs): same kind of finish as the others */
+    const sp = (m.specular.r + m.specular.g + m.specular.b) / 3; c = new THREE.MeshStandardMaterial({ name: m.name, color: m.color, map: m.map, normalMap: m.normalMap, emissive: m.emissive, emissiveMap: m.emissiveMap, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, depthWrite: m.depthWrite, metalness: sp > .2 ? .6 : 0, roughness: clamp(1 - m.glossiness, .45, 1) });
+  } else { c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; }
+  c.userData = { gun: true, own: true }; c.envMapIntensity = .9; GUN_OWN.set(m, c); return c;
+}
+function gunLight(dt, inside) {
+  const day = dayK(), sky = day * (1 - .45 * (SKY.cloud || 0)) * (1 - .4 * VML.shade), lamp = Math.min(.4, VML.lamp.intensity * .25), want = clamp((inside ? .45 : sky) + lamp * (1 - sky) + (SKY.flash || 0) * .6, 0, 1);
+  GUNL.lv += (want - GUNL.lv) * (1 - Math.exp(-dt * 3)); /* like eyes getting used to it: no jumps at a doorway */
+  if (Math.abs(GUNL.lv - GUNL.set) < .01 && VMINFO === GUNL.gun && ++GUNL.n % 30) return; GUNL.gun = VMINFO; GUNL.set = GUNL.lv;
+  vmScene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material = gunOwn(o.material); if (o.material) for (const m of [].concat(o.material)) { if (!m.userData.gun || !m.color || m.transparent) continue; const u = m.userData; if (!u.gl0) { u.gl0 = m.color.clone(); u.glUp = clamp(.075 / Math.max(.004, gunFinish(m)), 1, 4.5); } if (u.glR == null) u.glR = m.roughness;
+    m.color.copy(u.gl0).multiplyScalar(lerp(.8, lerp(1, u.glUp, .42), GUNL.lv)); m.roughness = u.glR * lerp(1, .48, GUNL.lv); /* mostly shine: a tighter glint off the edges and flats in strong light, flat and dull in the dark */ } });
 }
 
 // ---------- reloads ----------

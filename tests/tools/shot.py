@@ -7,6 +7,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(s,*a): pass
 srv=http.server.HTTPServer(('127.0.0.1',8931),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
 log=open(S+'/log','w'); p=subprocess.Popen(['nice','-n','15','google-chrome','--headless=new','--no-sandbox','--user-data-dir='+S+'/prof','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files','--enable-logging=stderr','--remote-debugging-port=0','--window-size=1600,1200','file://'+page],stderr=log,stdout=log,start_new_session=True)
+signal.signal(signal.SIGTERM,lambda *a:(os.killpg(p.pid,signal.SIGTERM),sys.exit(1)))
 ok=ev.wait(lim); os.killpg(p.pid,signal.SIGTERM); p.wait(10)
 for l in re.findall(r'"(?:HV|ERR|T )[^\n]*',open(S+'/log').read()): print(re.sub(r'", source.*','',l)[:600])
 print('OK' if ok else 'TIMED OUT')

@@ -132,7 +132,7 @@ const SPAT = { rev: null, revG: null, t: 0, room: 0 };
 AU.spatial = function (x, y, z) {
   const c = this.ctx; if (!c || x == null || !Number.isFinite(x + (y || 0) + z) || VIDEO.spatial === false || !c.createPanner) return this.master;
   const cp = camera.position, dx = x - cp.x, dy = (y == null ? cp.y : y) - cp.y, dz = z - cp.z, d = Math.hypot(dx, dy, dz); if (d < .4) return this.master;
-  let wall = false; if (d > 1.5) { const r = raycast(cp.x, cp.y, cp.z, dx / d, dy / d, dz / d, d - 1); wall = !!(r.box && !r.box.glass); }
+  if (!Number.isFinite(d)) return this.master; let wall = false; if (d > 1.5) { const r = raycast(cp.x, cp.y, cp.z, dx / d, dy / d, dz / d, d - 1); wall = !!(r.box && !r.box.glass); }
   const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = clamp(19000 * Math.exp(-d / 70), 1400, 19000) * (wall ? .16 : 1); const g = c.createGain(); g.gain.value = wall ? .62 : 1;
   const p = c.createPanner(); p.panningModel = fxLow() ? 'equalpower' : 'HRTF'; p.rolloffFactor = 0; /* loudness over distance is worked out by the callers */ if (p.positionX) { p.positionX.value = x; p.positionY.value = cp.y + dy; p.positionZ.value = z; } else p.setPosition(x, cp.y + dy, z);
   f.connect(g); g.connect(p); p.connect(this.master); if (SPAT.revG) p.connect(SPAT.revG); return f;

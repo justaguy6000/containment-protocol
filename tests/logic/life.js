@@ -1,5 +1,5 @@
 <script>
-window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c);
+window.onerror=(m,s,l,c,e)=>console.log('ERR '+m+' '+s+' '+l+':'+c+' '+(e&&e.stack||'').split('\n').slice(1,7).join(' | ').replace(/file:\S*\/js\//g,''));
 const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabled){setTimeout(__go,300);return;}
  try{ renderer.render=()=>{}; COMPOSER=null;
   $('pname').value='Tester'; startGame(); COMPOSER=null; G.paused=false; INPUT.locked=true; damagePlayer=()=>{};
@@ -22,7 +22,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   at(32,()=>{ const moved=__pos.filter(([a,x,z])=>!a.gone&&Math.hypot(a.x-x,a.z-z)>1).length; log('npcs that walked: '+moved+'/'+__pos.length+' commuters '+ACTORS.filter(a=>!a.gone&&a.routine&&a.routine.commuter).length);
     const d=DOORS.find(d=>d.room&&d.locked); window.__d=d; const side=Math.sign(d.z-INTERIOR.oz); P.x=d.x; P.z=d.z-side*1; startKick(d); });
   at(37,()=>{ log('kick done '+!__d.locked+' stars '+WANTED.stars+' resp '+!!G.bldgResp);
-    const a=ACTORS.find(a=>!a.gone&&a.alive&&a.team==='civ'&&a.x>3000); if(a){ P.x=a.x+.8;P.z=a.z; G.prim=G.prim||'akm'; takeHostage(a); log('hostage '+(G.hostage===a)+' stars '+WANTED.stars); hostageTick(.1); log('hostage pos d '+Math.hypot(a.x-P.x,a.z-P.z).toFixed(2)); releaseHostage(true); } });
+    const a=ACTORS.find(a=>!a.gone&&a.alive&&a.team==='civ'&&a.x>3000); if(a){ P.x=a.x+.8;P.z=a.z; if(!G.prim){ G.prim='akm'; refill('akm'); } takeHostage(a); log('hostage '+(G.hostage===a)+' stars '+WANTED.stars); hostageTick(.1); log('hostage pos d '+Math.hypot(a.x-P.x,a.z-P.z).toFixed(2)); releaseHostage(true); } });
   at(40,()=>{ const a=ACTORS.find(a=>!a.gone&&a.team==='civ'&&a.x>3000); if(a){ a.hp=1; damageActor(a,5,'npc'); P.x=a.x+.6;P.z=a.z; searchBody(a); log('searching '+!!G.searching); } onDischarge(); log('fleeing '+ACTORS.filter(a=>!a.gone&&a.fleeing).length); });
   at(44,()=>{ log('looted '+ACTORS.filter(a=>a.looted).length+' money '+G.money+' fled/despawned check '+ACTORS.filter(a=>!a.gone&&a.x>3000).length);
     G.bldgResp && (G.bldgResp.at=G.time); });
