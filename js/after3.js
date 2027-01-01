@@ -101,7 +101,7 @@ const carsDead = () => typeof AFTER !== 'undefined' && AFTER.dead;
   const _ps = pickVehicleModelSeeded; pickVehicleModelSeeded = function (rec) { const M = _ps(rec); return carsDead() && M ? wreckModel(M) : M; };
   const _vp = vehicleParts; vehicleParts = function (type, paint) { const V = _vp(type, paint); if (!carsDead() || type === 'golf') return V; if (WRECK.geo[type]) return WRECK.geo[type]; const S = VSPEC[type], F = crumpleField(S.l, S.w, Math.max(...S.cab.map(p => p[1])), type.length * 977), geos = {}; for (const ch in V.geos) geos[ch] = crumpleGeo(V.geos[ch], F); return WRECK.geo[type] = Object.assign({}, V, { geos }); };
   const _mv = makeVehicle; makeVehicle = function () { const V = _mv.apply(this, arguments); if (carsDead() && V.type !== 'golf') { V.wreck = true; V.dmg = 30; V.flats = 0; for (const w of V.wheels) w.rotation.z = rand(-.15, .15); } return V; };
-  const _cs = carSpec; carSpec = function (V) { const S = _cs(V); return V.wreck && !V.golf ? { top: WRECK.top, acc: 1.7, brk: 6, turn: .9 } : S; };
+  const _cs = carSpec; carSpec = function (V) { const S = _cs(V); return V.wreck && !V.golf ? { top: WRECK.top * 1.25 / (1 - Math.min(.55, (V.dmg || 0) / 120)), acc: 1.9, brk: 6, turn: .9 } : S; };
   /* whatever pushes it along, a wreck does 15 km/h and no more; burst tires make that worse */
   const _pc = updatePlayerCar; updatePlayerCar = function (dt) { const V = PCAR; _pc(dt); if (!V || !V.wreck || V.golf || !P.inCar) return; const m = WRECK.top * Math.pow(.84, V.flats || 0); V.v = clamp(V.v, -2.2, m); wreckDrive(V, dt); }; }
 function wreckDrive(V, dt) {
@@ -143,7 +143,7 @@ function axeMesh() {
   const m = new THREE.Mesh(g, src.material), k = AXE_LEN / L, w = new THREE.Group(); m.castShadow = true; /* along the handle → +z, the blade → -y */ const X = new THREE.Vector3(0, 0, head), Z = new THREE.Vector3(0, -blade, 0), Y = new THREE.Vector3().crossVectors(Z, X); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); m.scale.setScalar(k); m.position.z = -(mid * head + -.22 * L) * k; w.add(m); return w;
 }
 function holdAxe(q) {
-  let hand = null; q.g.traverse(o => { if (o.isBone && !hand && /(right|r)[_ ]?hand|hand[_.]?r\b|R_Hand|RightHand/i.test(o.name)) hand = o; }); if (!hand) return; const A = q.act.idle || q.act.walk; if (A) { A.play(); q.mixer.update(.05); } q.g.updateMatrixWorld(true);
+  let hand = null; q.g.traverse(o => { if (o.isBone && !hand && INF_HAND.test(o.name)) hand = o; }); if (!hand) return; const A = q.act.idle || q.act.walk; if (A) { A.play(); q.mixer.update(.05); } q.g.updateMatrixWorld(true);
   let palm = null; hand.traverse(o => { if (o !== hand && o.isBone && !palm && /mid|index|finger|ring/i.test(o.name)) palm = o; }); const w = axeMesh(), at = hand.getWorldPosition(new THREE.Vector3()); if (palm) at.lerp(palm.getWorldPosition(new THREE.Vector3()), .9); q.g.add(w); w.position.copy(q.g.worldToLocal(at)); w.rotation.set(.25, 0, 0); w.updateMatrixWorld(true); hand.attach(w); q.held = w;
 }
 
@@ -191,6 +191,7 @@ function edgeArrows() {
 const CURE = { on: false, pay: 30000 };
 const CURE_LINES = [['lab', 'lindqvist', 0], ['lab', 'osei', 0], ['lab', 'lindqvist', 1], ['lab', 'osei', 1], ['lab', 'lindqvist', 2], ['news', 'newsanchor', 0], ['clip', 'newsanchor', 1], ['news', 'newsanchor', 2]];
 { const _se = showEnding; showEnding = function (kind, o) { if (kind === 'winA' && !CURE.on) { G.pendingEnd = null; cureStart(); return; } return _se(kind, o); };
+  const _sy = say; say = function () { if (CURE.on && !CURE.mine) return; return _sy.apply(this, arguments); }; /* nobody else talks over it */
   const _jt = jailTick; jailTick = function (dt) { return CURE.on ? cureTick(dt) : _jt(dt); };
   const _sc = sceneClock; sceneClock = function (dt) { if (G && CURE.on) { G.time += dt; runTimers(); return true; } return _sc(dt); }; }
 function cureStart() {
@@ -235,7 +236,7 @@ function cureStrap(N, t, head) { const x = N.cv.getContext('2d'), w = 1280; x.cl
 function cureTick(dt) {
   const C = CURE, L = C.lab, N = C.news, cam = C.cam; C.t += dt; C.lt += dt;
   /* one line after another, each waiting for the voice before it */
-  if (!C.done && C.lt > C.wait && (!speechBusy() || C.lt > C.wait + 7)) { C.i++; C.lt = 0; if (C.i >= CURE_LINES.length) { C.done = true; $('fade').style.opacity = 1; setTimeout(cureEnd, 1500); } else { const [shot, who, n] = CURE_LINES[C.i], A = AFT_CAST[who], txt = A.pre[n]; if (shot !== C.shot) { C.shot = shot; C.sh = 0; if (shot === 'news' && C.i === 5) { for (const [f, q] of [[440, 0], [554, .14], [659, .28], [880, .42]]) AU.tone(f, .5, 'triangle', .1, q); } } say(A.name, txt, false, clamp(txt.length * .062, 2.6, 7)); C.wait = clamp(txt.length * .058, 2.4, 7.5); } }
+  if (!C.done && C.lt > C.wait && (!speechBusy() || C.lt > C.wait + 7)) { C.i++; C.lt = 0; if (C.i >= CURE_LINES.length) { C.done = true; $('fade').style.opacity = 1; setTimeout(cureEnd, 1500); } else { const [shot, who, n] = CURE_LINES[C.i], A = AFT_CAST[who], txt = A.pre[n]; if (shot !== C.shot) { C.shot = shot; C.sh = 0; if (shot === 'news' && C.i === 5) { for (const [f, q] of [[440, 0], [554, .14], [659, .28], [880, .42]]) AU.tone(f, .5, 'triangle', .1, q); } } CURE.mine = true; say(A.name, txt, false, clamp(txt.length * .062, 2.6, 7)); CURE.mine = false; C.wait = clamp(txt.length * .058, 2.4, 7.5); } }
   C.sh += dt; const t = C.t, news = C.shot === 'news', clip = C.shot === 'clip', i = Math.max(0, C.i), step_ = clamp((i < 5 ? i : 5) + Math.min(1, C.lt / Math.max(1, C.wait)), 0, 5);
   for (const m of [L.chief, L.tech, L.aide, N.who]) if (m && m.mixer) m.mixer.update(dt);
   if (!news) {

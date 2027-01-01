@@ -565,8 +565,9 @@ function spawnInfected(type, x, z, y) {
   if (T.hold) { g.updateMatrixWorld(true); attachHeld(z_, T.hold); } /* world scale must be current to size the held item */
   playInf(z_, 'idle'); AFTER.inf.push(z_); return z_;
 }
+const INF_HAND = /(right|r)[_ ]?hand|hand[_.]?r(?![a-z])/i; /* each model names its right hand differently */
 function attachHeld(z_, what) {
-  let hand = null; z_.g.traverse(o => { if (o.isBone && !hand && /(right|r)[_ ]?hand|hand[_.]?r\b|R_Hand|RightHand/i.test(o.name)) hand = o; }); if (!hand) return;
+  let hand = null; z_.g.traverse(o => { if (o.isBone && !hand && INF_HAND.test(o.name)) hand = o; }); if (!hand) return;
   let obj = null;
   if (what === 'axe' && ASSETS.aft.axe) { obj = ASSETS.aft.axe.clone(); fitObj(obj, 0, .85); }
   if (what === 'shield' && ASSETS.aft.shield) { obj = ASSETS.aft.shield.clone(); fitObj(obj, 0, 1.15); obj.rotation.y = Math.PI; const w = new THREE.Group(); w.add(obj); w.position.set(-.12, .3, .5); z_.g.add(w); z_.held = w; return; } /* held steady in front of the body */
