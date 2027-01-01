@@ -24,13 +24,13 @@ function prepVehicle(root, name) {
   const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3());
   // game frame: the model's front (+x) becomes +z, its left (−z) becomes +x; centred and standing on the ground
   const base = new THREE.Matrix4().makeRotationY(-Math.PI / 2).multiply(new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z));
-  const body = new Map(), wparts = [], glassParts = []; let steer = null, paintMat = null, paintArea = 0;
+  const body = new Map(), wparts = [], glassParts = [], steerParts = []; let steer = null, paintMat = null, paintArea = 0;
   root.traverse(o => {
     if (!o.isMesh) return;
     const m = base.clone().multiply(o.matrixWorld), names = [o.name, o.parent && o.parent.name, o.parent && o.parent.parent && o.parent.parent.name].join(' ').toLowerCase();
     o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(m), cc = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
     if (/wheel|tire|tyre|rim|hubcap/.test(names) && cc.y < .75 && sz.y < 1.3 && sz.z < 1.5 && sz.x < 1.2) { /* one wheel; a mesh spanning the car is body */ wparts.push({ geo: o.geometry, mat: o.material, m, c: cc }); return; }
-    if (/steer|wheel/.test(names) && cc.y >= .75 && !steer) steer = cc.clone();
+    if (/steer|wheel/.test(names) && cc.y >= .75) { if (!steer) steer = cc.clone(); if (Math.max(sz.x, sz.y, sz.z) < .6 && !o.material.transparent) { steerParts.push([o.geometry, m, o.material]); return; } } /* on its own, so it can make way for the one your hands hold */
     if (name === 'cop' && /lightbar/.test(names)) return; // the police cruiser gets the game's own flashing bar instead
     const mn = (o.material.name || '').toLowerCase();
     if (/body|paint/.test(mn) || /body/.test(names)) { const a = sz.x * sz.z + sz.y * sz.z; if (/body|paint/.test(mn) && a > paintArea) { paintArea = a; paintMat = o.material; } }
@@ -40,6 +40,7 @@ function prepVehicle(root, name) {
   });
   const parts = []; for (const [mat, list] of body) { mat.vertexColors = false; mat.vertexTangents = false; parts.push({ mat, geo: mergeGeos(list), paint: mat === paintMat }); } // merged geometry has no vertex colours
   for (const gp of glassParts) { gp.mat.vertexColors = false; gp.mat.vertexTangents = false; parts.push({ mat: gp.mat, geo: mergeGeos([[gp.geo, gp.m]]), glass: true, c: gp.c.clone() }); }
+  for (const [geo, m, mat] of steerParts) { mat.vertexColors = false; mat.vertexTangents = false; parts.push({ mat, geo: mergeGeos([[geo, m]]), steer: true }); }
   // wheels: one pivot per corner at the tyre centre; the axle is the game's x axis
   const corners = {};
   for (const w of wparts) { const k = (w.c.x > 0 ? 'L' : 'R') + (w.c.z > 0 ? 'F' : 'B'); (corners[k] = corners[k] || []).push(w); }
@@ -50,7 +51,7 @@ function prepVehicle(root, name) {
   });
   const size = box.getSize(new THREE.Vector3()); // model frame: x = length
   const st = steer ? new THREE.Vector3(steer.x, steer.y, steer.z) : new THREE.Vector3(.4, .9, 1.2);
-  return { name, parts, wheels, len: size.x, wid: size.z, height: size.y, roofY: size.y, eye: { x: st.x, y: st.y + .32, z: st.z - .55 } };
+  return { name, parts, wheels, len: size.x, wid: size.z, height: size.y, roofY: size.y, noSteer: !steer, eye: steer ? { x: st.x, y: st.y + .32, z: st.z - .55 } : { x: size.z * .21, y: Math.min(size.y * .8, size.y - .24), z: size.x * .03 } }; /* no wheel in the file: sit where the front seat would be */
 }
 function pickVehicleModel(type) { const L = VEHICLE_MODELS[type]; if (!L || !ASSETS.veh) return null; if (pickVehicleModel.force && ASSETS.veh[pickVehicleModel.force]) return ASSETS.veh[pickVehicleModel.force]; /* a crowd car becoming real keeps its model */ const n = pick(L); return ASSETS.veh[n] || null; }
 // called by makeVehicle once the light procedural car exists: add the real model alongside it
@@ -66,7 +67,7 @@ function attachVehicleModel(V, type, color, loList) {
   for (const p of M.parts) {
     let mat = p.mat;
     if (p.paint && !NO_TINT.has(M.name)) { mat = p.mat.clone(); mat.color = lin(color != null ? color : 0x8a8d91).multiplyScalar(1.15); mat.userData.cloned = true; }
-    const m = new THREE.Mesh(p.geo, mat); m.castShadow = !p.glass; m.userData.hi = true; if (p.glass) { m.userData.glass = true; m.userData.gc = p.c; } V.g.add(m); hi.push(m);
+    const m = new THREE.Mesh(p.geo, mat); m.castShadow = !p.glass; m.userData.hi = true; if (p.glass) { m.userData.glass = true; m.userData.gc = p.c; } if (p.steer) m.userData.steer = true; V.g.add(m); hi.push(m);
   }
   for (const w of M.wheels) {
     const piv = new THREE.Group(); piv.position.copy(w.c); for (const p of w.parts) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = true; piv.add(m); }
@@ -79,7 +80,7 @@ function attachVehicleModel(V, type, color, loList) {
 }
 function setVehicleDetail(V, near) {
   if (!V.model || V.near === near) return; V.near = near;
-  for (const o of V.hiParts) o.visible = near; for (const o of V.loParts) o.visible = !near;
+  for (const o of V.hiParts) o.visible = near; for (const o of V.loParts) o.visible = !near; if (V.door) V.door.visible = near;
   if (V.glassLv >= 2) V.g.traverse(o => { if (o.isMesh && o.userData.glass && (o.userData.lv >= 2 || !o.userData.gc)) o.visible = false; }); /* broken panes stay broken */
 }
 // every few frames: real models near the camera, light ones far away
