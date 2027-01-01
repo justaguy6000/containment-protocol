@@ -11,9 +11,11 @@
 // ======================================================================
 const RUIN = { rects: [], off: false, inside: false, rooms: [], razed: new Set(), goods: null };
 const deadNow = () => typeof AFTER !== 'undefined' && !!AFTER.dead;
-const LOOSE_PROPS = new Set(['register', 'laptop', 'snackshelf', 'suitcase', 'coffeecart', 'cashbox', 'payphone', 'cleaner']);
+const LOOSE_PROPS = new Set(['register', 'laptop', 'snackshelf', 'suitcase', 'coffeecart', 'cashbox', 'payphone', 'cleaner', 'plant3']);
 const WALL_PROPS = new Set(['clock', 'mirror', 'frame', 'frameF', 'frameS', 'pullstation', 'pendant', 'chandelier', 'fan', 'cam', 'pillows', 'ext']);
-const TIP_PROPS = new Set(['cafechair', 'cafetable', 'plant3', 'armchair2', 'lounge', 'sidetable', 'nightstand', 'ctable', 'deskchair', 'chair', 'officechair', 'stool']);
+const TIP_PROPS = new Set(['cafechair', 'cafetable', 'armchair2', 'lounge', 'sidetable', 'nightstand', 'ctable', 'deskchair', 'chair', 'officechair', 'stool']);
+/* filth: a darker, rougher copy of a surface, floors most of all; made once per surface */
+const _filth = new Map(); function filthy(m, floor) { if (!m || !m.isMeshStandardMaterial || m.transparent || (m.userData && m.userData.pane) || m === MAT.light || m === MAT.lamp || m === MAT.glow || m.emissiveIntensity > 1) return m; const k = m.uuid + (floor ? 'f' : 'w'); let c = _filth.get(k); if (c) return c; c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; if (m.defines) c.defines = Object.assign({}, m.defines); c.color.multiply(new THREE.Color(.5, .45, .39)).multiplyScalar(floor ? .42 : .95); c.roughness = Math.min(1, (m.roughness || .5) + .4); c.metalness = (m.metalness || 0) * .5; _filth.set(k, c); return c; }
 const bulbOn = (x, z) => bbHash(Math.round(x * 2), Math.round(z * 2), 31) < .3; /* the same answer for a lamp and for its light */
 const inRect = (q, x, z, m) => x > q.x0 - m && x < q.x1 + m && z > q.z0 - m && z < q.z1 + m;
 function ruinRect(x, z, m) { for (const q of RUIN.rects) if (inRect(q, x, z, m)) return q; return null; }
@@ -26,6 +28,7 @@ function ruinRect(x, z, m) { for (const q of RUIN.rects) if (inRect(q, x, z, m))
   const _sb = sbox; sbox = function (cx, y0, cz, w, h, d, mat, isSolid, uvs, ry) {
     if (RUIN.off || (!RUIN.rects.length && !RUIN.inside)) return _sb(cx, y0, cz, w, h, d, mat, isSolid, uvs, ry);
     if (mat === MAT.light && (RUIN.inside || ruinRect(cx, cz, 0)) && !bulbOn(cx, cz)) mat = MAT.frame; /* most of the lights are dead */
+    const floor = y0 < .06 && h < .2 && w * d > 4; if (RUIN.inside) mat = filthy(mat, floor); else if (floor && ruinRect(cx, cz, 0)) mat = filthy(mat, true);
     if (RUIN.rects.length) { if (RUIN.drop) return null; if (!isSolid && small(cx, y0, cz, Math.max(w, h, d), mat)) return null; return tagged(cx, y0, cz, () => _sb(cx, y0, cz, w, h, d, mat, isSolid, uvs, ry)); } return _sb(cx, y0, cz, w, h, d, mat, isSolid, uvs, ry); };
   const _sg = sgeo; sgeo = function (geo, mat, x, y, z, rx, ry, rz, sx, sy, sz) {
     if (RUIN.off || !RUIN.rects.length) return _sg(geo, mat, x, y, z, rx, ry, rz, sx, sy, sz); if (RUIN.drop) return;
@@ -57,10 +60,10 @@ function ruinPanes(rec, q) { for (let i = rec.panes; i < PANES.length; i++) { co
 const RGEO = { get box() { return this._b || (this._b = new THREE.BoxGeometry(1, 1, 1)); }, get rock() { return this._r || (this._r = new THREE.DodecahedronGeometry(.5, 0)); }, get plane() { return this._p || (this._p = new THREE.PlaneGeometry(1, 1)); }, get pipe() { return this._c || (this._c = new THREE.CylinderGeometry(.5, .5, 1, 8)); } };
 const _ruinMat = {}; function ruinMat(k) { return _ruinMat[k] || (_ruinMat[k] = k === 'paper' ? lam(0xd9d5c6, { roughness: .95, side: THREE.DoubleSide }) : k === 'tile' ? lam(0xc9c7be, { roughness: .95 }) : k === 'plaster' ? lam(0xa39f94, { roughness: 1 }) : lam(0x5b4630, { roughness: .9 })); }
 function ruinScatter(x0, z0, x1, z1, ceil, shop) {
-  const r = rand, bx = (x, y, z, w, h, d, m, rx, ry, rz) => sgeo(RGEO.box, m, x, y, z, rx, ry, rz, w, h, d), conc = MAT.concrete, area = (x1 - x0) * (z1 - z0), low = QUALITY.tier === 'low', n = Math.round(Math.min(shop ? 90 : 190, area / (shop ? 3.4 : 4.2)) * (low ? .7 : 1));
+  const r = rand, bx = (x, y, z, w, h, d, m, rx, ry, rz) => sgeo(RGEO.box, m, x, y, z, rx, ry, rz, w, h, d), conc = MAT.concrete, area = (x1 - x0) * (z1 - z0), low = QUALITY.tier === 'low', n = Math.round(Math.min(shop ? 260 : 340, area / (shop ? 2.5 : 2.7)) * (low ? .7 : 1));
   const free = (x, z) => x > x0 && x < x1 && z > z0 && z < z1 && !pointSolid(x, .3, z) && !pointSolid(x, 1, z), byDoor = (x, z, m) => DOORS.some(d => Math.abs(d.x - x) < m && Math.abs(d.z - z) < m) || (shop && Math.abs(x - shop.cx) < m && z < z0 + m);
   /* shops: two or three empty shelf units thrown on their sides; you walk round them */
-  if (shop) for (let i = 0, k = 0; i < 40 && k < Math.min(5, 1 + area / 130); i++) { const x = r(x0 + 1.8, x1 - 1.8), z = r(z0 + 3, z1 - 2), al = Math.random() < .5, hw = al ? 1.1 : .5, hd = al ? .5 : 1.1; if (byDoor(x, z, 2.6)) continue; let ok = true; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) if (!free(x + a * (hw + .75), z + b * (hd + .75))) ok = false; if (!ok) continue; k++;
+  if (shop) for (let i = 0, k = 0; i < 40 && k < Math.min(9, 2 + area / 130); i++) { const x = r(x0 + 1.8, x1 - 1.8), z = r(z0 + 3, z1 - 2), al = Math.random() < .5, hw = al ? 1.1 : .5, hd = al ? .5 : 1.1; if (byDoor(x, z, 2.6)) continue; let ok = true; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) if (!free(x + a * (hw + .75), z + b * (hd + .75))) ok = false; if (!ok) continue; k++;
       const st = MAT.steel, ry = al ? 0 : Math.PI / 2, q = (lx, y, lz, w, h, d, m, rx) => bx(x + (al ? lx : lz), y, z + (al ? lz : lx), w, h, d, m, rx || 0, ry, 0); for (const e of [-.95, -.32, .32, .95]) q(e, .24, 0, .03, .46, .95, MAT.offwhite || st); q(0, .03, 0, 1.95, .04, .95, MAT.offwhite || st); for (const e of [-.45, .45]) q(0, .46, e, 2, .04, .04, st); solid(x - hw, 0, z - hd, x + hw, .5, z + hd, { cover: true }); }
   for (let i = 0; i < n; i++) { const x = r(x0, x1), z = r(z0, z1); if (!free(x, z)) continue; const door = byDoor(x, z, 1.2), u = Math.random();
     if (door || u < .2) { for (let k = 0; k < 5; k++) { const px = x + r(-.7, .7), pz = z + r(-.7, .7); if (free(px, pz)) sgeo(RGEO.plane, ruinMat('paper'), px, .022 + k * .002, pz, -Math.PI / 2, 0, r(0, 6), .21, .3, 1); } }
@@ -76,7 +79,7 @@ function ruinScatter(x0, z0, x1, z1, ceil, shop) {
 // ---------------------------------------------------------------- hotels, flats and offices
 { const room = fn => function (rx0, rx1, wallZ, backZ, side, st, key) { const r = fn.apply(this, arguments); if (RUIN.inside) RUIN.rooms.push({ rx0, rx1, wallZ, backZ, side, st, key }); return r; }; furnishRoom = room(furnishRoom); furnishFlat = room(furnishFlat);
   const _bi = buildInterior; buildInterior = function (f) { if (!deadNow()) return _bi(f); infClear(); RUIN.rooms = []; RUIN.inside = true; try { _bi(f); } finally { RUIN.inside = false; } const rec = DIST.built.interior; if (!rec) return;
-    for (const a of rec.actors) if (!a.gone) removeActor(a); rec.actors.length = 0; for (const d of rec.doorList) if (d.room || d.locked) makeDeadDoor(d); roomInfected(); };
+    for (const a of rec.actors) { removeActor(a); if (a.m.g.parent) a.m.g.parent.remove(a.m.g); } rec.actors.length = 0; for (const d of rec.doorList) if (d.room || d.locked) makeDeadDoor(d); roomInfected(); };
   const _ki = killInfected; killInfected = function (q, quiet) { if (q.roomSt) q.roomSt.zed = false; _ki(q, quiet); }; }
 function infClear() { for (const q of AFTER.inf) { if (AFTER.grabbed === q) endGrab(q); scene.remove(q.g); } AFTER.inf.length = 0; }
 /* three rooms in ten have somebody left in them; once dealt with, a room stays empty */
@@ -123,3 +126,6 @@ function doomTick(dt) {
 function fallRoll() { if (Math.random() >= .1) return; if (myBuilding() && Math.random() < .5 && doomStart()) return; if (!INTERIOR.on) fallNow(); }
 { const _at = aftermathTick; aftermathTick = function (dt) { _at(dt); if (AFTER.dead) { doomTick(dt); roomGroans(dt); } };
   const _rr = respawnReset; respawnReset = function () { DOOM.on = null; return _rr(); }; }
+/* no rain under a shop's roof */
+function underShopRoof() { const c = camera.position; if (c.y > H || INTERIOR.on) return false; return SHOPLIST.some(s => c.x > s.x0 && c.x < s.x1 && c.z > s.z0 && c.z < s.z1 && DIST.built[s.dist]); }
+{ const _rt = rainTick; rainTick = function (dt) { _rt(dt); if (SKY.rainObj && SKY.rainObj.visible && underShopRoof()) SKY.rainObj.visible = false; }; }

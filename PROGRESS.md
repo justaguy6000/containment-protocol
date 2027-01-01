@@ -391,3 +391,10 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Checkpoint: yellow beam, marker and edge arrows (`cpBeam`, `edgeArrows`).
 - Vial handed in: `cureStart` (lab, news; lines in js/cast.js), then `cureSave` (+$30,000, free roam) and a page restart into the living city.
 - Tests: after3, cure, cure2. Pictures: shove1 shove2 wreckSt wreckIn axeZ cpMark cpArrow lungs spikes.
+
+## Aftermath, part four (js/after4.js): inside the buildings
+- Dead shops are built through the normal code, but loose goods are left out (`RUIN`, wrapped `sbox`/`sgeo`), and every piece is tagged so `razeShop` can take the whole shop down. Own random generator: block layouts (and saved rubble keys) don't shift.
+- `ruinScatter` puts in the debris, `filthy` the grime, `ruinFittings` removes everything you could use and knocks furniture over.
+- Hotels and flats: `roomInfected` (30% of rooms, remembered in ROOMSTATE.zed). No lifts.
+- `fallRoll` (1 in 10 every 30 s): inside a building, half the time it's yours (`doomStart`, 10 s). Still inside: checkpoint, with the vial left in the street (`AFTER.dropAt`).
+- Test: ruins. Pictures: ruinShop ruinBeh ruinCafe ruinRoom ruinFlat ruinLobby ruinDown ruinFront.
