@@ -158,12 +158,12 @@ function wall(axis, fixed, a, b, gaps, mat) {
     const g0 = g.c - g.w / 2, g1 = g.c + g.w / 2;
     if (g0 > cur) seg(cur, g0, 0, H);
     if (g.win) { // window: low wall, glass, header
-      seg(g0, g1, 0, 1); seg(g0, g1, 2.3, H);
-      if (axis === 'x') { sbox((g0 + g1) / 2, 1, fixed, g1 - g0, 1.3, .06, MAT.glass, { glass: true, noRay: true }); }
-      else { sbox(fixed, 1, (g0 + g1) / 2, .06, 1.3, g1 - g0, MAT.glass, { glass: true, noRay: true }); }
+      const lo = g.lo || 1, hi = g.hi || 2.3, gh = hi - lo; seg(g0, g1, 0, lo); seg(g0, g1, hi, H);
+      if (axis === 'x') { sbox((g0 + g1) / 2, lo, fixed, g1 - g0, gh, .06, MAT.glass, { glass: true, noRay: true }); }
+      else { sbox(fixed, lo, (g0 + g1) / 2, .06, gh, g1 - g0, MAT.glass, { glass: true, noRay: true }); }
       const nm = Math.max(1, Math.round((g1 - g0) / 1.3)), fb = (c, y, w_, h_, d_) => axis === 'x' ? sbox(c, y, fixed, w_, h_, d_, MAT.frame, false) : sbox(fixed, y, c, d_, h_, w_, MAT.frame, false);
-      for (let i = 0; i <= nm; i++) fb(g0 + (g1 - g0) * i / nm, 1, .06, 1.3, .14);
-      fb((g0 + g1) / 2, .96, g1 - g0 + .1, .06, .4); fb((g0 + g1) / 2, 2.28, g1 - g0, .05, .14);
+      for (let i = 0; i <= nm; i++) fb(g0 + (g1 - g0) * i / nm, lo, .06, gh, .14);
+      fb((g0 + g1) / 2, lo - .04, g1 - g0 + .1, .06, .4); fb((g0 + g1) / 2, hi - .02, g1 - g0, .05, .14);
     } else {
       seg(g0, g1, g.h || (g.door && g.door.style && g.door.h) || 2.5, H);
       if (mat === MAT.wall || mat === MAT.facade) { const hh = g.h || 2.5; for (const e of [g0, g1]) { if (axis === 'x') sbox(e, 0, fixed, .07, hh, .36, MAT.frame, false); else sbox(fixed, 0, e, .36, hh, .07, MAT.frame, false); } if (axis === 'x') sbox((g0 + g1) / 2, hh - .06, fixed, g1 - g0 + .14, .08, .36, MAT.frame, false); else sbox(fixed, hh - .06, (g0 + g1) / 2, .36, .08, g1 - g0 + .14, MAT.frame, false); }

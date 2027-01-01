@@ -15,6 +15,12 @@ SHOP_TYPES.supermarket = { names: ['BEH'], col: BEH.blue, cash: [400, 1400], ite
   ['Crackers', 3, 'eat', 4], ['Fruit cup', 3, 'eat', 5], ['Yogurt', 2, 'eat', 4], ['Bagged pretzels', 3, 'eat', 3], ['Peanut butter crackers', 2, 'eat', 4],
   ['Bottled water', 1, 'food', 'water'], ['Fizz cola', 2, 'food', 'soda'], ['Orange juice', 4, 'food', 'water'], ['Energy drink', 3, 'food', 'coffee'], ['Iced coffee', 3, 'food', 'coffee']] };
 
+/* what the supermarket and the bank are clad in; in MAT so that their far-away versions can use the same */
+function landmarkMats() {
+  if (MAT.behW) return; MAT.behW = new THREE.MeshStandardMaterial({ color: 0xeef0ee, roughness: .55, metalness: .1 }); MAT.behB = new THREE.MeshStandardMaterial({ color: 0x1f4fa8, roughness: .5 }); MAT.bankStone = new THREE.MeshStandardMaterial({ color: 0xd9d2c0, roughness: .8 });
+}
+{ const _k = lodMatKey, _m = lodMat; lodMatKey = function (m) { landmarkMats(); return _k(m); }; lodMat = function (k) { landmarkMats(); return _m(k); }; }
+
 /* stock painted on canvas: rows of packaging, different per category */
 const _behTex = {};
 function behStockTex(kind) {
@@ -67,13 +73,21 @@ function behCart(x, z, ry) { const wire = MAT.chrome || MAT.steel, c = Math.cos(
 
 function behStore(bx, bz, rec) {
   const x0 = bx - 25, x1 = bx + 25, z0 = bz - 33, z1 = bz + 7, cx = bx;
-  const shop = makeShop('supermarket', x0, z0, x1, z1, 's', rec, { name: 'BEH', noShelves: true, noCounter: true, floor: MAT.tile, upper: 4.5 });
+  landmarkMats(); const white = MAT.behW, blueM = MAT.behB;
+  const shop = makeShop('supermarket', x0, z0, x1, z1, 's', rec, { name: 'BEH', noShelves: true, noCounter: true, floor: MAT.tile, upper: 2.6, upperMat: white, front: white, awning: blueM, noSign: true, /* a wide glass front: you can see the aisles from the street */
+    windows: [-21.5, -16, -10.5, -5, 5, 10.5, 16, 21.5].map(x => ({ c: cx + x, w: 4.6, win: true, lo: .35, hi: 2.85 })) });
   shop.super = true; BEH.shops.push(shop);
-  /* the big blue sign and canopy outside */
-  sign('BEH', cx, H + 2.2, z0 - .3, Math.PI, 9, 2.6, BEH.blue, '#ffffff'); sbox(cx, H + .2, z0 - .25, 50.4, .4, .3, MAT.blue || MAT.navy, false);
-  sign('FRESH · PHARMACY · BAKERY', cx + 15, H + 1.2, z0 - .3, Math.PI, 7, .7, BEH.dark, '#ffffff');
+  /* a building of its own: one storey, white cladding with a blue band, a tall blue entrance with the name over the doors, a flat roof with its machinery */
+  if (typeof roofCap === 'function') { const q = () => roofCap(cx, H + 2.6, (z0 + z1) / 2, 50.4, 40.4, 0, 4, 'full'); typeof bbQuiet === 'function' ? bbQuiet(q) : q(); }
+  sbox(cx, H + .25, z0 - .26, 50.5, .5, .14, blueM, false); for (const s of [-1, 1]) sbox(cx + s * 25.26, H + .25, (z0 + z1) / 2, .14, .5, 40.5, blueM, false);
+  sbox(cx, H + .1, z0 - 1.1, 15, 4.9, 1.9, blueM, false); sbox(cx, H + 5, z0 - 1.1, 15.3, .18, 2.2, white, false); for (const s of [-1, 1]) sbox(cx + s * 7.1, 0, z0 - 1.5, .8, H + .1, .8, white, true);
+  sign('BEH', cx, H + 3.1, z0 - 2.07, Math.PI, 11, 3, BEH.blue, '#ffffff'); sign('SUPERMARKET', cx, H + .95, z0 - 2.07, Math.PI, 9, 1, '#ffffff', BEH.blue);
+  [['FRESH PRODUCE', -19], ['BAKERY', -12], ['PHARMACY', 12], ['MEAT & DELI', 19]].forEach(([t, x]) => sign(t, cx + x, H + 1.65, z0 - .24, Math.PI, 5.4, .8, '#f4f6f6', BEH.blue));
+  sign('OPEN EVERY DAY · 6 AM – MIDNIGHT', cx, 2.82, z0 - .17, Math.PI, 2.6, .24, BEH.dark, '#ffffff');
+  /* the tall sign on the corner, readable from both ends of the street */
+  { const px = x0 - 7, pz = z0 - .6; for (const s of [-.9, .9]) sbox(px, 0, pz + s, .22, 6, .22, MAT.steel, true); sbox(px, 5.2, pz, .34, 3.6, 3.4, blueM, false); for (const s of [-1, 1]) { sign('BEH', px + s * .18, 7.5, pz, s * Math.PI / 2, 3.1, 1.7, BEH.blue, '#ffffff'); sign('SUPERMARKET', px + s * .18, 6, pz, s * Math.PI / 2, 3.1, .7, '#ffffff', BEH.blue); } }
   /* polished floor that catches the lights */
-  BEH.floor = BEH.floor || new THREE.MeshStandardMaterial({ color: 0xeef1f4, roughness: .18, metalness: .05, envMapIntensity: 1.2 }); sbox(cx, .004, (z0 + z1) / 2, 49.6, .01, 39.6, BEH.floor, false, 3); /* just above the shop's own tiles */
+  BEH.floor = BEH.floor || new THREE.MeshStandardMaterial({ color: 0xeef1f4, roughness: .18, metalness: .05, envMapIntensity: 1.2 }); sbox(cx, .03, (z0 + z1) / 2, 49.6, .01, 39.6, BEH.floor, false, 3); /* just above the shop's own tiles */
   /* checkouts by the doors: lanes with belts, a register and a lane light each */
   shop.lanes = [];
   for (let i = 0; i < 6; i++) { if (Math.abs(x0 + 7 + i * 4.4 - cx) < 2.2) continue; const lx = x0 + 7 + i * 4.4, lz = z0 + 6;

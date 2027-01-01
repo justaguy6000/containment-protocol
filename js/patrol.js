@@ -190,13 +190,12 @@ function driverFor(cop) { /* false: an ordinary driver, true: police, 'medic': a
 function driversTick(dt) {
   if (typeof INTERIOR !== 'undefined' && INTERIOR.on) { for (const D of DRIVERS.pool) D.m.g.visible = false; return; }
   DRIVERS.t -= dt; if (DRIVERS.t <= 0) { DRIVERS.t = .3; /* which cars get a driver: the nearest moving ones */
-    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && (V !== PCAR || V.chauf) && !V.flying && !V.crashed && (V.chauf || V.traffic || V.pursuer || V.patrol || V.arrive || V.amb) && V.model && Math.hypot(V.x - px, V.z - pz) < 55).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
+    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && (V !== PCAR || V.chauf) && !V.flying && (!V.crashed || (V.driver && !(typeof AFTER !== 'undefined' && AFTER.dead))) /* a crash doesn't make whoever was driving disappear */ && (V.chauf || V.traffic || V.pursuer || V.patrol || V.arrive || V.amb) && V.model && Math.hypot(V.x - px, V.z - pz) < 55).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
     for (const D of DRIVERS.pool) if (D.V && !want.includes(D.V)) { D.V.driver = null; D.V = null; D.m.g.visible = false; }
-    for (const V of want) if (!V.driver) { const D = driverFor(driverKind(V)); if (D) { D.V = V; V.driver = D; } } }
+    for (const V of want) if (!V.driver) { const D = driverFor(driverKind(V)); if (D) { D.V = V; D.in = null; V.driver = D; } } }
   for (const D of DRIVERS.pool) { const V = D.V; if (!V) continue; if (V.gone || !V.g.parent) { V.driver = null; D.V = null; D.m.g.visible = false; continue; }
-    const e = typeof driverEye === 'function' ? driverEye(V) : { y: 1.3, z: 0 }, c = Math.cos(V.h), s_ = Math.sin(V.h), lx = .37, lz = (e.z || 0) - .05;
-    const roof = typeof vehHeight === 'function' ? vehHeight(V) : 1.45, seat = Math.min(e.y - 1.2, roof - 1.42); /* head kept a hand's width under the roof (it used to poke through on low cars) */
-    D.m.g.position.set(V.x + lx * c + lz * s_, (V.y || 0) + Math.max(-.2, seat), V.z - lx * s_ + lz * c); D.m.g.scale.setScalar(.95); D.m.g.rotation.y = V.h; D.m.g.visible = !!V.near || Math.hypot(V.x - camera.position.x, V.z - camera.position.z) < 30; D.m.mixer.update(dt); }
+    if (D.in !== V) { D.in = V; D.off = seatPose(D.m, V); }
+    D.m.g.visible = !!V.near || Math.hypot(V.x - camera.position.x, V.z - camera.position.z) < 30; seatPlace(D); }
 }
 // ---------- street furniture that a car can take out ----------
 /* the prop instance stays in the unit's instanced batch until it's hit; then it's removed there and a loose copy flies off */

@@ -689,7 +689,7 @@ function downedTick(a, dt) {
   if (Math.random() < dt * .25) painCry(a);
 }
 function damageActor(a, dmg, src) {
-  if (!a.alive) return; a.hp -= dmg;
+  if (!a.alive) return; if (a.team === 'robber' && src !== 'player' && G && G.phase === 'assault' && !raidHelped()) dmg = Math.min(dmg * .4, Math.max(0, a.hp - 6)); /* others can wound them, but not finish the raid for you */ a.hp -= dmg;
   if (a.team !== 'robber' && a.role === 'staff') { a.role = 'defend'; }
   if (a.hp <= 0) {
     a.alive = false; a.deadT = 0; a.moveSpd = 0; if (a.team !== 'civ') dropNpcGun(a); if (src === 'player' && (a.team === 'police' || a.team === 'guard')) G.copKilled = true;
@@ -1638,20 +1638,26 @@ function deploySwat() {
   G.swatDeployed = true; say('Lt. Ortega', 'Tactical team, gear up — we\'re going down the stairs! Move, move!', true, 4); toast('The on-site SWAT team is deploying from the second floor!', 4);
   for (const k of ['ortega', 'swat2', 'swat3', 'swat4', 'swat5', 'swat6']) { const a = NPC[k]; if (a && a.alive && !a.gone) { a.role = 'defend'; a.sit = false; a.pose = null; a.goalY = 0; a.path.length = 0; a.repathT = 0; } }
 }
+const RAID_NEED = 3, raidHelped = () => G.kills >= RAID_NEED; /* gunmen you have to stop yourself */
 function updateAssault(dt) {
   G.aT += dt;
   if (!G.swatDeployed && G.aT >= 16 / Math.max(.6, 1 / D.police)) deploySwat();
   if (G.backupETA != null && !G.backupArrived) { G.backupETA -= dt; if (G.backupETA <= 0) { G.backupArrived = true; arriveBackup(4); say('Dispatch', 'First units on scene! Moving in.', true); } }
   if (G.backup2ETA != null && G.backup2ETA > 0) { G.backup2ETA -= dt; if (G.backup2ETA <= 0) { arriveBackup(4, true); say('Dispatch', 'Tactical team is inside. Push them back!', true); } }
   if (G.waveI < G.waves.length && G.aT >= G.waves[G.waveI]) {
-    const i = G.waveI++; const idx = Math.min(i + 1, 2); const n = [5, 5, 4][i];
+    const i = G.waveI++; const idx = Math.min(i + 1, 2); const n = [5, 5, 4][i] || 4;
     const spawnWave = (V) => { for (let k = 0; k < n; k++) spawnRobber(V.x - 2 + k * 1.1, V.z + 2.4, 'assault'); };
     if (SUVS.length < 3) { const V = suvArrive(SUVS.length); V.onArrive = spawnWave; } else spawnWave(SUVS[idx]);
     toast('More masked gunmen are arriving!', 3); say('Bishop', 'Another vehicle out front — more of them coming in!', true);
   }
   const alive = ACTORS.filter(a => a.team === 'robber' && a.alive && !a.gone && !a.downed).length;
-  if (alive === 0 && G.aT > 5 && !SUVS.some(V => V.state === 'arrive')) { G.waveI = 99; win('win1', 'Every gunman inside the institute is down. Police secure the perimeter as the last SUV is surrounded.'); return; }
-  if (G.aT >= G.winAt) { win('win1', 'You held the line. Police and SWAT flood the building from outside and arrest the remaining gunmen. K-7 never left the vault.'); return; }
+  /* the raid is yours to win: until you have stopped a few of them yourself, the police neither finish it for you nor arrive in time to */
+  if (!raidHelped()) {
+    if (G.winAt - G.aT < 20) G.winAt = G.aT + 50;
+    if (alive === 0 && G.aT > 5 && G.waveI >= G.waves.length && !SUVS.some(V => V.state === 'arrive')) G.waves.push(G.aT + 6);
+    if (G.aT > 45 && !G.raidNag) { G.raidNag = true; say('Whitfield', `${G.name}, they're pushing us back! Get to the vault and help, we can't hold them without you!`, true, 6); setObj('Help defend the virus vault: stop the gunmen yourself. The police can\'t hold them without you.'); }
+  } else if (alive === 0 && G.aT > 5 && !SUVS.some(V => V.state === 'arrive')) { G.waveI = 99; win('win1', 'Every gunman inside the institute is down. Police secure the perimeter as the last SUV is surrounded.'); return; }
+  else if (G.aT >= G.winAt) { win('win1', 'You held the line. Police and SWAT flood the building from outside and arrest the remaining gunmen. K-7 never left the vault.'); return; }
   if (G.backupArrived && G.friendlyDeaths > 0 && !ACTORS.some(a => (a.team === 'police' || a.team === 'guard') && a.alive && !a.gone) && G.kills < 2 && G.aT > 40) {
     say('Dispatch', 'We\'ve lost contact with every unit inside…', true); endGame('lose', { mode: 'dead', reason: 'You left the fighting to backup. They were overrun, and the gunmen walked out with K-7.' }, 3);
   }

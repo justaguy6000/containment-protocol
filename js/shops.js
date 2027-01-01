@@ -26,14 +26,14 @@ function makeShop(type, x0, z0, x1, z1, face, rec, opts) {
   const name = o.name || pick(T.names || ['Shop']), up = o.upper != null ? o.upper : rand(3, 9);
   // shell: storefront glass + automatic door on the street side, solid walls elsewhere
   const door = { double: true, glass: true, auto: true, name, noReader: true, noSign: true };
-  wall('x', z0, x0, x1, [{ c: cx, w: 2.6, door }, { c: cx - w * .3, w: Math.min(4, w * .25), win: true }, { c: cx + w * .3, w: Math.min(4, w * .25), win: true }], MAT.facade);
+  wall('x', z0, x0, x1, [{ c: cx, w: 2.6, door }].concat(o.windows || [{ c: cx - w * .3, w: Math.min(4, w * .25), win: true }, { c: cx + w * .3, w: Math.min(4, w * .25), win: true }]), o.front || MAT.facade);
   wall('x', z1, x0, x1, [], MAT.wall); wall('z', x0, z0, z1, [], MAT.wall); wall('z', x1, z0, z1, [], MAT.wall);
-  sbox(cx, -.1, cz, w, .1, d, o.floor || MAT.tile, false, 2.4); sbox(cx, H - .14, cz, w - .02, .12, d - .02, MAT.ceil, false, 1.2); /* the ceiling sits just under the building block above: their faces used to share y = H and flicker (z-fighting) */
-  sbox(cx, H, cz, w + .4, up, d + .4, pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]), true, 6);
-  if (face === 's' && BUILD_DIST && unitDistrict(BUILD_DIST) !== 'lab' && typeof shopRoofBoard === 'function') shopRoofBoard(cx, H + up, z0, w, d);
+  sbox(cx, -.072, cz, w, .1, d, o.floor || MAT.tile, false, 2.4); /* its top just above the pavement slab the block stands on (it used to be under it: paving stones indoors) */ sbox(cx, H - .14, cz, w - .02, .12, d - .02, MAT.ceil, false, 1.2); /* the ceiling sits just under the building block above: their faces used to share y = H and flicker (z-fighting) */
+  sbox(cx, H, cz, w + .4, up, d + .4, o.upperMat || pick([MAT.f1, MAT.f2, MAT.f4, MAT.f6]), true, 6);
+  if (!o.upperMat && face === 's' && BUILD_DIST && unitDistrict(BUILD_DIST) !== 'lab' && typeof shopRoofBoard === 'function') shopRoofBoard(cx, H + up, z0, w, d);
   ceilingLights(x0 + .5, z0 + .5, x1 - .5, z1 - .5, 4);
-  sign(name.toUpperCase(), cx, H + .55, z0 - .25, Math.PI, Math.min(w - 1, 7), .7, T.col || '#13202b', '#ffffff');
-  sbox(cx, H - .02, z0 - 1.4, w, .12, 2.6, MAT.dark, false); // awning
+  if (!o.noSign) sign(name.toUpperCase(), cx, H + .55, z0 - .25, Math.PI, Math.min(w - 1, 7), .7, T.col || '#13202b', '#ffffff');
+  sbox(cx, H - .02, z0 - 1.4, w, .12, 2.6, o.awning || MAT.dark, false); // awning
   MAPR.push([x0, z0, x1, z1, '#8a7a6a']);
   // interior
   const back = z1 - 1.2, counterZ = z1 - 3.2, regX = x0 + Math.min(4, w * .3);
@@ -133,7 +133,7 @@ function robTick(dt) {
 // ---------- services in the Civic District ----------
 const SERVICE_LABEL = { gunstore: 'Liberty Arms — gun counter (+20%)', pawn: 'Lucky Pawn — sell your stuff', rental: 'DriveEasy Rentals — rent a car', police: 'Police front desk', hospital: 'Mercy General — reception', clothing: 'Clothing counter' };
 const SERVICES = {
-  gunstore(s) { if (WANTED.hot && !isDisguised()) { toast('"I don\'t sell to people on the news." The clerk reaches for the phone.', 3); crime(2, 'attempted illegal gun purchase'); return; } G.shopMul = 1.2; openArmory(); },
+  gunstore(s) { /* sells to anyone, wanted or not */ G.shopMul = 1.2; openArmory(); },
   pawn(s) {
     const offers = INV.slots.map((it, i) => it ? [i, it, Math.round(it.t === 'loot' ? it.value * rand(.45, .6) : it.t === 'gun' ? WMAP[it.id].price * .4 : it.t === 'armor' ? AMAP[it.id].price * .35 : it.t === 'helmet' ? HMAP[it.id].price * .35 : 5)] : null).filter(Boolean);
     const opts = offers.map(([i, it, v]) => [`Sell ${itemName(it)} — ${money(v)}`, () => { INV.slots[i] = null; G.money += v; AU.ok(); SERVICES.pawn(s); }]); opts.push(['Nothing today.', closeUI]);

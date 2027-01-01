@@ -18,7 +18,7 @@ const AMB_CYCLE = 39, AMB_CELL = { cols: 32, rows: 16, w: 64, h: 128, frames: 6,
 const AMB_D = 'downtown';
 /* the districts with crowds: downtown, and the Helix District's streets around the institute */
 function ambSpecs() { return [
-  { dk: 'downtown', xr: NEW_LINES, zr: NEW_LINES, a: DISTRICTS.downtown.x0 + 4, b: 902, cars: 2300, peds: 4300, blocks: blockCenters(DISTRICTS.downtown), sig: () => true, x0: 390, x1: 940, z0: 390, z1: 940 },
+  { dk: 'downtown', xr: NEW_LINES, zr: NEW_LINES, a: DISTRICTS.downtown.x0 + 4, b: 902, cars: 2300, ease: .5 /* half as many as would fill the streets: busy, not clogged */, peds: 4300, blocks: blockCenters(DISTRICTS.downtown), sig: () => true, x0: 390, x1: 940, z0: 390, z1: 940 },
   { dk: 'lab', xr: ROADS, zr: ROADS, a: -322, b: 322, cars: 1900, peds: 3400, blocks: BLOCKS.flatMap(x => BLOCKS.map(z => [x, z])).filter(([x, z]) => !(x === 0 && z === 0)), sig: (x, z) => Math.abs(x) < 300 && Math.abs(z) < 300, lab: true, x0: -390, x1: 390, z0: -390, z1: 390 },
 ]; }
 const _am4 = new THREE.Matrix4(), _afr = new THREE.Frustum(), _apm = new THREE.Matrix4(), _asp = new THREE.Sphere(), _ac = new THREE.Color();
@@ -87,7 +87,7 @@ function ambBuild() {
   const pickModel = () => { let r = Math.random() * wsum; for (const n of AMB_MODELS) { if (!AMB.lod[n + '_l1']) continue; r -= AMB_WEIGHT[n]; if (r <= 0) return n; } return 'fairheaven'; };
   AMB.cars = []; const per = {};
   if (wsum > 0) for (const L of loops) {
-    const n = Math.min(Math.floor(L.len / 7.2), Math.round(L.D.cars * k * L.len / (L.D.lenSum || (L.D.lenSum = lenOf(L.D))))), step = L.len / Math.max(1, n);
+    const n = Math.round(Math.min(Math.floor(L.len / 7.2), Math.round(L.D.cars * k * L.len / (L.D.lenSum || (L.D.lenSum = lenOf(L.D))))) * (L.D.ease || 1)), step = L.len / Math.max(1, n);
     for (let i = 0; i < n; i++) {
       const model = pickModel(), M = AMB.lod[model + '_l1'], hex = model === 'taxi' || model === 'cop' ? null : pick(AMB_PAINT);
       const car = { L, s: i * step, v: rand(4, 9), v0: rand(10.5, 13.5), len: M.len, wid: M.wid, model, hex, col: null, x: 0, z: 0, h: 0, V: null, crashed: false, dead: false };

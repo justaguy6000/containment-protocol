@@ -95,9 +95,10 @@ function medicTick(dt) {
 // ---------- the taxi ----------
 const CAB = { on: null, ride: false, mine: null };
 const cabFare = m => Math.round(6 + m * .035);
-const cabBusy = () => WANTED.hot || ['suv', 'assault', 'escape', 'chase', 'jam', 'safehouse', 'raid', 'manhunt'].includes(G.phase);
+/* they come even with police about, up to three stars; not at four or more, nor in the middle of chasing the getaway car */
+const cabBusy = () => WANTED.stars >= 4 || ['escape', 'chase', 'jam', 'safehouse', 'raid'].includes(G.phase);
 function callTaxi() {
-  if (CAB.on) { toast('Your taxi is already on its way.', 2); return; } if (cabBusy()) { say('City Cab', 'Sorry, we don\'t pick up near police activity.', true, 3); return; } if (G.money < 10) { toast('You need at least $10 for a taxi.', 2.5); return; }
+  if (CAB.on) { toast('Your taxi is already on its way.', 2); return; } if (cabBusy()) { say('City Cab', WANTED.stars >= 4 ? 'Your face is all over the news. No driver will take you.' : 'Sorry, no cars can get through to you right now.', true, 3); return; } if (G.money < 10) { toast('You need at least $10 for a taxi.', 2.5); return; }
   const p = playerWorldPos(); if (p[0] > 940 || p[1] > 940 || p[0] < -390 || p[1] < -390) { toast('No taxis out here. Go back into the city.', 3); return; }
   CAB.on = { st: 'come', t: 0, D: chauffeur('sedan', 'taxi', p[0], p[1]), to: null }; say('City Cab', 'Your taxi is on its way. Meet it at the curb.', true, 3);
 }
@@ -178,6 +179,8 @@ function phoneClick(e) {
   if (k === 'medic') { closeUI(); return callMedic(); } if (k === 'cab') { closeUI(); return callTaxi(); } if (k === 'cabx') { if (CAB.on && !CAB.ride) { chaufLeave(CAB.on.D); CAB.on = null; } return drawPhone(); } if (k === 'cabgo' && PHONE.pick) return cabGo(PHONE.pick.x, PHONE.pick.z, PHONE.pick.name);
 }
 { const _om = objectiveMarks; objectiveMarks = function () { const m = _om(); if (phoneDead()) return m; if (PHONE.garage && !GARAGE.owned && !m.some(q => q[2] === 'Lot for sale')) m.push([GARAGE.x, GARAGE.z - 36, 'Garage for sale']); if (CAB.on && !CAB.ride) m.push([CAB.on.D.V.x, CAB.on.D.V.z, 'Taxi']); if (CAB.ride && CAB.on.to) m.push([CAB.on.to.x, CAB.on.to.z, CAB.on.to.name]); if (MEDIC.on) m.push([MEDIC.on.D.V.x, MEDIC.on.D.V.z, 'Ambulance']); return m; }; }
+/* E beside your waiting taxi gets you in too, rather than dragging its driver out */
+addEventListener('keydown', e => { if (e.code === 'KeyE' && !e.repeat && G && !G.ended && !G.paused && !G.ui && cabNear()) { e.stopImmediatePropagation(); e.preventDefault(); cabIn(); } }, true);
 addEventListener('keydown', e => {
   if (!G || G.ended || e.repeat || G.paused || (e.target && e.target.tagName === 'INPUT')) return;
   if (e.code === 'KeyJ') { if (G.ui === 'phone') closeUI(); else if (!G.ui) openPhone(CAB.ride ? 'taximap' : 'home'); return; }
@@ -185,4 +188,4 @@ addEventListener('keydown', e => {
 });
 { const _jt = jobsTick; jobsTick = function (dt) { _jt(dt); if (!G || G.ended) return; dt = Math.min(dt, .05); if (phoneDead()) { if (CAB.ride) cabOut('lost'); if (CAB.on) { chaufGone(CAB.on.D); CAB.on = null; } if (MEDIC.on) { if (MEDIC.on.a && !MEDIC.on.a.gone) removeActor(MEDIC.on.a); chaufGone(MEDIC.on.D); MEDIC.on = null; } return; }
     gotoTick(); medicTick(dt); cabTick(dt); for (let i = CHAUF_OUT.length - 1; i >= 0; i--) { const D = CHAUF_OUT[i]; if (D.V === PCAR || D.V.gone) { CHAUF_OUT.splice(i, 1); continue; } D.outT += dt; chaufTick(D, dt, 15); const p = playerXZ(); if (Math.hypot(D.V.x - p[0], D.V.z - p[1]) > 130 || D.outT > 60) { chaufGone(D); CHAUF_OUT.splice(i, 1); } }
-    const near = !G.ui && cabNear(); let h = $('cabhint'); if (near && !h) { h = document.createElement('div'); h.id = 'cabhint'; h.innerHTML = '<kbd>T</kbd> Get in the back'; document.body.appendChild(h); } if (h) h.hidden = !near; }; }
+    const near = !G.ui && cabNear(); let h = $('cabhint'); if (near && !h) { h = document.createElement('div'); h.id = 'cabhint'; h.innerHTML = '<kbd>T</kbd> or <kbd>E</kbd> Get in the back'; document.body.appendChild(h); } if (h) h.hidden = !near; }; }

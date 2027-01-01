@@ -24,7 +24,13 @@ function depotLotStart(k, swat) {
     if (s) { s.taken = true; hideTagged(s); for (const b of s.cols) b.off = true; STATIC_CARS.splice(STATIC_CARS.indexOf(s), 1); return [s.x, s.z]; } }
   return [x, z];
 }
-function lotRoute(k, tx, tz) { const [sx, sz] = depotLotStart(k, false), ex = DEPOT_LOTS[k].exit, last = ex.length ? ex[ex.length - 1] : [sx, sz]; return [[sx, sz], ...ex, ...roadRoute(last[0], last[1], tx, tz).slice(1)]; }
+/* cars stay on the street: a call from inside a building ends at the kerb outside it (they used to drive through the walls to your exact position) */
+function kerbFor(x, z) {
+  if (Math.abs(x) < 38 && z > -38 && z < 42) return [clamp(x, -26, 26), 41.4]; /* the institute: out front */
+  const lx = nearestLine(ALL_X, x), lz = nearestLine(ALL_Z, z), dx = x - lx, dz = z - lz, W = 5.4; if (Math.abs(dx) <= W || Math.abs(dz) <= W) return [x, z];
+  return Math.abs(dz) <= Math.abs(dx) ? [x, lz + Math.sign(dz) * W] : [lx + Math.sign(dx) * W, z];
+}
+function lotRoute(k, tx, tz) { [tx, tz] = kerbFor(tx, tz); const [sx, sz] = depotLotStart(k, false), ex = DEPOT_LOTS[k].exit, last = ex.length ? ex[ex.length - 1] : [sx, sz]; return [[sx, sz], ...ex, ...roadRoute(last[0], last[1], tx, tz).slice(1)]; }
 function dispatchRadio(k) { if (G.time - (dispatchRadio.t || -99) < 20) return; dispatchRadio.t = G.time; say('Dispatch', `Units from ${DEPOTS[k].name} are rolling. ETA about ${DISPATCH_DELAY + 20} seconds.`, false, 3.5); }
 const DEPOT_MAX = JSON.parse(JSON.stringify(DEPOTS));
 function depotReset() { for (const k in DEPOTS) Object.assign(DEPOTS[k], { officers: DEPOT_MAX[k].officers, cars: DEPOT_MAX[k].cars, swat: DEPOT_MAX[k].swat, swatCars: DEPOT_MAX[k].swatCars }); }

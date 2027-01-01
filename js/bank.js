@@ -13,9 +13,16 @@ SERVICES.bank = s => dlg('Teller', BANK.heist ? '"Please… please, just take it
   [['"Just looking around."', closeUI], ['"How safe is your vault?"', () => dlg('Teller', '"Three feet of steel and a time lock. Only the manager\'s card opens it after hours. Why do you ask?"', [['"No reason."', closeUI]])], ['Leave.', closeUI]]);
 function bankLot(bx, bz, rec) {
   const x0 = bx - 30, z0 = bz - 33, x1 = bx + 30, z1 = bz - 4;
-  const s = makeShop(null, x0, z0, x1, z1, 's', rec, { name: 'FIRST CITY BANK', svc: 'bank', noShelves: true, floor: (typeof IM !== 'undefined' && IM && IM.marble) || MAT.tile, upper: 16 }); BANK.s = s; s.bank = true;
+  landmarkMats(); const st = MAT.bankStone, gold = BANK.trim || (BANK.trim = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: .8, roughness: .35 }));
+  const s = makeShop(null, x0, z0, x1, z1, 's', rec, { name: 'FIRST CITY BANK', svc: 'bank', noShelves: true, floor: (typeof IM !== 'undefined' && IM && IM.marble) || MAT.tile, upper: 5.4, upperMat: st, front: st, awning: st, noSign: true, windows: [-24, -17, -10, 10, 17, 24].map(x => ({ c: bx + x, w: 3.2, win: true, lo: .9, hi: 2.9 })) }); BANK.s = s; s.bank = true;
   building(bx - 33, bz - 2, bx + 33, bz + 33, rand(22, 34), MAT.f2 || MAT.f1);
-  sign('FIRST CITY BANK', bx, 5.6, z0 - .3, Math.PI, 12, 1.2, '#0f2a4a', '#e8d9a8');
+  /* a proper bank front: pale stone, a row of tall columns under a triangular gable, the name in gold, and a clock */
+  const pz = z0 - 2.1, top = H + 2.6; for (const x of [-13.5, -8.3, -3.6, 3.6, 8.3, 13.5]) { const X = bx + x; sbox(X, 0, pz, 1.5, .5, 1.5, st, false); sgeo(new THREE.CylinderGeometry(.5, .6, top - 1, 18), st, X, .5 + (top - 1) / 2, pz); sbox(X, top - .5, pz, 1.5, .5, 1.5, st, false); solid(X - .6, 0, pz - .6, X + .6, top, pz + .6); }
+  sbox(bx, top, pz + .55, 30.5, 1.7, 2.9, st, false); sbox(bx, top + 1.7, pz + .5, 31.3, .22, 3.3, st, false);
+  { const g = new THREE.Shape(); g.moveTo(-15.6, 0); g.lineTo(15.6, 0); g.lineTo(0, 4); g.lineTo(-15.6, 0); const G3 = new THREE.ExtrudeGeometry(g, { depth: 2.8, bevelEnabled: false }); sgeo(G3, st, bx, top + 1.92, pz - .8, 0, 0, 0); G3.dispose(); }
+  for (const e of [-1, 1]) sgeo(new THREE.BoxGeometry(16.2, .16, .2), gold, bx + e * 7.8, top + 3.9, pz - .84, 0, 0, -e * Math.atan2(4, 15.6));
+  sign('FIRST CITY BANK', bx, top + .85, pz - .92, Math.PI, 17, 1.25, '#0f2a4a', '#f0d68a'); sign('EST. 1904', bx, top + 2.55, pz - .84, Math.PI, 3, .5, '#d9d2c0', '#4a4030');
+  for (const e of [-1, 1]) sign('BANK', bx + e * 21.5, H + 2.2, z0 - .24, Math.PI, 5, 1.3, '#0f2a4a', '#f0d68a');
   /* teller counter: polished stone, a glass screen, three windows */
   const tz = z0 + 12; sbox(bx - 6, 0, tz, 22, 1.08, .8, MAT.granite || MAT.dark, { cover: true }); sbox(bx - 6, 1.08, tz, 22, 1.2, .04, MAT.glass, { glass: true });
   for (let i = 0; i < 3; i++) { sign('TELLER ' + (i + 1), bx - 13 + i * 7, 2.55, tz - .03, Math.PI, 1.8, .3, '#0f2a4a', '#ffffff'); }
