@@ -77,8 +77,8 @@ const FXAAShader = {
 /* contact shadows within about a metre (it searched 10 m, which put dark smears on towers and halos round lamps). The pass redraws the scene
    with one plain material, where every leaf card is a solid sheet: see-through things are left out of it. It also used to visit and store
    all ~20,000 objects every frame to do that; now a short list, refreshed once a second */
-function ssaoTune(s) { s.kernelRadius = 1.1; s.minDistance = .00004; s.maxDistance = .0011; let list = [], t = 0;
-  s.overrideVisibility = () => { const n = performance.now(); if (n - t > 1000 || !list.length) { t = n; list = []; scene.traverse(o => { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && m.alphaTest > 0 && !m.transparent && typeof matDef === 'function') matDef(m, 'CUTOUT_A', ''); /* wet.js reads the alpha */ if (o.isPoints || o.isLine || o.isSprite || (m && (m.alphaTest > 0 || m.transparent || m.depthWrite === false))) list.push(o); }); } for (const o of list) { o._ssv = o.visible; o.visible = false; } };
+function ssaoTune(s) { s.kernelRadius = 1.1; s.minDistance = .00004; s.maxDistance = .0011; let list = [], t = 0, of = null;
+  s.overrideVisibility = () => { const n = performance.now(); if (n - t > 1000 || !list.length || of !== s.scene) { t = n; of = s.scene; /* the cutscenes have scenes of their own */ list = []; of.traverse(o => { if (o.userData.noAO) { list.push(o); return; } const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && m.alphaTest > 0 && !m.transparent && typeof matDef === 'function') matDef(m, 'CUTOUT_A', ''); /* wet.js reads the alpha */ if (o.isPoints || o.isLine || o.isSprite || (m && (m.alphaTest > 0 || m.transparent || m.depthWrite === false))) list.push(o); }); } for (const o of list) { o._ssv = o.visible; o.visible = false; } };
   s.restoreVisibility = () => { for (const o of list) o.visible = o._ssv; }; }
 
 // ---------- surface variation ----------

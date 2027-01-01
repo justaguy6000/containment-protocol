@@ -152,7 +152,7 @@ function updateCut(dt) {
   // particles
   for (let i = CUT.parts.length - 1; i >= 0; i--) {
     const p = CUT.parts[i]; p.t += D; const u = p.t / p.life;
-    if (u >= 1) { CUT.scene.remove(p.s || p.mesh); CUT.parts.splice(i, 1); continue; }
+    if (u >= 1) { const q = p.s || p.mesh; if (q.parent) q.parent.remove(q); CUT.parts.splice(i, 1); continue; }
     p.vy -= (p.gravity || 0) * D; const dr = Math.pow(p.drag || 1, D * 60); p.vx *= dr; p.vy *= dr; p.vz *= dr;
     const o = p.s || p.mesh; o.position.x += p.vx * D; o.position.y += p.vy * D; o.position.z += p.vz * D;
     if (p.mesh) { if (o.position.y < .1) { o.position.y = .1; p.vy *= -.25; p.vx *= .6; p.vz *= .6; p.spinX *= .5; } o.rotation.x += p.spinX * D; o.rotation.z += p.spinZ * D; }

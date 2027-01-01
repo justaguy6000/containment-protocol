@@ -291,6 +291,12 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Sprint: `SPRINT` (2.43 × walking, was 1.62), `stamDrain` / 1.5; the player now moves in 20 cm steps so a slow frame can't pass through walls.
 - Test `after2.js`; views cpDesk, cpGate, cpWall, cpCars, cpFallen, cpCart.
 
+## 6g. Buildings, truck-bomb scene, settings (2026-12-31, evening)
+- **js/facade.js:** `sbox` with a window material (`mat.userData.fac`, grids in `FACADE`) fits whole windows to every wall and never puts them on top; `roofCap` adds deck, parapet, cornice, AC, vents, stair house, skylight, tank. `FAC.roof`: 'deck' inside `building()` (it makes its own), 'full' elsewhere, 'deck' for the far skyline. Same number of random draws as before (test checks it).
+- **js/bomb.js:** wraps the cutscene. `semiWheels` splits the wheels out of the truck model; `bombThrow`/`bombFlyTick` throw cars when the shock wave reaches them; `bombPuff` smoke (capped: 220 on Low, 620 above); `BOMB.k` = 2.5.
+- **Video settings are a draft** (`ODRAFT`, `draftSet`) applied by Save (`saveOptions`).
+- Test `look.js`; views roofSt, roofDt, roofShop, cut12.9, cut16.7, cut18.5, cut24.
+
 ## 7. Latest session log (2026-12-31): full review, bug fixes, optimisation, visuals
 
 **Bugs fixed**

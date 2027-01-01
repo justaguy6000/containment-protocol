@@ -43,19 +43,28 @@ const CONTROLS = [
 function setupOptions() {
   if ($('opts')) return;
   const el = document.createElement('div'); el.id = 'opts'; el.hidden = true;
-  el.innerHTML = `<div class="ocard"><div class="otabs"><button data-t="video">Video Settings</button><button data-t="controls">Controls</button></div><div id="obody"></div><p id="otip"></p><button id="odone">Done</button></div>`;
+  el.innerHTML = `<div class="ocard"><div class="otabs"><button data-t="video">Video Settings</button><button data-t="controls">Controls</button></div><div id="obody"></div><p id="otip"></p><div class="obtns"><button id="ocancel">Cancel</button><button id="odone">Save &amp; apply</button></div></div><div id="obusy" hidden><div>Applying your settings…</div></div>`;
   document.body.appendChild(el);
-  el.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) { drawOptions(t.dataset.t); return; } if (e.target.id === 'odone') closeOptions(); });
+  el.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) { drawOptions(t.dataset.t); return; } if (e.target.id === 'odone') saveOptions(); if (e.target.id === 'ocancel') closeOptions(); });
   addEventListener('keydown', e => { if (!el.hidden && e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeOptions(); } }, true);
   for (const id of ['optsbtn', 'optsbtn2']) if ($(id)) $(id).onclick = () => openOptions('video');
   for (const id of ['ctrlbtn', 'ctrlbtn2']) if ($(id)) $(id).onclick = () => openOptions('controls');
 }
-function openOptions(tab) { setupOptions(); $('opts').hidden = false; drawOptions(tab || 'video'); if (document.pointerLockElement) document.exitPointerLock(); if (G && !G.ended) { G.paused = true; } }
-function closeOptions() { $('opts').hidden = true; if (G && !G.ended && $('pause')) $('pause').hidden = false; }
+/* nothing changes until you save: the switches write to a draft */
+let ODRAFT = {};
+const oval = k => k in ODRAFT ? ODRAFT[k] : k === 'graphics' ? (QUALITY.cur || VIDEO[k]) : VIDEO[k];
+function draftSet(k, v) { const was = k === 'graphics' ? (QUALITY.cur || VIDEO[k]) : VIDEO[k]; if (v === was) delete ODRAFT[k]; else ODRAFT[k] = v; const n = Object.keys(ODRAFT).length, b = $('odone'); if (b) b.textContent = n ? `Save & apply (${n} change${n > 1 ? 's' : ''})` : 'Done'; if ($('ocancel')) $('ocancel').hidden = !n; }
+function saveOptions() {
+  const D = ODRAFT, ks = Object.keys(D); ODRAFT = {}; if (!ks.length) { closeOptions(); return; }
+  const go = () => { try { for (const k of ks) if (k !== 'graphics') VIDEO[k] = D[k]; if ('graphics' in D) setVideo('graphics', D.graphics); else { saveVideo(); applyVideo(); if (['shadows', 'reflect'].some(k => k in D)) setQuality(QUALITY.cur); } } finally { $('obusy').hidden = true; closeOptions(); } };
+  $('obusy').hidden = false; requestAnimationFrame(() => setTimeout(go, 30)); /* the note is on screen before the work starts */
+}
+function openOptions(tab) { setupOptions(); ODRAFT = {}; draftSet('', undefined); $('opts').hidden = false; drawOptions(tab || 'video'); if (document.pointerLockElement) document.exitPointerLock(); if (G && !G.ended) { G.paused = true; } }
+function closeOptions() { ODRAFT = {}; $('opts').hidden = true; if (G && !G.ended && $('pause')) $('pause').hidden = false; }
 function optLabel(o) {
-  const [k, name, kind, spec] = o, v = VIDEO[k];
+  const [k, name, kind, spec] = o, v = oval(k);
   if (kind === 'toggle') return `${name}: ${v ? 'ON' : 'OFF'}`;
-  if (kind === 'cycle') { const cur = k === 'graphics' ? (QUALITY.cur || v) : v; const e = spec.find(x => x[0] === cur) || spec[0]; return `${name}: ${e[1]}`; }
+  if (kind === 'cycle') { const cur = v; const e = spec.find(x => x[0] === cur) || spec[0]; return `${name}: ${e[1]}`; }
   if (k === 'render' || k === 'sim') return `${name}: ${v} chunks`;
   if (k === 'entity') return `${name}: ${v}%`;
   if (k === 'carDetail') return `${name}: ${v} m`;
@@ -77,11 +86,11 @@ function drawOptions(tab) {
   for (const o of VOPTS) {
     const [k, , kind, spec, tip] = o; let w;
     if (kind === 'slider') {
-      w = document.createElement('label'); w.className = 'vsl'; const sp = document.createElement('span'); const r = document.createElement('input'); r.type = 'range'; r.min = spec[0]; r.max = spec[1]; r.step = spec[2]; r.value = VIDEO[k];
-      sp.textContent = optLabel(o); r.oninput = () => { setVideo(k, +r.value); sp.textContent = optLabel(o); }; w.append(r, sp);
+      w = document.createElement('label'); w.className = 'vsl'; const sp = document.createElement('span'); const r = document.createElement('input'); r.type = 'range'; r.min = spec[0]; r.max = spec[1]; r.step = spec[2]; r.value = oval(k);
+      sp.textContent = optLabel(o); r.oninput = () => { draftSet(k, +r.value); sp.textContent = optLabel(o); }; w.append(r, sp);
     } else {
       w = document.createElement('button'); w.className = 'vbtn'; w.textContent = optLabel(o);
-      w.onclick = () => { if (kind === 'toggle') setVideo(k, !VIDEO[k]); else { const cur = k === 'graphics' ? (QUALITY.cur || VIDEO[k]) : VIDEO[k]; const i = spec.findIndex(x => x[0] === cur); setVideo(k, spec[(i + 1) % spec.length][0]); } w.textContent = optLabel(o); };
+      w.onclick = () => { if (kind === 'toggle') draftSet(k, !oval(k)); else { const cur = oval(k); const i = spec.findIndex(x => x[0] === cur); draftSet(k, spec[(i + 1) % spec.length][0]); } w.textContent = optLabel(o); };
     }
     w.onmouseenter = () => { $('otip').textContent = tip; }; body.appendChild(w);
   }

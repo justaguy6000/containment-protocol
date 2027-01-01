@@ -162,7 +162,8 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 #opts .vsl span{pointer-events:none}
 #opts .vsl{background:linear-gradient(#2a3036,#22282d)}
 #opts #otip{min-height:38px;color:#9aa6b0;font-size:13px;margin:10px 2px}
-#opts #odone{width:100%;padding:10px;background:#f2c230;border:0;border-radius:6px;font:700 16px Barlow,Arial;cursor:pointer}
+#opts .obtns{display:flex;gap:8px}#opts #ocancel{flex:0 0 130px;padding:10px;background:#2a3036;color:#f1f3f5;border:1px solid #444c55;border-radius:6px;font:600 15px Barlow,Arial;cursor:pointer}#opts #ocancel[hidden]{display:none}#opts #obusy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,10,12,.82);font:700 24px Barlow,Arial;color:#f2c230}#opts #obusy[hidden]{display:none}
+#opts #odone{flex:1;width:100%;padding:10px;background:#f2c230;border:0;border-radius:6px;font:700 16px Barlow,Arial;cursor:pointer}
 #opts .ctl{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}#opts .ctl h4{grid-column:1/-1;margin:10px 0 2px;color:#f2c230;font:700 15px Barlow,Arial;text-transform:uppercase;letter-spacing:.06em}
 #opts .ctl div{display:flex;gap:10px;align-items:center;font-size:14px}#opts .ctl kbd{min-width:92px;text-align:center;background:#262c32;border:1px solid #3d454d;border-bottom-width:3px;border-radius:5px;padding:3px 6px;font:600 13px Barlow,Arial;color:#fff}
 #dbg{position:fixed;left:6px;top:6px;z-index:55;margin:0;padding:6px 8px;background:rgba(0,0,0,.45);color:#f4f4f4;font:13px/1.35 Consolas,monospace;pointer-events:none;white-space:pre}
@@ -293,6 +294,7 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 <script src="js/gas.js"></script>
 <script src="js/talk.js"></script>
 <script src="js/options.js"></script>
+<script src="js/facade.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/game.js"></script>
 <script src="js/streetlife.js"></script>
@@ -307,6 +309,7 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 <script src="js/wincut.js"></script>
 <script src="js/highway.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/bomb.js"></script>
 <script src="js/wet.js"></script>
 <script src="js/cast.js"></script>
 <script src="js/after2.js"></script>
