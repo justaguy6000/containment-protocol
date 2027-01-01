@@ -20,6 +20,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   /* every named place can be reached from every other by street, in lanes */
   let bad=0; for(const a of PLACES) for(const b of PLACES) if(a!==b){ const r=streetRoute(a[0],a[1],b[0],b[1]), e=r[r.length-1]; if(r.some(q=>!Number.isFinite(q[0]+q[1]))||Math.hypot(e[0]-b[0],e[1]-b[1])>32) { bad++; if(bad<4) log('bad '+a[2]+' > '+b[2]+' '+JSON.stringify(r)); } } ok(!bad,'routes between places, bad '+bad);
   drawMini(); drawBigMap(); openPhone('map'); closeUI(); AFTER.phase='mission'; openPhone('jobs'); ok(/No service/.test($('phbd').textContent),'no service in the Aftermath'); closeUI(); AFTER.phase=null;
+  { const nm=k=>{ const D=driverFor(k); return D&&D.m.name||''; }; const a=nm(false), b=nm('medic'), c=nm(true); log('drivers '+[a,b,c]); ok(!/Medical|Police/.test(a)&&!/Police/.test(b),'drivers dressed for the job'); ok(driverKind({type:'sedan',amb:{},traffic:true})===false&&driverKind({type:'sedan',hudName:'Taxi'})===false&&driverKind({type:'van',hudName:'Ambulance'})==='medic'&&driverKind({type:'sedan',patrol:true})===true,'right driver for each car'); }
   log('DONE');
  }catch(e){console.log('ERR '+String(e.stack).split('\n').slice(0,6).join(' | '))} };
 setTimeout(__go,500);

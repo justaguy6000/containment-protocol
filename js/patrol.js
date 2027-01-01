@@ -179,10 +179,11 @@ function carHitsPeople() {
 function streetTick(dt) { signalsTick(dt); patrolTick(dt); recklessTick(dt); vehiclesHitPlayer(); carHitsPeople(); vehicleSeparation(dt); knockedTick(dt); driversTick(dt); }
 // ---------- someone behind the wheel: a small pool of seated people, moved into the nearest moving cars ----------
 const DRIVERS = { pool: [], t: 0 };
-function driverFor(cop) {
-  let D = DRIVERS.pool.find(d => !d.V && d.cop === cop); if (D) return D; if (DRIVERS.pool.length >= (QUALITY.tier === 'low' ? 8 : 12) || !ASSETS.avatars) return null;
-  const names = Object.keys(ASSETS.avatars).filter(n => !/Police|Swat|Soldier|Military|Security/i.test(n)), copName = Object.keys(ASSETS.avatars).find(n => /Police/i.test(n)); const look = cop ? LOOKS.police : LOOKS.civilian;
-  let m = null; try { m = makeAvatar(cop && copName ? copName : pick(names), Object.assign({}, look, { gun: null })); } catch (e) { return null; }
+const driverKind = V => V.hudName === 'Ambulance' ? 'medic' : !!(V.pursuer || V.patrol || /police|swat|interceptor/.test(V.type));
+function driverFor(cop) { /* false: an ordinary driver, true: police, 'medic': an ambulance crew */
+  let D = DRIVERS.pool.find(d => !d.V && d.cop === cop); if (D) return D; if (DRIVERS.pool.length >= (QUALITY.tier === 'low' ? 8 : 12) || !ASSETS.avatars) return cop === 'medic' ? DRIVERS.pool.find(d => !d.V && !d.cop) || null : null;
+  const medic = cop === 'medic', names = Object.keys(ASSETS.avatars).filter(n => medic ? /^Medical/.test(n) : !/Police|Swat|Soldier|Military|Security|Medical|Chef/i.test(n)), copName = Object.keys(ASSETS.avatars).find(n => /Police/i.test(n)); const look = cop === true ? LOOKS.police : LOOKS.civilian;
+  let m = null; try { m = makeAvatar(cop === true && copName ? copName : pick(names), Object.assign({}, look, { gun: null })); } catch (e) { return null; }
   m.g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } }); setAvState(m, 'sit'); scene.add(m.g); m.g.visible = false;
   D = { m, V: null, cop }; DRIVERS.pool.push(D); return D;
 }
@@ -191,7 +192,7 @@ function driversTick(dt) {
   DRIVERS.t -= dt; if (DRIVERS.t <= 0) { DRIVERS.t = .3; /* which cars get a driver: the nearest moving ones */
     const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && (V !== PCAR || V.chauf) && !V.flying && !V.crashed && (V.chauf || V.traffic || V.pursuer || V.patrol || V.arrive || V.amb) && V.model && Math.hypot(V.x - px, V.z - pz) < 55).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
     for (const D of DRIVERS.pool) if (D.V && !want.includes(D.V)) { D.V.driver = null; D.V = null; D.m.g.visible = false; }
-    for (const V of want) if (!V.driver) { const D = driverFor(!!(V.pursuer || V.patrol || /police|swat|interceptor/.test(V.type))); if (D) { D.V = V; V.driver = D; } } }
+    for (const V of want) if (!V.driver) { const D = driverFor(driverKind(V)); if (D) { D.V = V; V.driver = D; } } }
   for (const D of DRIVERS.pool) { const V = D.V; if (!V) continue; if (V.gone || !V.g.parent) { V.driver = null; D.V = null; D.m.g.visible = false; continue; }
     const e = typeof driverEye === 'function' ? driverEye(V) : { y: 1.3, z: 0 }, c = Math.cos(V.h), s_ = Math.sin(V.h), lx = .37, lz = (e.z || 0) - .05;
     const roof = typeof vehHeight === 'function' ? vehHeight(V) : 1.45, seat = Math.min(e.y - 1.2, roof - 1.42); /* head kept a hand's width under the roof (it used to poke through on low cars) */
