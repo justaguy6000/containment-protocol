@@ -349,3 +349,15 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Don't recreate specific existing games. Off-brand names are fine (BEH, Wiconalds, CFK). Credit all assets; NC licences OK, ND not.
 - Never store the Sketchfab token anywhere. Keep the user's email out of external requests.
 - When asking for approval, put the question in its own final paragraph.
+
+
+## 6h. Moves, hands, arrests, the car radio (js/moves.js, js/drive.js)
+- **Arms** (`ARMS`): two hands + forearms in `vmScene`, one pose function per action (`armsRest/Melee/Jack/Vault/Arrest`), sprung unless `snap`. The old `FIST`/`HANDSUP` are hidden.
+- **Melee** (`MELEE`): click with empty hands / V = jab > cross > kick, B = kick. Hit window 35-58 % of the swing, one hit each. `liveRag` = ragdoll for someone still alive, then up again.
+- **Carjacking** (`JACK`): `carDoor(V)` cuts the driver's door out of the body mesh onto a hinge. Punching a side window twice breaks it and starts the same move with `{smash:true}`.
+- **Climbing**: `tryClimb/climbTick` replaced; walls .6-2.6 m.
+- **Arrest** (`updateArrest` replaced): hands > kneel > cuff (3 s at 1-2 stars, 2 s at 3+) > lift > walk. SPACE fills the yellow ring (.22 a tap, -.35/s); click before they pin you = lunge. None at 6 stars.
+- **Police**: taser = 10 % speed for 3 s (`P.tasedT`); at 3-4 stars they shoot but stop at 10 health (`copFloor`).
+- **Driving** (`DRIVE`): wheel, hands and 4-button radio in `vmScene`, placed by the car's matrix. `MUS.station`: 0 Helix, 1 playlists, 2 One More Lawn. Out of the car it plays on, muffled, within 15 m.
+- `track3.ogg` is made by `tests/tools/song.js`.
+- Tests: `tests/logic/moves.js`; pictures: `mvRest mvJab mvCross mvKick mvVault mvUp mvPin mvJack1-3 mvDrive mvRadio`.

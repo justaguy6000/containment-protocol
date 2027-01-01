@@ -12,7 +12,7 @@ const DJ = { idx: null, buf: null, loading: false, src: null, until: 0, next: 0,
 function djLoad() { if (DJ.loading || DJ.buf || !AU.ctx) return; DJ.loading = true; const again = () => setTimeout(() => { DJ.loading = false; }, 8000);
   fetch('assets/voice/radio.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => fetch('assets/voice/radio.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => AU.ctx.decodeAudioData(b)).then(b => { DJ.idx = j; DJ.buf = b; })).catch(again); }
 /* is a radio playing that you can hear? In the car, or on foot with Music On Foot; not the quiet music inside buildings */
-function djAudible() { return MUS.on && VIDEO.music > 0 && VIDEO.dj !== false && G && !G.ended && !G.paused && musicWanted() && !musicIndoors() && (P.inCar || VIDEO.musicFoot) && ((MUS.el && !MUS.el.paused) || (MUS.frame && MUS.playing)); }
+function djAudible() { return MUS.on && VIDEO.music > 0 && VIDEO.dj !== false && G && !G.ended && !G.paused && musicWanted() && MUS.station !== 2 && !musicIndoors() && (P.inCar || VIDEO.musicFoot) && ((MUS.el && !MUS.el.paused) || (MUS.frame && MUS.playing)); }
 function djStop() { if (DJ.src) { try { DJ.src.stop(); } catch (e) {} DJ.src = null; } DJ.until = 0; }
 /* a line from a category, not the one he said last time */
 function djSay(cat) {

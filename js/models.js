@@ -600,7 +600,7 @@ function buildGunKit(id, K) {
 
 // ---------- first-person arms (gloves + sleeves) for a gun ----------
 function buildFPArms(info, sleeveC) {
-  const K = new Kit(), glove = 0x1c1c1e, gpad = 0x3a3b3d, cuff = 0x15161a;
+  let K = new Kit(); const glove = 0x1c1c1e, gpad = 0x3a3b3d, cuff = 0x15161a;
   const [gx, gy, gz] = info.grip, [fx, fy, fz] = info.fore;
   const pistol = info.kind === 'pistol';
   // right hand: wraps the grip; grip leans back ~0.28 rad
@@ -619,7 +619,8 @@ function buildFPArms(info, sleeveC) {
   K.seg('base', cuff, [rw.x + (re.x - rw.x) * .12, rw.y + (re.y - rw.y) * .12, rw.z + (re.z - rw.z) * .12], [rw.x + (re.x - rw.x) * .2, rw.y + (re.y - rw.y) * .2, rw.z + (re.z - rw.z) * .2], .036, .038, 10);
   K.seg('base', sleeveC, [rw.x + (re.x - rw.x) * .2, rw.y + (re.y - rw.y) * .2, rw.z + (re.z - rw.z) * .2], [re.x, re.y, re.z], .04, .05, 12);
   K.seg('base', sleeveC, [re.x, re.y, re.z], [re.x + .08, re.y - .1, re.z + .3], .052, .06, 12);
-  // left hand
+  // left hand: on its own, so it can let go and change the magazine
+  const RK = K; K = new Kit(); RK.left = K;
   if (pistol) {
     const LH = new THREE.Matrix4().compose(new THREE.Vector3(gx - .004, gy - .006, gz - .004), new THREE.Quaternion().setFromEuler(new THREE.Euler(lean, 0, 0)), new THREE.Vector3(1, 1, 1));
     addL(LH, 'base', rbox(.026, .085, .07, .012), glove, -.03, -.01, .014);
@@ -643,7 +644,7 @@ function buildFPArms(info, sleeveC) {
     // watch on the support wrist
     K.seg('poly', 0x111111, [lerp(lw.x, le.x, .14), lerp(lw.y, le.y, .14), lerp(lw.z, le.z, .14)], [lerp(lw.x, le.x, .17), lerp(lw.y, le.y, .17), lerp(lw.z, le.z, .17)], .037, .037, 12);
   }
-  return K;
+  return RK;
 }
 
 // ---------- keycard hand ----------

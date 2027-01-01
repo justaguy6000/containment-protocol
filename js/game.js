@@ -138,7 +138,7 @@ function setViewWeapon(id) {
   VM.userData.light = VM.userData.light || new THREE.PointLight(0xffc070, 0, 3, 2);
   if (!id) { VMINFO = null; VMmuzzle = new THREE.Group(); VMmuzzle.visible = false; VMmuzzle.userData.t = 0; return; }
   const info = gunModel(id); VMINFO = info; VM.add(info.group);
-  buildFPArms(info, OUTFITS[P.outfit || 'uniform'].sleeve).build(VM);
+  { const A = buildFPArms(info, OUTFITS[P.outfit || 'uniform'].sleeve), L = new THREE.Group(); A.build(VM); A.left.build(L); VM.add(L); VM.userData.left = L; }
   const fm = new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: .95, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
   VMmuzzle = new THREE.Group(); const star = new THREE.Shape(); for (let i = 0; i < 12; i++) { const r = i % 2 ? .018 : .06, a = i / 12 * TAU; i ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(r, 0); }
   const sg = new THREE.ShapeGeometry(star); VMmuzzle.add(new THREE.Mesh(sg, fm)); for (const ry of [0, Math.PI / 2]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.05, .14), fm); p.rotation.set(Math.PI / 2, 0, ry); p.position.z = -.05; VMmuzzle.add(p); }
@@ -167,7 +167,7 @@ function updatePlayer(dt) {
   if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1 + SPRINT * (P.sprintMul || 1); P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
   else { P.stamCd -= dt; if (P.stamCd <= 0) P.stam += 16 * dt; }
   P.stam = clamp(P.stam, 0, sm);
-  if (P.crouch > .5) spd *= .5; if (P.ads > .5) spd *= .7;
+  if (P.crouch > .5) spd *= .5; if (P.ads > .5) spd *= .7; spd *= P.slow == null ? 1 : P.slow; /* tased, or in the middle of a swing */
   if (ml > 0) { /* in steps of at most 20 cm: at a sprint on a slow computer one frame could carry you through a thin wall */ const st = Math.max(1, Math.ceil(spd * dt / .2)); for (let i = 0; i < st; i++) { P.x += mx / ml * spd * dt / st; P.z += mz / ml * spd * dt / st; if (i < st - 1) collideCircle(P, .34, P.y, P.y + 1.75); } P.bob += dt * Math.min(spd, 7.5) * 2.2; }
   // jump & gravity
   const gy = floorY(P.x, P.z, P.y); P.onGround = P.y <= gy + .03;
@@ -184,7 +184,7 @@ function updatePlayer(dt) {
   if (P.reloadT > 0) { P.reloadT -= dt; if (P.reloadT <= 0) finishReload(); }
   const w = curW();
   if (!inUI && INPUT.down && w && (w.auto || INPUT.clicked) && P.swapT <= 0 && !P.card) { playerFire(); }
-  else if (!inUI && INPUT.clicked && !w && !P.card && !P.carry && !P.eat) toast('Your hands are empty — press 2 to draw your sidearm' + (G.prim ? ' or 1 for your primary' : '') + '.', 2.5);
+  else if (!inUI && INPUT.clicked && !w && !P.card && !P.carry && !P.eat) punch(); /* bare hands: a click is a punch */
   INPUT.clicked = false;
   if (P.healT > 0) { P.healT -= dt; P.hp = Math.min(100, P.hp + 15 * dt); }
   // camera
