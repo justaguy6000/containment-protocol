@@ -164,7 +164,7 @@ function updatePlayer(dt) {
   const sm = stamMax(); P.sprinting = false;
   let spd = 4.3 * mobility() * (P.legInjured ? .58 : 1) * (G.hostage ? .45 : 1);
   if (k.ShiftLeft && P.legInjured && P.moving && !P.limpWarn) { P.limpWarn = true; toast('You can\'t sprint on that leg.', 2); }
-  if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1 + SPRINT * (P.sprintMul || 1); P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
+  if (k.ShiftLeft && !P.legInjured && P.moving && k.KeyW && P.crouch < .3 && P.stam > 1 && P.reloadT <= 0) { spd *= 1 + SPRINT * (P.sprintMul || 1); if (P.lungT > 0) spd *= .9; /* dust in your lungs */ P.sprinting = true; P.stam -= stamDrain() * dt; P.stamCd = .9; }
   else { P.stamCd -= dt; if (P.stamCd <= 0) P.stam += 16 * dt; }
   P.stam = clamp(P.stam, 0, sm);
   if (P.crouch > .5) spd *= .5; if (P.ads > .5) spd *= .7; spd *= P.slow == null ? 1 : P.slow; /* tased, or in the middle of a swing */
