@@ -571,7 +571,6 @@ function attachHeld(z_, what) {
   let obj = null;
   if (what === 'axe' && ASSETS.aft.axe) { obj = ASSETS.aft.axe.clone(); fitObj(obj, 0, .85); }
   if (what === 'shield' && ASSETS.aft.shield) { obj = ASSETS.aft.shield.clone(); fitObj(obj, 0, 1.15); obj.rotation.y = Math.PI; const w = new THREE.Group(); w.add(obj); w.position.set(-.12, .3, .5); z_.g.add(w); z_.held = w; return; } /* held steady in front of the body */
-  if (what === 'pistol' && typeof gunModel === 'function') { obj = gunModel('g17'); if (obj) obj.scale.multiplyScalar(1); }
   if (!obj) return; const wrap = new THREE.Group(); wrap.add(obj); const ws = new THREE.Vector3(); hand.getWorldScale(ws); wrap.scale.setScalar(1 / (ws.x || 1)); hand.add(wrap); z_.held = wrap;
 }
 function playInf(z_, k, once) {
