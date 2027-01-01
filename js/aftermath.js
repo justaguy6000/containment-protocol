@@ -52,7 +52,7 @@ function loadAftermath() {
 /* the shield file holds three variants on top of each other, lying flat: keep one, stand it up (long side vertical, face forward), centred */
 function oneShield(root) {
   let m = null; root.traverse(o => { if (o.isMesh && !m && /riot1/.test(o.name)) m = o; }); if (!m) root.traverse(o => { if (o.isMesh && !m) m = o; }); if (!m) return root;
-  const geo = m.geometry.clone(); geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z); geo.rotateX(Math.PI / 2);
+  const geo = m.geometry.clone(); geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z); geo.rotateX(Math.PI / 2); geo.rotateZ(Math.PI); /* it was modelled window-down; now the window is at the top and the strap and handle are on the +z side */
   const g = new THREE.Group(); g.add(new THREE.Mesh(geo, m.material)); return g;
 }
 /* compile the infected materials once, behind the loading/ward, so the first spawn doesn't stall the GPU */
@@ -361,7 +361,7 @@ function aftermathWake() {
 }
 // ---------------------------------------------------------------- loading an Aftermath save
 function aftRestore(S) {
-  const A = S.after; G.phase = 'after'; AFTER.t = 999; AFTER.rubble = new Set(A.rubble || []); AFTER.briefed = A.briefed; AFTER.bites = A.bites; AFTER.vial = A.vial;
+  const A = S.after; G.phase = 'after'; AFTER.t = 999; AFTER.rubble = new Set(A.rubble || []); AFTER.briefed = A.briefed; AFTER.bites = A.bites; AFTER.vial = A.vial; if (A.drop) dropVial(A.drop);
   $('fade').style.opacity = 1;
   if (A.phase === 'hospital') { AFTER.phase = 'blast'; aftermathWake(); later(3, () => { P.hp = S.p.hp; }); return; }
   Promise.race([loadAftermath(), new Promise(r => setTimeout(r, 25000))]).then(() => {
@@ -529,7 +529,7 @@ function giveKit(id, side, mags, o) {
   G.ifak = Math.min(9, (G.ifak || 0) + 3 + (o.medkits || 0)); P.hazmat = true; P.outfit = 'hazmat'; P.armBonus = .1; P.stamMul = .8; G.radio = true;
   if (o.shield) { AFTER.shield = { hp: 20, cd: 0 }; buildShieldVM(); }
   aftHazmatOverlay(true);
-  if (o.restore) { setObj(AFTER.vial ? 'Carry the vial back to the army checkpoint at the edge of downtown.' : 'Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time; return; }
+  if (o.restore) { setObj(AFTER.vial ? 'Carry the vial back to the army checkpoint at the edge of downtown.' : AFTER.vialDrop ? 'Get the vial back from where you fell, and bring it to the checkpoint.' : 'Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time; return; }
   AU.ok && AU.ok(); toast('Hazmat suit on (−20% stamina, +10 armour). Radio on. Medkits: H to use. L: flashlight — it\'s dark out there.', 6);
   say('Sgt. Okafor', '"Gate\'s yours. Take the cart, follow the wrecked road past the market, and come back in through this gate. We\'ll cover you."', false, 5);
   setObj('Get the vial from the vault in the basement of the Helix Institute.'); AFTER.phase = 'mission'; AFTER.missionT = G.time;
@@ -569,7 +569,7 @@ function attachHeld(z_, what) {
   let hand = null; z_.g.traverse(o => { if (o.isBone && !hand && /(right|r)[_ ]?hand|hand[_.]?r\b|R_Hand|RightHand/i.test(o.name)) hand = o; }); if (!hand) return;
   let obj = null;
   if (what === 'axe' && ASSETS.aft.axe) { obj = ASSETS.aft.axe.clone(); fitObj(obj, 0, .85); }
-  if (what === 'shield' && ASSETS.aft.shield) { obj = ASSETS.aft.shield.clone(); fitObj(obj, 0, 1.15); const w = new THREE.Group(); w.add(obj); w.position.set(-.12, .3, .5); z_.g.add(w); z_.held = w; return; } /* held steady in front of the body */
+  if (what === 'shield' && ASSETS.aft.shield) { obj = ASSETS.aft.shield.clone(); fitObj(obj, 0, 1.15); obj.rotation.y = Math.PI; const w = new THREE.Group(); w.add(obj); w.position.set(-.12, .3, .5); z_.g.add(w); z_.held = w; return; } /* held steady in front of the body */
   if (what === 'pistol' && typeof gunModel === 'function') { obj = gunModel('g17'); if (obj) obj.scale.multiplyScalar(1); }
   if (!obj) return; const wrap = new THREE.Group(); wrap.add(obj); const ws = new THREE.Vector3(); hand.getWorldScale(ws); wrap.scale.setScalar(1 / (ws.x || 1)); hand.add(wrap); z_.held = wrap;
 }
@@ -667,7 +667,7 @@ function crackSVG() { let p = ''; for (let k = 0; k < 9; k++) { let x = 50 + ran
 function infectionTick(dt) {
   if (!AFTER.infected) return; AFTER.infT += dt;
   if (Math.random() < dt * .05) { P.kick = (P.kick || 0) + .2; AU.tone(80, .6, 'sine', .08); }
-  if (AFTER.infT > 360) { AFTER.phase = 'over'; endGame('lose', { mode: 'after', reason: AFTER.vial ? 'The infection took you a few streets from the checkpoint. The soldiers found the vial in your hand.' : 'The infection took you. You became one of them.' }, 1); }
+  if (AFTER.infT > 360 && P.alive) { P.alive = false; endGame('lose', { mode: 'after', infection: true, reason: AFTER.vial ? 'The infection took you a few streets from the checkpoint. The soldiers found the vial in your hand.' : 'The infection took you. You became one of them.' }, 1); }
 }
 
 // ---------------------------------------------------------------- the lab with the power out: jammed doors, half-open doors, the vault
@@ -679,7 +679,7 @@ function labAfterDoors() {
     else { d.locked = false; }
   }
   const [vx, vz] = NAV.vault || [0, -30.2];
-  addInteract(vx, 1.1, vz, '', () => takeVial(), { r: 1.8, cond: () => AFTER.phase === 'mission' && !AFTER.vial, dyn: () => 'Take the vial from the vault rack' });
+  addInteract(vx, 1.1, vz, '', () => takeVial(), { r: 1.8, cond: () => AFTER.phase === 'mission' && !AFTER.vial && !AFTER.vialDrop, dyn: () => 'Take the vial from the vault rack' });
   for (let i = 0; i < 6; i++) { const n = NAV[Math.floor(Math.random() * NAV.length)]; if (n) spawnInfected(pickInfType(true), n[0], n[1], n[2] || 0); }
 }
 function doorNear(maxD) { let best = null, bd = maxD; for (const d of DOORS) { const dd = Math.hypot(d.x - P.x, d.z - P.z); if (dd < bd && Math.abs((P.y || 0) - (d.level || 0) * 0) < 3) { bd = dd; best = d; } } return best; }

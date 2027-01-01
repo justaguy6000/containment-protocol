@@ -136,7 +136,7 @@ function fistTick(dt) {
   const v = A.f(k); FIST.position.set(v[0], v[1], v[2]); FIST.rotation.set(v[3], v[4], v[5]); if (u >= 1) { FIST.visible = false; SL.hand = null; }
 }
 /* doors you open, loot you take: a hand does it */
-{ const _od = openDoor; openDoor = function (d, ox, oz, hold) { if (G && ox != null && Math.hypot(ox - P.x, oz - P.z) < .3 && d && !d.auto && d.open < .2 && !P.inCar && !SL.hand) handAct('push'); return _od(d, ox, oz, hold); }; }
+{ const _od = openDoor; openDoor = function (d, ox, oz, hold) { if (G && ox != null && Math.hypot(ox - P.x, oz - P.z) < .3 && d && !d.auto && d.open < .2 && !P.inCar && !SL.hand && !DOORU.on) handAct('push'); return _od(d, ox, oz, hold); }; }
 { const _add = INV.add.bind(INV); INV.add = function (it) { const r = _add(it); if (r && G && !G.ui && !P.inCar) handAct('reach'); return r; }; }
 /* smash a car window: fist strike, the glass bursts, reach in and unlock */
 function smashWindow(V) {

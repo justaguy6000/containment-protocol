@@ -82,6 +82,7 @@ function makePerson(name, look) {
   const bones = {}; model.traverse(o => { if (o.isBone) bones[rigKey(o.name)] = o; }); const map = RIG_MAP[P_.rig], B = k => bones[map[k]] || null;
   const fem = PEOPLE_FEM.has(name), mixer = new THREE.AnimationMixer(model), acts = {};
   for (const [k, mc, fc] of [['idle', 'm_idle_neutral_01', 'f_idle_neutral_01'], ['walk', 'm_walk_neutral_01', 'f_walk_neutral_01'], ['run', 'm_run_neutral_01', 'f_run_neutral_01'], ['sit', 'm_sit_chair_breathe_01'], ['talk', 'm_gestic_talk_neutral_01'], ['crouch', 'm_crouch_idle']]) { const c = clips[fem && fc && clips[fc] ? fc : mc]; if (c) acts[k] = mixer.clipAction(c); }
+  if (name === 'mx_police_f') model.traverse(o => { const m = o.material; if (m && /Bodymat/.test(m.name) && !m.userData.tan) { m.userData.tan = true; m.color.setRGB(.66, .52, .44); } });
   const spine = new THREE.Group(); spine.position.y = 1.03; g.add(spine);
   let gun = null, gunInfo = null;
   if (look.gun) { const id = look.gun === 'rifle' ? (look === LOOKS.police ? 'm4' : 'hk416') : look.gun === 'akm' ? 'akm' : 'g17'; gunInfo = gunModel(id, true); gun = gunInfo.group; gun.rotation.order = 'YXZ'; spine.add(gun); }

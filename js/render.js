@@ -148,13 +148,16 @@ function installHeightFog() {
 // ---------- rim light + subsurface approximation for characters ----------
 function addRimSSS(mat, skin) {
   if (!mat || mat.userData.rim) return; mat.userData.rim = true;
-  mat.onBeforeCompile = sh => {
+  /* some models (specular-gloss ones) already have a step of their own here: dropping it made them fail to draw */
+  const own = Object.prototype.hasOwnProperty.call(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null; mat.customProgramCacheKey = () => 'rim' + (skin ? 1 : 0) + (own ? own.toString() : '');
+  mat.onBeforeCompile = (sh, r) => {
+    if (own) own.call(mat, sh, r);
     sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
       vec3 rv = normalize( vViewPosition );
       float ndv = clamp( dot( normal, rv ), 0.0, 1.0 );
       float rim = pow( 1.0 - ndv, 3.0 );
       outgoingLight += rim * vec3( 0.32, 0.36, 0.42 ) * ${skin ? '0.55' : '0.35'};
-      ${skin ? `outgoingLight += diffuseColor.rgb * vec3( 0.55, 0.16, 0.08 ) * ( 0.10 + 0.25 * ( 1.0 - ndv ) ) * ( totalDiffuse.r + 0.2 );` : ''}
+      ${skin ? `outgoingLight += diffuseColor.rgb * vec3( 0.55, 0.16, 0.08 ) * ( 0.10 + 0.25 * ( 1.0 - ndv ) ) * ( reflectedLight.directDiffuse.r + reflectedLight.indirectDiffuse.r + 0.2 );` : ''}
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   mat.needsUpdate = true;

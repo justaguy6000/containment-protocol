@@ -158,7 +158,7 @@ function updatePlayer(dt) {
   let fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
   let mx = 0, mz = 0;
   if (P.stunT > 0) { P.crouch = Math.min(1, P.crouch + dt * 4); P.pitch = lerp(P.pitch, -.4, dt * 2); P.yaw += Math.sin(G.time * 40) * .004; }
-  if (!inUI && !(P.stunT > 0)) { if (k.KeyW) { mx += fx; mz += fz; } if (k.KeyS) { mx -= fx; mz -= fz; } if (k.KeyD) { mx += rx; mz += rz; } if (k.KeyA) { mx -= rx; mz -= rz; } }
+  if (!inUI && !(P.stunT > 0) && !G.doorPick) { if (k.KeyW) { mx += fx; mz += fz; } if (k.KeyS) { mx -= fx; mz -= fz; } if (k.KeyD) { mx += rx; mz += rz; } if (k.KeyA) { mx -= rx; mz -= rz; } }
   const ml = Math.hypot(mx, mz); P.moving = ml > 0;
   const wantCrouch = !!(k.KeyC || k.ControlLeft || P.forceCrouch); P.crouch = clamp(P.crouch + (wantCrouch ? 5 : -5) * dt, 0, 1);
   const sm = stamMax(); P.sprinting = false;
@@ -188,13 +188,13 @@ function updatePlayer(dt) {
   INPUT.clicked = false;
   if (P.healT > 0) { P.healT -= dt; P.hp = Math.min(100, P.hp + 15 * dt); }
   // camera
-  const eye = lerp(1.65, 1.05, P.crouch) + (P.moving && P.onGround && VIDEO.bob ? (P.legInjured ? -Math.max(0, Math.sin(P.bob * .5)) * .09 : Math.sin(P.bob) * .035) : 0);
+  const eye = lerp(1.65, 1.05, P.crouch) - (P.kneel || 0) + (P.moving && P.onGround && VIDEO.bob ? (P.legInjured ? -Math.max(0, Math.sin(P.bob * .5)) * .09 : Math.sin(P.bob) * .035) : 0);
   camera.position.set(P.x, P.y + eye, P.z);
   P.kick *= Math.pow(.001, dt);
   camera.rotation.set(P.pitch + P.kick * .5, P.yaw, 0);
   camera.fov = lerp(VIDEO.fov, VIDEO.fov * .69, P.ads); camera.updateProjectionMatrix();
   // view model placement
-  const rl = P.reloadT > 0 && w ? Math.sin(Math.min(1, (w.reload - P.reloadT) / w.reload) * Math.PI) : 0;
+  const rl = P.reloadT > 0 && w ? reloadTip(Math.min(1, (w.reload - P.reloadT) / w.reload)) : 0;
   const sw = P.moving && VIDEO.bob ? Math.sin(P.bob) * .012 * (1 - P.ads * .8) : 0, br = Math.sin(G.time * 1.6) * .002 * (1 - P.ads);
   // keycard swipe
   let ck = 0;
@@ -210,9 +210,9 @@ function updatePlayer(dt) {
   }
   const sight = VMINFO ? VMINFO.sight : .06, pist = VMINFO && VMINFO.kind === 'pistol';
   const hipX = pist ? .125 : .12, hipY = pist ? -.125 : -.112, hipZ = pist ? -.3 : -.24;
-  VM.position.set(lerp(hipX, 0, P.ads) + sw + ck * .08, lerp(hipY, -sight * VMS, P.ads) - rl * (pist ? -.035 : .03) - Math.abs(sw) * .5 - (P.swapT > 0 ? P.swapT * .6 : 0) - (P.sprinting ? .04 : 0) - ck * .16 + br, lerp(hipZ, pist ? -.24 : -.17, P.ads) + P.kick * .35 * (1 - P.ads * .5));
-  VM.rotation.set(rl * .3 + P.kick * (2 - P.ads) + (P.sprinting ? -.35 : 0) - ck * .5, (P.sprinting ? .55 : 0) + rl * .25 + ck * .3, rl * .5 + (P.sprinting ? .25 : 0) + ck * .2);
-  VM.visible = !(G.doorPick || G.kickDoor);
+  VM.position.set(lerp(hipX, 0, P.ads) - rl * (pist ? .05 : .075) + sw + ck * .08, lerp(hipY, -sight * VMS, P.ads) + rl * (pist ? .05 : w && w.id === 'p90' ? -.01 : .085) * (1 - .5 * rlS(.58, .72, RL.u)) - Math.abs(sw) * .5 - (P.swapT > 0 ? P.swapT * .6 : 0) - (P.sprinting ? .04 : 0) - ck * .16 + br, lerp(hipZ, pist ? -.24 : -.17, P.ads) + P.kick * .35 * (1 - P.ads * .5));
+  VM.rotation.set(rl * .3 + P.kick * (2 - P.ads) + (P.sprinting ? -.35 : 0) - ck * .5, (P.sprinting ? .55 : 0) + rl * .25 + ck * .3, rl * (pist ? .45 : .3) + (P.sprinting ? .25 : 0) + ck * .2);
+  VM.visible = !(G.doorPick || G.searching);
   vmCam.fov = lerp(60, 48, P.ads);
   if (VMmuzzle.visible) { VMmuzzle.userData.t -= dt; if (VMmuzzle.userData.t <= 0) { VMmuzzle.visible = false; VM.userData.light.intensity = 0; } }
   updateAimAt(dt);
@@ -221,7 +221,7 @@ function updatePlayer(dt) {
 }
 function playerFire() {
   const w = curW(); if (!w) return; const A = G.ammo[w.id];
-  if (P.reloadT > 0 || P.fireCd > 0 || P.sprinting || P.stunT > 0) return;
+  if (P.reloadT > 0 || P.fireCd > 0 || P.sprinting || P.stunT > 0 || G.doorPick || G.searching) return;
   if (!A || A.mag <= 0) { AU.click(); P.fireCd = .25; if (A && A.res > 0) startReload(); return; }
   A.mag--; if (CHEAT.ammo) A.mag++; P.fireCd = 60 / w.rpm; G.shots++;
   const base = (1 - w.acc) * .085 * (1 - P.ads * .6) * (P.moving ? 1.6 : 1) * (P.crouch > .5 ? .75 : 1) * (!P.onGround ? 2.5 : 1);
@@ -352,8 +352,8 @@ function updateDoors(dt) {
     if (pd < 1.4 && d.open > .1) near = true;
     if (!d.locked && (d.auto || (G && G.breached && d.level < 9)) && pd < (d.auto ? 3.2 : 1.8)) { if (d.auto && d.open < .05 && inBuilding(P.x, P.z, P.y) && G && G.phase === 'shift') warnExit(); openDoor(d, P.x, P.z, 1); }
     if (d.target && d.hold <= 0 && !near) d.target = 0;
-    const prev = d.open, sp = d.burst ? 7 : d.slow ? .7 : d.heavy ? .55 : d.auto ? 2.4 : 1.7; d.open = clamp(d.open + (d.target ? sp : -sp * .8) * dt, 0, 1); if (d.open >= 1) { d.burst = false; d.slow = false; }
-    if (prev !== d.open) updateDoorMesh(d);
+    const prev = d.open; if (d.swing) { doorSwing(d, dt); } else { const sp = d.burst ? 7 : d.slow ? .7 : d.heavy ? .55 : d.auto ? 2.4 : 1.7; d.open = clamp(d.open + (d.target ? sp : -sp * .8) * dt, 0, 1); if (d.open >= 1) { d.burst = false; d.slow = false; }
+    if (prev !== d.open) updateDoorMesh(d); }
     for (const m of d.ledMats) m.color.setHex(d.open > .05 || d.level === 0 ? 0x30ff60 : d.denied > 0 ? 0xff9a20 : 0xff3030);
     if (d.denied > 0) d.denied -= dt;
   }
@@ -366,7 +366,7 @@ function tryDoor(d) {
 
 // ---------------------------------------------------------------- interaction
 function findInteract() {
-  if (G.ui || !P.alive) return null;
+  if (G.ui || !P.alive || G.doorPick) return null;
   if (typeof FLY !== 'undefined' && FLY.on) return { label: 'Get out of the plane', act: flyExit };
   if (P.inCar) return { label: 'Exit vehicle', act: exitCar };
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
@@ -389,8 +389,8 @@ function findInteract() {
     if (d.locked || d.auto) continue;
     // only the institute's doors have badge readers; everything else in the city is an ordinary door you push open (or pull shut)
     const badge = !d.noReader && !d.styled && (inBuilding(d.x, d.z, 0) || d.level > 0);
-    if (d.open > .6) { if (!badge && !d.exit) consider(d.x, 1.3, d.z, 2.4, { label: 'Close the door', act: () => { d.target = 0; d.hold = 0; } }); continue; }
-    consider(d.x, 1.3, d.z, 2.4, { label: d.exit ? 'Push bar — ' + d.name : badge ? `Badge in — ${d.name}${d.level ? ' (L' + d.level + ')' : ''}` : (d.name && d.name !== 'Door' && !/^\d+$/.test(d.name) ? 'Open — ' + d.name : 'Open the door'), act: () => d.exit ? (warnExit(), openDoor(d, P.x, P.z, 3)) : badge ? startCard(d) : openDoor(d, P.x, P.z, 6) });
+    if (d.open > .6) { if (!badge && !d.exit) consider(d.x, 1.3, d.z, 2.4, { label: 'Close the door', act: () => doorUse(d, true) }); continue; }
+    consider(d.x, 1.3, d.z, 2.4, { label: d.exit ? 'Push bar — ' + d.name : badge ? `Badge in — ${d.name}${d.level ? ' (L' + d.level + ')' : ''}` : (d.name && d.name !== 'Door' && !/^\d+$/.test(d.name) ? 'Open — ' + d.name : 'Open the door'), act: () => d.exit ? (warnExit(), openDoor(d, P.x, P.z, 3)) : badge ? startCard(d) : doorUse(d) });
   }
   if (!P.inCar && !G.arrest) { const V = carNear(); if (V) consider(V.x, 1.2, V.z, 3.4, { label: carLabel(V), act: () => carMenu(V) }); }
   if (typeof lifeConsider === 'function') lifeConsider(consider);
@@ -973,7 +973,7 @@ function combatBehaviour(a, dt) {
     if (a.modeT <= 0) { a.mode = a.mode === 'peek' ? 'hide' : 'peek'; a.modeT = a.mode === 'peek' ? rand(1.3, 2.6) : rand(.6, 1.4); }
     const d = dist2(a.x, a.z, t.x, t.z);
     const advance = a.team === 'robber' ? (a.role === 'assault' && (d > 14 || G.carrier) && a.mode === 'hide') : (d > 30 && a.mode === 'hide');
-    if (a.reloadT > 0) { a.crouch = Math.min(1, a.crouch + dt * 4); if (a.coverPt) aiMove(a, a.coverPt[0], a.coverPt[1], run, dt); else a.moveSpd = 0; return; }
+    if (a.reloadT > 0) { if (!a.coverPt && a.coverT <= 0) { a.coverPt = chooseCover(a, t); a.coverT = 4; } if (a.coverPt) { const away = dist2(a.x, a.z, a.coverPt[0], a.coverPt[1]) > .3; if (away) aiMove(a, a.coverPt[0], a.coverPt[1], run, dt); else a.moveSpd = 0; a.crouch = clamp(a.crouch + (away ? -4 : 4) * dt, 0, 1); } else reloadStrafe(a, t, run, dt); return; }
     if (advance && goal) { if (!a.path.length || a.repathT <= 0) setGoal(a, goal[0], goal[1]); followPath(a, run * .8, dt); a.crouch = Math.max(0, a.crouch - dt * 4); }
     else if (a.coverPt && dist2(a.x, a.z, a.coverPt[0], a.coverPt[1]) > .3) { aiMove(a, a.coverPt[0], a.coverPt[1], run, dt); a.crouch = 0; }
     else { a.moveSpd = 0; a.crouch = clamp(a.crouch + (a.mode === 'hide' ? 4 : -4) * dt, 0, a.coverPt ? 1 : .55); }
@@ -1969,6 +1969,7 @@ function objectiveMarks() {
   if (G.phase === 'assault' && G.caseDropped) m.push([G.casePos[0], G.casePos[1], 'Virus case', true]);
   if (G.phase === 'after' && typeof AFTER !== 'undefined' && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) { /* the Aftermath: where to go next */
     if (AFTER.phase === 'hospital' || (AFTER.phase === 'mission' && !AFTER.kit) || (AFTER.phase === 'mission' && AFTER.vial)) m.push([AFTER_CP.x - 13, AFTER_CP.z - 4.6, AFTER.vial ? 'Checkpoint — hand in the vial' : 'Army checkpoint']);
+    else if (AFTER.phase === 'mission' && AFTER.vialDrop) m.push([AFTER.vialDrop.x, AFTER.vialDrop.z, 'The vial — where you fell', true]);
     else if (AFTER.phase === 'mission' && !AFTER.vial) { const v = (typeof NAV !== 'undefined' && NAV.vault) || [0, -30.2]; m.push([v[0], v[1], 'Helix vault — the vial']); } }
   return m;
 }
@@ -2108,6 +2109,7 @@ addEventListener('mousemove', e => {
   const s = .0022 * (1 - P.ads * .4);
   if (typeof FLY !== 'undefined' && FLY.on) { FLY.mx += e.movementX; FLY.my += e.movementY; return; } /* the control stick */
   if (P.inCar) { P.lookOff = clamp((P.lookOff || 0) - e.movementX * s, -1.6, 1.6); P.pitch = clamp(P.pitch - e.movementY * s, -.6, .6); return; }
+  if (G.doorPick) { G.doorPick.ang = clamp(G.doorPick.ang + e.movementX * .0035, -1.4, 1.4); return; } /* the mouse turns the pick */
   P.yaw -= e.movementX * s; P.pitch = clamp(P.pitch - e.movementY * s, -1.5, 1.5);
 });
 document.addEventListener('pointerlockchange', () => {

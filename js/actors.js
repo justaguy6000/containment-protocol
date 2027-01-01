@@ -236,7 +236,7 @@ function animateAvatar(a, dt) {
     else if (pose === 'type' && st === 'sit') ik = { r: [-.15 + Math.sin(t * 9) * .01, .12 + Math.max(0, Math.sin(t * 11)) * .012, .42], l: [.15 + Math.sin(t * 8) * .01, .12 + Math.max(0, Math.sin(t * 10 + 1)) * .012, .42] };
     else if (pose === 'work' && st === 'idle') ik = { r: [-.13 + Math.sin(t * 1.3) * .05, -.04 + Math.sin(t * 2.1) * .03, .42], l: [.15 + Math.sin(t * .9) * .03, -.05, .4 + Math.sin(t * 1.7) * .03] };
   }
-  if (ik) { m.spine.updateMatrixWorld(true); for (const [chain, tt] of [[m.armR, ik.r], [m.armL, ik.l]]) if (tt) ccdArm(chain, m.spine.localToWorld(_gv.set(tt[0], tt[1], tt[2]).clone()), 6); }
+  if (ik && !(m.ownIK && G_ && G_.visible)) { /* with a gun in hand js/npcguns.js solves the arms */ m.spine.updateMatrixWorld(true); for (const [chain, tt] of [[m.armR, ik.r], [m.armL, ik.l]]) if (tt) ccdArm(chain, m.spine.localToWorld(_gv.set(tt[0], tt[1], tt[2]).clone()), 6); }
 }
 
 // ================= effects =================

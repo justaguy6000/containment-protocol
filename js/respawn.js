@@ -1,6 +1,7 @@
 'use strict';
 // ======================================================================
-//  Dying or getting arrested doesn't end the game any more (outside the Aftermath, which has its own checkpoints):
+//  Dying or getting arrested doesn't end the game any more:
+//  - Dead in the Aftermath (once you are out of the blast): you come round at the army checkpoint.
 //  - Dead: fade out, wake up outside Mercy General, patched up — and handed the hospital bill.
 //  - Arrested: a short non-playable scene of you walking out of the county jail's release gate days later,
 //    90% of your money gone (fines, bail, a lawyer) and everything you were carrying confiscated.
@@ -8,7 +9,10 @@
 // ======================================================================
 const RESPAWN = { hospital: [180, 456.5, 0], jail: [-14, 456.5, 0] };
 function respawnable(o) { return o && ((o.mode === 'dead' && !P.alive) || o.mode === 'arrested') && !(typeof AFTER !== 'undefined' && AFTER.phase); }
+/* in the Aftermath: shot, bitten, crashed or turned, the soldiers bring you back to the gate */
+function campRespawnable(o) { return !!o && typeof AFTER !== 'undefined' && ['hospital', 'mission'].includes(AFTER.phase) && AFTER.dead && (o.mode === 'dead' || o.infection) && !P.alive; }
 { const _eg = endGame; endGame = function (kind, o, delay) {
+  if (kind === 'lose' && campRespawnable(o) && G && !G.ended) { if (G.respawning) return; G.respawning = true; G.pendingEnd = null; later(delay || 0, () => campRespawn(o)); return; }
   if (kind === 'lose' && respawnable(o) && G && !G.ended) { if (G.respawning) return; G.respawning = true; G.pendingEnd = null; later(delay || 0, () => o.mode === 'dead' ? hospitalRespawn(o) : jailRelease(o)); return; }
   return _eg(kind, o, delay); }; }
 function respawnReset() {
@@ -29,6 +33,20 @@ function hospitalRespawn(o) {
     const bill = Math.min(G.money, Math.round(450 + G.money * .08)); G.money -= bill; G.hospitalBills = (G.hospitalBills || 0) + bill;
     respawnCard('Mercy General Hospital', 'later that day'); later(2.2, () => { $('fade').style.opacity = 0; say('Nurse', 'Take it easy out there, okay? You were lucky.', false, 3.5); toast(`You were patched up at Mercy General. Hospital bill: ${money(bill)}.`, 5); }); });
 }
+function campRespawn(o) {
+  $('fade').style.opacity = 1; const at = { x: P.x, y: P.y || 0, z: P.z };
+  later(1.4, () => { respawnReset(); if (AFTER.grabbed) endGrab(AFTER.grabbed); AFTER.squeeze = null; AFTER.lying = 0; AFTER.throw = null; G.searching = null; G.doorPick = null; P.forceCrouch = false; camera.rotation.z = 0;
+    /* the medics treat the bites too, or the fever would only take you again */
+    AFTER.bites = 0; AFTER.infected = false; AFTER.infT = 0; P.spdMul = 1; P.sprintMul = 1; const c = $('aftcrack'); if (c) { c.style.opacity = 0; c.hidden = true; }
+    /* the vial stays where you fell: being carried back through the gate must not win the mission */
+    if (AFTER.vial) { AFTER.vial = false; for (let i = 0; i < INV.slots.length; i++) if (INV.slots[i] && INV.slots[i].vial) INV.slots[i] = null; dropVial(at); }
+    const K = AFTER.kit; if (K) { for (const [id, n] of [[G.prim, K.mags], [G.side, 3]]) if (id && WMAP[id]) { refill(id); G.mags[id] = Math.max(G.mags[id] || 0, n); } G.ifak = Math.max(G.ifak || 0, 3); if (K.shield && AFTER.shield) { AFTER.shield.hp = 20; AFTER.shield.cd = 0; } }
+    const V = CART.V; if (V && !V.gone && !inCamp(V.x, V.z)) { V.x = AFTER_CP.x - 8.5; V.z = AFTER_CP.z + 3.6; V.h = Math.PI / 2; V.v = 0; placeVehicle(V); cartRepair(); }
+    AFTER.briefed = true; placePlayer(AFTER_CP.x - 6, AFTER_CP.z, 0); P.yaw = -Math.PI / 2; AFTER.deaths = (AFTER.deaths || 0) + 1;
+    setObj(!K ? 'Talk to Sgt. Okafor at the checkpoint — get suited up.' : AFTER.vialDrop ? 'Get the vial back from where you fell, and bring it to the checkpoint.' : 'Get the vial from the vault in the basement of the Helix Institute.');
+    respawnCard('Army checkpoint', 'some hours later'); later(2.2, () => { $('fade').style.opacity = 0; say('Sgt. Okafor', AFTER.vialDrop ? '"A patrol dragged you back. The vial\'s still out there, where you went down. Your radio has the spot."' : '"A patrol dragged you back. The medics patched you up. Ready when you are."', false, 4.5); if (!G.ended) saveGame('auto'); }); });
+}
+function dropVial(p) { AFTER.vialDrop = { x: p.x, y: p.y, z: p.z }; if (!dropVial.it) dropVial.it = addInteract(p.x, p.y + .4, p.z, '', () => { if (!AFTER.vialDrop) return; takeVial(); if (AFTER.vial) AFTER.vialDrop = null; }, { r: 2.2, cond: () => AFTER.phase === 'mission' && !!AFTER.vialDrop && !AFTER.vial, dyn: () => 'Pick up the vial' }); Object.assign(dropVial.it, { x: p.x, y: p.y + .4, z: p.z }); }
 /* ---------------------------------------------------------------- the jail release scene (its own little stage) */
 const JAIL = { on: false };
 function jailRelease(o) {

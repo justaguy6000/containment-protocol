@@ -212,8 +212,8 @@ function roomDoorMenu(d) {
   if (R.mine) { d.locked = false; openDoor(d, P.x, P.z, 3); AU.tone(1800, .05, 'sine', .05); toast('Keycard accepted.', 1.2); return; }
   dlg(R.office ? 'Manager\'s office' : `${R.T.kind === 'hotel' ? 'Room' : 'Flat'} ${R.num}`, R.office ? 'Locked. A nameplate, a frosted window, a cheap lock.' : R.T.kind === 'hotel' ? 'Locked. You can hear the air conditioning inside.' : pick(['Locked. A television is on somewhere inside.', 'Locked. A welcome mat, a deadbolt.', 'Locked. It smells like someone is cooking.']), [['Knock', () => { closeUI(); AU.tone(160, .08, 'square', .1); AU.tone(160, .08, 'square', .1, .2); toast(ACTORS.some(a => a.resident && a.resident.key === R.key && a.alive) ? '"Who is it?" Someone is home.' : 'No answer.', 2.5); }],
     ...(typeof hasTool === 'function' && hasTool('crowbar') ? [['Pry it open with the crowbar (3 s, a loud crack)', () => { closeUI(); startPry(d); }]] : []),
-    [hasTool && hasTool('lockpicks') ? 'Pick the lock with your pick set (quiet, about 3 s)' : 'Pick the lock (quiet, about 6 s — don\'t move)', () => { closeUI(); startLockpick(d); }],
-    ['Kick it in (fast, loud — may take a few kicks)', () => { closeUI(); startKick(d); }], ['Walk away.', closeUI]]);
+    [hasTool && hasTool('lockpicks') ? 'Pick the lock with your pick set (quiet, easier)' : 'Pick the lock (quiet)', () => { closeUI(); startLockpick(d); }],
+    ['Kick it in (fast, loud)', () => { closeUI(); startKick(d); }], ['Walk away.', closeUI]]);
 }
 function breakIn(d, loud) {
   if (!d.room) { d.locked = false; d.jammed = false; openDoor(d, P.x, P.z, 999); if (loud) { AU.tone(70, .3, 'square', .35); P.kick += .06; } return; }

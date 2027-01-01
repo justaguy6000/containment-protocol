@@ -41,6 +41,8 @@ function prepDoorKit(def, root) {
   const Ml = new THREE.Matrix4().makeScale((hingeMin ? 1 : -1) / Lw, 1 / Lh, 1 / Lh).multiply(new THREE.Matrix4().makeTranslation(hingeMin ? -L.min.x : -L.max.x, -L.min.y, -zc));
   const Mf = new THREE.Matrix4().makeScale(1 / Ow, 1 / Lh, 1 / Lh).multiply(new THREE.Matrix4().makeTranslation(-oc, -L.min.y, -zc));
   const K = { leaf: leaf.map(p => ({ geo: fixWinding(p.g.applyMatrix4(Ml), Ml), mat: kitMat(p.m) })), frame: frame.map(p => ({ geo: fixWinding(p.g.applyMatrix4(Mf), Mf), mat: kitMat(p.m) })), double: Ow > Lw * 1.5, leafAspect: Lh / Lw };
+  /* the handle belongs at the edge away from the hinge: some models come the other way round */
+  { let zm = 0, sx = 0, n = 0; for (const p of K.leaf) { const q = p.geo.attributes.position; for (let i = 0; i < q.count; i++) zm = Math.max(zm, Math.abs(q.getZ(i))); } for (const p of K.leaf) { const q = p.geo.attributes.position; for (let i = 0; i < q.count; i++) if (Math.abs(q.getZ(i)) > zm * .8) { sx += q.getX(i); n++; } } if (n && sx / n < .4) { const X = new THREE.Matrix4().makeTranslation(1, 0, 0).multiply(new THREE.Matrix4().makeScale(-1, 1, 1)); for (const p of K.leaf) p.geo = fixWinding(p.geo.applyMatrix4(X), X); K.turned = true; } }
   const F = kitBox(K.frame.map(p => ({ g: p.geo }))); K.frameTop = K.frame.length ? F.max.y : 1; K.frameHalf = K.frame.length ? Math.max(-F.min.x, F.max.x) : .5;
   for (const p of K.leaf) p.geo.computeBoundingSphere();
   return K;

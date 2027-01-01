@@ -233,7 +233,7 @@ function updateDoorMesh(d) {
     const hx = d.axis === 'x' ? d.x - side * d.w / 2 : d.x, hz = d.axis === 'x' ? d.z : d.z - side * d.w / 2;
     if (d.swing) {
       piv.position.set(hx, 0, hz);
-      const a = e * 1.62 * d.swingDir;
+      const a = d.ang != null && d._o === d.open ? d.ang : e * 1.55 * d.swingDir;
       piv.rotation.y = d.axis === 'x' ? -side * a : side * a;
     } else { // sliding (automatic glass doors)
       const off = side * -e * pw * .95; piv.position.set(d.axis === 'x' ? hx + off : hx, 0, d.axis === 'x' ? hz : hz + off); piv.rotation.y = 0;
