@@ -16,12 +16,14 @@ const SHOVE_HITS = [[.42, .1], [.86, .27], [1.3, .62]]; /* when each shove lands
 const SHOVE_T0 = 1.42, SHOVE_T1 = 2.35;
 function deadDoorsTick() {
   if (!AFTER.dead || INTERIOR.on) return;
-  for (const d of DOORS) { if (d.deadDoor) continue; d.deadDoor = true; d.auto = false; d.locked = true; d.jammed = true; d.noReader = true; d.stuck = false; d.target = 0; d.hold = 0; d.denied = 0; const r = bbHash(d.x, d.z, 77); shoveSet(d, r < .35 ? .05 + r * .25 : 0); for (const m of d.ledMats) m.color.setHex(0x1a0505); d.ledMats = []; } /* no power: the readers are dark */
+  for (const d of DOORS) if (!d.deadDoor) makeDeadDoor(d);
 }
+/* no power: the readers are dark */
+function makeDeadDoor(d) { d.deadDoor = true; d.auto = false; d.locked = true; d.jammed = true; d.noReader = true; d.stuck = false; d.target = 0; d.hold = 0; d.denied = 0; const r = bbHash(d.x, d.z, 77); shoveSet(d, r < .35 ? .05 + r * .25 : 0); for (const m of d.ledMats) m.color.setHex(0x1a0505); d.ledMats = []; }
 /* hold the leaf at an angle of our own (0 shut – 1 wide open) */
 function shoveSet(d, k) { d.shove = k; d.open = k; d.target = 0; if (d.swing) { d.ang = k * 1.5 * d.swingDir; d.vel = 0; d._o = d.open; d.stuck = k > 0; } updateDoorMesh(d); }
 function shoveDoor() {
-  if (!G || !AFTER.dead || INTERIOR.on || G.ui || P.inCar || !P.alive || SHOVE.on || AFTER.grabbed || G.kickDoor || G.doorPick || G.searching) return null; let best = null, bs = 2.1; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  if (!G || !AFTER.dead || G.ui || P.inCar || !P.alive || SHOVE.on || AFTER.grabbed || G.kickDoor || G.doorPick || G.searching) return null; let best = null, bs = 2.1; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   for (const d of DOORS) { if (!d.deadDoor || !d.locked || d.shoved || Math.abs(d.x - P.x) > 3 || Math.abs(d.z - P.z) > 3 || Math.abs(P.y || 0) > 1.2) continue; const n = doorN(d, P.x, P.z), l = doorL(d, P.x, P.z), out = Math.max(0, Math.abs(l) - d.w / 2), D_ = Math.hypot(n, out); if (D_ > 1.9 || out > .7) continue; const tx = d.x - P.x, tz = d.z - P.z, L = Math.hypot(tx, tz) || 1; if ((tx * fx + tz * fz) / L < .35 && !(Math.abs(n) < .9 && (d.axis === 'x' ? -Math.sign(n) * fz : -Math.sign(n) * fx) > .35)) continue; if (D_ < bs) { bs = D_; best = d; } }
   return best;
 }
@@ -157,7 +159,7 @@ function fallPick() {
 }
 function fallNow() { const r = pick(fallPick()); if (!r) return null; r.facing = Math.random() < .5; AFTER.rubble.add(rubbleKey(r.x, r.z)); collapseBuilding(r); return r; }
 function fallsTick(dt) {
-  if (AFTER.phase === 'mission' && !INTERIOR.on) { FALLS.t -= dt; if (FALLS.t <= 0) { FALLS.t = 30; if (Math.random() < .1) fallNow(); } }
+  if (AFTER.phase === 'mission') { FALLS.t -= dt; if (FALLS.t <= 0) { FALLS.t = 30; fallRoll(); } }
   /* in the dust cloud: within 45 m of a building on its way down, or inside one of the clouds it throws up */
   let bad = false; if (AFTER.dead && P.alive && !INTERIOR.on) { const [px, pz] = playerXZ(); for (const F of AFTER.falling) { const f = F.r.fp; if (F.t > 2.5 && Math.hypot(Math.max(f[0] - px, 0, px - f[2]), Math.max(f[1] - pz, 0, pz - f[3])) < 45) bad = true; } if (!bad) for (const D_ of AFTER.dust) if (D_.t < 9 && Math.hypot(D_.s.position.x - px, D_.s.position.z - pz) < D_.r0 * .5 + D_.t * 3) { bad = true; break; } }
   if (bad) { if (FALLS.lungs <= 0) FALLS.coughT = .2; FALLS.lungs = 10; } else if (FALLS.lungs > 0) FALLS.lungs = Math.max(0, FALLS.lungs - dt); P.lungT = FALLS.lungs;

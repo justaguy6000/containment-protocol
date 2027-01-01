@@ -34,7 +34,7 @@ function hospitalRespawn(o) {
     respawnCard('Mercy General Hospital', 'later that day'); later(2.2, () => { $('fade').style.opacity = 0; say('Nurse', 'Take it easy out there, okay? You were lucky.', false, 3.5); toast(`You were patched up at Mercy General. Hospital bill: ${money(bill)}.`, 5); }); });
 }
 function campRespawn(o) {
-  $('fade').style.opacity = 1; const at = { x: P.x, y: P.y || 0, z: P.z };
+  $('fade').style.opacity = 1; const o_ = INTERIOR.on && (INTERIOR.tower.out || INTERIOR.tower.door), at = AFTER.dropAt || (o_ ? { x: o_[0], y: 0, z: o_[1] } : { x: P.x, y: P.y || 0, z: P.z }); AFTER.dropAt = null; /* indoors, the vial is left outside the street door */
   later(1.4, () => { respawnReset(); if (AFTER.grabbed) endGrab(AFTER.grabbed); AFTER.squeeze = null; AFTER.lying = 0; AFTER.throw = null; G.searching = null; G.doorPick = null; P.forceCrouch = false; camera.rotation.z = 0;
     /* the medics treat the bites too, or the fever would only take you again */
     AFTER.bites = 0; AFTER.infected = false; AFTER.infT = 0; P.spdMul = 1; P.sprintMul = 1; const c = $('aftcrack'); if (c) { c.style.opacity = 0; c.hidden = true; }

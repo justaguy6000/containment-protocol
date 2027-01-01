@@ -185,7 +185,7 @@ function flushWorldProps() {
     if (!L.length) continue; const ims = [];
     for (const part of P_.parts) {
       const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = k !== 'treeM' || (typeof QUALITY !== 'undefined' && QUALITY.cur === 'high'); im.receiveShadow = true;
-      L.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
+      L.forEach(([x, y, z, ry, s, tip], i) => { E.set(tip || 0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
       im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; WORLD.propGroup.add(im); WORLD.propMeshes[k].push(im); ims.push(im);
     }
     if (ims.length) cullers.push(propCullRec(ims));

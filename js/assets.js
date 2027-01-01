@@ -123,7 +123,7 @@ function buildPropInstances() {
     const P_ = ASSETS.props[k], L = PROP_PLACE[k]; if (!P_ || !L.length) continue;
     for (const part of P_.parts) {
       const im = new THREE.InstancedMesh(part.geo, part.mat, L.length); im.castShadow = true; im.receiveShadow = true;
-      L.forEach(([x, y, z, ry, s], i) => { E.set(0, ry, 0); Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
+      L.forEach(([x, y, z, ry, s, tip], i) => { E.set(tip || 0, ry, 0); /* tip: knocked over */ Q.setFromEuler(E); V.set(x, y, z); if (Array.isArray(s)) S.set(s[0], s[1], s[2]); else S.set(s, s, s); M.compose(V, Q, S).multiply(part.m); im.setMatrixAt(i, M); });
       im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere && im.computeBoundingSphere(); im.frustumCulled = false; scene.add(im);
     }
   }

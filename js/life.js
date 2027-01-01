@@ -138,7 +138,7 @@ function buildInteriorNav() {
   for (const it of INTERACTS) if (it.x > 3000 && it.label !== '') INAV.pois.push({ x: it.x, z: it.z, label: it.label || (it.dyn ? 'door' : '') });
   if (STREETDOOR) INAV.pois.push({ x: STREETDOOR.x + STREETDOOR.nx * .8, z: STREETDOOR.z + STREETDOOR.nz * .8, label: 'leave' });
 }
-function navFree(i, j) { const N = INAV; if (i < 0 || j < 0 || i >= N.nx || j >= N.nz) return false; const k = j * N.nx + i; if (N.w[k]) return false; const d = N.door[k]; if (d >= 0 && N.doors[d] && N.doors[d].locked) return false; return true; }
+function navFree(i, j) { const N = INAV; if (i < 0 || j < 0 || i >= N.nx || j >= N.nz) return false; const k = j * N.nx + i; if (N.w[k]) return false; const d = N.door[k]; if (d >= 0 && N.doors[d] && N.doors[d].locked && !N.doors[d].shoved) return false; return true; }
 function navCell(x, z) { return [Math.round((x - INAV.x0) / INAV.C), Math.round((z - INAV.z0) / INAV.C)]; }
 function navNearestFree(i, j) { if (navFree(i, j)) return [i, j]; for (let r = 1; r < 6; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) if (navFree(i + di, j + dj)) return [i + di, j + dj]; return null; }
 function navLine(a, b) { // grid ray: is the straight line between two cells clear?
