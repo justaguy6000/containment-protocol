@@ -97,6 +97,7 @@ Building exteriors (assets/buildings/*.glb) and people (assets/people/*.glb), fr
   "Eric Rigged 001 - Rigged 3D Business Man" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f
   "Carla Rigged 001 - Rigged 3D Business Women" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5
   "Nathan Animated 003 - Walking 3D Man" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/nathan-animated-003-walking-3d-man-143a2b1ea5eb4385ae90a73657aca3bc
+    (also, cut down and re-posed: the first-person arms, fp_arms.glb; CC-BY 4.0)
   "Police Man from the U.S.A. (T-pose rig mixamo )" by ustoopia (https://sketchfab.com/ustoopia) — https://sketchfab.com/3d-models/police-man-from-the-usa-t-pose-rig-mixamo-c6d330c59f6c41eea41c71e00e39334b
   "Sophia Animated 003 - Animated 3D Woman" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/sophia-animated-003-animated-3d-woman-dc448c3be0e74f96a55fb475a13433cf
   "Manuel Animated 001 - 3D Dancing Man" by Renderpeople (https://sketchfab.com/renderpeople) — https://sketchfab.com/3d-models/manuel-animated-001-3d-dancing-man-e65e0fef4e0743868c8d5bff36d61116

@@ -22,7 +22,7 @@ A first-person, open-world browser game built on **Three.js r128**, with no buil
 5. **There is no lose screen.**
    - Dying: hospital respawn at Mercy General with a bill (`respawn.js`).
    - Arrest: a non-playable jail-release scene. You lose 90% of your money, all items, and your wanted level.
-   - Other losses: fade, a card, then a reload. Aftermath deaths reload to the checkpoint.
+   - Other losses: fade, a card, then a reload. Dying in the Aftermath (hospital or mission phase) puts you back at the army checkpoint (`campRespawn`): kit refilled, bites treated, the vial stays where you fell. Only the blast itself still reloads the last save.
    - Fired: the truck cutscene plays, then the Aftermath begins (`showEnding` → `truckEnding('after')`, `G.wasFired`).
 
 **Open-world sandbox**
@@ -363,3 +363,14 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Tests: `tests/logic/moves.js`; pictures: `mvRest mvJab mvCross mvKick mvVault mvUp mvPin mvJack1-3 mvDrive mvRadio`.
 - Artifact: version 1798766750-c0ce (v43) = commit 88b73c6.
 - Not checked by ear or by hand yet: YouTube playback through radio button 3, the muffled radio outside the car, the left hand during reloads.
+
+---
+
+## Hands, doors, phone (Jan 2027)
+
+- `js/hands.js`: scanned first-person arms (`assets/models/fp_arms.glb`), grips fitted per gun.
+- `js/npcguns.js`: NPCs hold, aim and reload real guns (arm IK, loose magazines). `bodySpheres` fixes bodies vanishing when you look down at them.
+- `js/body.js`: first-person light, reload with the real magazine/slide/bolt, legs (cut from avatars, `legsCap` closes the waist), riot shield on the arm or in the hand.
+- `js/doors.js`: hinged doors (`d.ang`, `d.vel`), open by hand, push through, B to kick, lockpicking minigame, body search.
+- `js/phone.js`: J opens the phone (jobs, garage, ambulance, taxi, map); T gets in/out of a taxi; `PLACES` names both maps. `chauffeur`/`streetRoute`/`chaufTick` drive a car by itself in its lane. While riding, `PCAR` is the cab and `CAB.mine` is your own car.
+- Tests: `tests/logic/doors.js`, `tests/logic/phone.js`, respawn checks in `after.js`. Views: phHome phJobs phGarage phMedic phMap phMini phTreat phCab phPick phRide legsSt legsWalk legsJeans shieldSt relSt. Close-up sheets without the city: `tests/tools/vmsheet.js`, `npcsheet.js`.

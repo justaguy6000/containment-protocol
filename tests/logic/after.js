@@ -5,7 +5,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
  try{ renderer.render=()=>{}; COMPOSER=null;
   $('pname').value='Tester'; VIDEO.render=4; VIDEO.crowd=.25; startGame(); COMPOSER=null; G.paused=false; INPUT.locked=true;
   const log=m=>console.log('T '+m), frame=()=>{ worldTick(1/30); step(1/30); }, run=n=>{for(let i=0;i<n;i++)frame();};
-  const ends=[]; endGame=(k,o)=>{ ends.push([k,o&&o.mode,o&&(o.reason||o.text)]); log('endGame '+k+' '+(o&&o.mode)+': '+String(o&&(o.reason||o.text)).slice(0,90)); };
+  const realEnd=endGame; const ends=[]; endGame=(k,o)=>{ ends.push([k,o&&o.mode,o&&(o.reason||o.text)]); log('endGame '+k+' '+(o&&o.mode)+': '+String(o&&(o.reason||o.text)).slice(0,90)); };
   const wait=(cond,cb,n=0)=>{ run(3); if(cond()||n>500) cb(n); else setTimeout(()=>wait(cond,cb,n+1),40); };
   // A) outside close to the blast: thrown, dies
   P.x=700; P.z=640; P.y=0; run(150);
@@ -40,6 +40,10 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
       // lab doors and the vial
       labAfterDoors(); const ld=DOORS.filter(d=>inNavArea(d.x,d.z)); log('lab doors '+ld.length+' jammed '+ld.filter(d=>d.jammed).length+' stuck half-open '+ld.filter(d=>d.stuck).length);
       takeVial(); log('vial '+AFTER.vial+' in inventory '+INV.slots.some(it=>it&&it.vial));
+      /* dying out there: back at the army checkpoint, kit kept, bites treated, the vial where you fell */
+      { const stub=endGame; endGame=realEnd; G.ended=false; G.pendingEnd=null; P.x=200; P.z=90; P.y=0; AFTER.bites=6; P.hp=1; for(const z of AFTER.inf) z.alive=false; damagePlayer(50,{reason:'test'}); log('died '+!P.alive+' respawning '+!!G.respawning); run(30*5); log('respawned: alive '+P.alive+' hp '+P.hp+' at '+P.x.toFixed(0)+','+P.z.toFixed(0)+' phase '+AFTER.phase+' bites '+AFTER.bites+' infected '+AFTER.infected+' vial '+AFTER.vial+' drop '+JSON.stringify(AFTER.vialDrop)+' prim '+G.prim+' shield '+(AFTER.shield&&AFTER.shield.hp)+' ended '+G.ended);
+        if(!P.alive||Math.hypot(P.x-AFTER_CP.x,P.z-AFTER_CP.z)>12) log('ERR not back at the checkpoint'); if(AFTER.vial||!AFTER.vialDrop||AFTER.phase!=='mission') log('ERR the vial should be where you fell'); if(AFTER.infected||AFTER.bites) log('ERR still infected');
+        P.x=AFTER.vialDrop.x; P.z=AFTER.vialDrop.z; dropVial.it.act(); log('picked the vial up again '+AFTER.vial+' drop '+AFTER.vialDrop); if(!AFTER.vial) log('ERR cannot pick the vial up'); endGame=stub; }
       P.x=AFTER_CP.x-4; P.z=AFTER_CP.z; run(5); log('at the checkpoint with the vial: phase '+AFTER.phase+' ends '+JSON.stringify(ends.map(e=>e[0]))); if(AFTER.phase!=='won') log('ERR no win at the checkpoint');
       log('DONE');
     });

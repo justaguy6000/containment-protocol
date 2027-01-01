@@ -60,7 +60,7 @@ function winCutEnd() {
   for (const a of ACTORS) if (a.team === 'robber' && !a.gone) removeActor(a);
   P.x = 6; P.z = 52; P.y = 0; P.yaw = Math.PI; P.alive = true; P.hp = 100; camera.fov = VIDEO.fov; camera.updateProjectionMatrix();
   if (typeof respawnCard === 'function') respawnCard('Two days later', W.early ? `+${money(reward)} reward · clearance level ${D.clear + G.clearBonus}` : `+${money(reward)} reward · the police owe you one`);
-  later(1.8, () => { $('fade').style.opacity = 0; setObj('Free roam. Odd jobs: J. A garage lot is for sale downtown.'); toast(W.early ? `Reward: ${money(reward)}, and your badge now opens clearance level ${D.clear + G.clearBonus} doors.` : `Reward: ${money(reward)}. For the next 8 minutes the police will go easy on you.`, 6); if (typeof saveGame === 'function') saveGame(); });
+  later(1.8, () => { $('fade').style.opacity = 0; setObj('Free roam. Your phone (J) has jobs, taxis and more. A garage lot is for sale downtown.'); toast(W.early ? `Reward: ${money(reward)}, and your badge now opens clearance level ${D.clear + G.clearBonus} doors.` : `Reward: ${money(reward)}. For the next 8 minutes the police will go easy on you.`, 6); if (typeof saveGame === 'function') saveGame(); });
 }
 /* the extra clearance level opens doors; leniency: one star less for a crime, and they arrest rather than shoot */
 { const _cr = crime; crime = function (level, desc) { if (G && G.lenientUntil > G.time && desc !== 'cheat menu') level = Math.max(1, level - 1); return _cr(level, desc); }; }

@@ -26,7 +26,7 @@ function jobsMenu() {
   opts.push(['Close', closeUI]);
   dlg('Odd jobs', C ? `Current job: ${C.label}. ${C.hint || ''}` : `Earned so far: ${money(JOB.earned)} from ${JOB.done} job${JOB.done === 1 ? '' : 's'}. Pick something:`, opts);
 }
-addEventListener('keydown', e => { if (e.code === 'KeyJ' && G && !G.ended && !G.ui && !G.paused && !(e.target && e.target.tagName === 'INPUT')) jobsMenu(); });
+/* J opens the phone (phone.js) */
 function jobEnd(ok, msg, pay) { const C = JOB.cur; if (!C) return; if (C.type === 'cashier') { if (C.cust) { const A = C.cust.a; C.cust = null; later(2, () => { if (!A.gone) removeActor(A); }); } if (C.rob) regrobFinish(C, null); regrobGunShow(C, false); } if (C.bagSlot != null && typeof INV !== 'undefined') { const i = INV.slots.findIndex(s => s && s.jobBag); if (i >= 0) INV.slots[i] = null; }
   if (C.npc && !C.npc.gone) later(6, () => { if (C.npc && !C.npc.gone && C.npc.alive) removeActor(C.npc); });
   JOB.cur = null; if (ok) { G.money += pay; JOB.earned += pay; JOB.done++; AU.tone(988, .08, 'sine', .08); later(.1, () => AU.tone(1318, .1, 'sine', .08)); } toast(msg, 4.5); setObj(''); }

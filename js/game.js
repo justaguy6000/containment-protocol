@@ -2013,7 +2013,7 @@ function drawBigMap() {
   x.drawImage(MAPCANVAS, 0, 0, S, S); const k = S / MAPSPAN;
   const tp = (wx, wz) => [(wx + MAPOFF) * k, (wz + MAPOFF) * k];
   for (const m of objectiveMarks()) { const [px, py] = tp(m[0], m[1]); x.fillStyle = m[3] ? '#ff4a3a' : '#f2c230'; x.beginPath(); x.arc(px, py, 7, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.font = '600 14px Barlow'; x.fillText(m[2], px + 10, py + 4); }
-  const lbl = [[0, -40, 'Helix Institute'], [180, 90, 'Town centre'], [-270, -300, 'Harlan Yard'], [230, -235, 'Kessler Ave']];
+  const lbl = [[180, 90, 'Town centre'], [-270, -300, 'Harlan Yard'], [230, -235, 'Kessler Ave']];
   x.font = '700 22px Barlow'; x.fillStyle = 'rgba(255,255,255,.55)'; for (const [id, D] of Object.entries(DISTRICTS)) if (id !== 'lab') { const [px, py] = tp((D.x0 + D.x1) / 2, (D.z0 + D.z1) / 2); x.fillText(D.name.toUpperCase(), px - x.measureText(D.name.toUpperCase()).width / 2, py); }
   x.font = '600 13px Barlow'; x.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, b, t] of lbl) { const [px, py] = tp(a, b); x.fillText(t, px - 30, py); }
   const [px, py] = tp(P.x, P.z); x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, 6, 0, TAU); x.fill(); x.strokeStyle = '#000'; x.stroke();

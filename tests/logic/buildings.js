@@ -16,7 +16,7 @@ const __go=()=>{ if(typeof NPC==='undefined'||!NPC.ramirez||$('startbtn').disabl
   at(8,()=>{ log('inside '+INTERIOR.on+' kind '+(INTERIOR.tower&&INTERIOR.tower.kind)+' floors '+(INTERIOR.tower&&INTERIOR.tower.floors)+' doors '+DOORS.length+' inter '+INTERACTS.length); goFloor(2); });
   at(11,()=>{ const ds=DOORS.filter(d=>d.room&&d.locked); log('floor '+INTERIOR.floor+' locked doors '+ds.length+' styled '+DOORS.filter(d=>d.styled).length+' actors '+ACTORS.filter(a=>!a.gone).length+' lights '+LIGHTPTS.length);
     const d=ds[0]; window.__d=d; P.x=d.x+(d.axis==='x'?0:0); P.z=d.z-Math.sign(d.z-INTERIOR.oz)*1.0; startLockpick(d); });
-  at(13,()=>{ const R=G.doorPick; log('picking t='+(R&&R.t.toFixed(1))+' pins '+(R&&R.set)+' crouch '+P.crouch.toFixed(2)+' LPICK vis '+(LPICK&&LPICK.visible)); });
+  at(13,()=>{ const R=G.doorPick; log('picking t='+(R&&R.t.toFixed(1))+' pins '+(R&&R.set)+' crouch '+P.crouch.toFixed(2)+' LPICK vis '+(LPICK&&LPICK.visible)); const pk=setInterval(()=>{ const R=G.doorPick; if(!R){ KEYS.KeyW=false; clearInterval(pk); return; } R.ang=R.ang0=R.sweet; KEYS.KeyW=true; },40); });
   at(19,()=>{ log('after pick: doorPick '+!!G.doorPick+' locked '+__d.locked+' open '+__d.open.toFixed(2)+' broken '+__d.room.st.broken+' stars '+WANTED.stars);
     const ds=DOORS.filter(d=>d.room&&d.locked&&d!==__d); const d=ds[ds.length-1]; window.__d2=d; if(!d){ log('no second locked door — skipping kick'); leaveBuilding(); return; } P.x=d.x; P.z=d.z-Math.sign(d.z-INTERIOR.oz)*1.0; startKick(d); });
   at(23,()=>{ log('after kick: kick '+!!G.kickDoor+' locked '+__d2.locked+' open '+__d2.open.toFixed(2)+' stars '+WANTED.stars); leaveBuilding(); });

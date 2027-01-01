@@ -189,7 +189,7 @@ function driverFor(cop) {
 function driversTick(dt) {
   if (typeof INTERIOR !== 'undefined' && INTERIOR.on) { for (const D of DRIVERS.pool) D.m.g.visible = false; return; }
   DRIVERS.t -= dt; if (DRIVERS.t <= 0) { DRIVERS.t = .3; /* which cars get a driver: the nearest moving ones */
-    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && V !== PCAR && !V.flying && !V.crashed && (V.traffic || V.pursuer || V.patrol || V.arrive || V.amb) && V.model && Math.hypot(V.x - px, V.z - pz) < 55).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
+    const [px, pz] = playerXZ(); const want = VEH.filter(V => !V.gone && V.g.visible && (V !== PCAR || V.chauf) && !V.flying && !V.crashed && (V.chauf || V.traffic || V.pursuer || V.patrol || V.arrive || V.amb) && V.model && Math.hypot(V.x - px, V.z - pz) < 55).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz)).slice(0, 6);
     for (const D of DRIVERS.pool) if (D.V && !want.includes(D.V)) { D.V.driver = null; D.V = null; D.m.g.visible = false; }
     for (const V of want) if (!V.driver) { const D = driverFor(!!(V.pursuer || V.patrol || /police|swat|interceptor/.test(V.type))); if (D) { D.V = V; V.driver = D; } } }
   for (const D of DRIVERS.pool) { const V = D.V; if (!V) continue; if (V.gone || !V.g.parent) { V.driver = null; D.V = null; D.m.g.visible = false; continue; }

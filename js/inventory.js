@@ -57,13 +57,13 @@ function drawInv() {
   if (sel && sel[0] === 's') { const it = INV.slots[+sel.slice(1)]; if (it) { acts = [['use', it.t === 'gun' || it.t === 'armor' || it.t === 'helmet' ? 'Equip' : it.t === 'outfit' ? 'Change into it' : it.t === 'mask' ? 'Put it on' : it.t === 'ifak' ? 'Clip to belt (H to use)' : it.t === 'food' ? 'Eat / drink' : it.t === 'tool' ? (it.id === 'bandage' ? 'Use it' : it.id === 'flashlight' ? 'Switch on / off' : 'What is it for?') : ''], ['drop', 'Drop']].filter(a => a[1]).map(a => `<button data-a="${a[0]}">${a[1]}</button>`).join(''); } }
   if (sel && sel[0] === 'e') { const k = sel.slice(1); const can = { prim: !!G.prim, side: !!G.side, armor: G.armor !== 'none', helmet: G.helmet !== 'none', outfit: false, mask: P.mask }[k]; if (can) acts = `<button data-a="unequip">Take off / put in a slot</button>`; }
   el.innerHTML = `<h2>Inventory <small>I or Esc to close</small></h2>
-   <div class="ivw"><div><h3>Equipped</h3>${eq.map(([k, l, n]) => `<button class="ivs eq ${sel === 'e' + k ? 'sel' : ''}" data-sel="e${k}"><small>${l}</small>${esc(n)}</button>`).join('')}</div>
+   <div class="ivw"><div><h3>Equipped</h3><button class="ivs eq" data-ph="1"><small>Phone (J)</small>Jobs, garage, ambulance, taxi</button>${eq.map(([k, l, n]) => `<button class="ivs eq ${sel === 'e' + k ? 'sel' : ''}" data-sel="e${k}"><small>${l}</small>${esc(n)}</button>`).join('')}</div>
    <div><h3>Carried — 6 slots</h3><div class="ivg">${INV.slots.map((it, i) => `<button class="ivs ${sel === 's' + i ? 'sel' : ''}" data-sel="s${i}">${it ? `${esc(itemName(it))}<small>${itemWt(it).toFixed(2)} kg${it.t === 'loot' && it.value ? ' · worth ~' + money(it.value) : ''}</small>` : '<em>empty</em>'}</button>`).join('')}</div>
    <div class="ivacts">${acts || '<small>Select an item.</small>'}</div></div></div>
    <p class="ivfoot">Total gear ${gearWeight().toFixed(1)} kg · move speed ${Math.round(mobility() * 100)}% · ${isDisguised() ? '<b>Disguised</b> — police will not recognise you from a distance' : WANTED.stars ? 'Police know what you look like' : 'Not wanted'}</p>`;
 }
 function invClick(e) {
-  const b = e.target.closest('button'); if (!b) return; AU.click();
+  const b = e.target.closest('button'); if (!b) return; AU.click(); if (b.dataset.ph) { closeUI(); openPhone(); return; }
   if (b.dataset.sel) { invSel = invSel === b.dataset.sel ? null : b.dataset.sel; drawInv(); return; }
   const a = b.dataset.a; if (!a || !invSel) return;
   if (invSel[0] === 's') {
