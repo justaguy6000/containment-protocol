@@ -8,13 +8,13 @@
 //   - CARSPEC: top speed (m/s), pull, brakes and steering for every model
 // ======================================================================
 const CARSPEC = { /* top, acceleration, braking, steering */
-  x_model3: [60, 14, 20, 1.1, 'Electric sports saloon: very quick, sharp brakes'], kiri: [57, 12.5, 19, 1.15, 'Sports coupe: fast and nimble'], interceptor: [55, 12, 19, 1.05, 'Interceptor: fast, strong brakes'], cop: [53, 11, 18, 1, 'Police cruiser: quick, strong brakes'],
-  negotiator: [48, 9.5, 17, 1, 'Saloon'], fairheaven: [45, 8.5, 16.5, 1, 'Family car'], riverside: [47, 8.8, 15.5, .95, 'Big old saloon: strong, a little heavy'], taxi: [43, 8, 15.5, .95, 'Taxi'], x_corolla: [42, 7.6, 16, 1.05, 'Old compact: modest'], x_smart: [37, 7.4, 17.5, 1.3, 'City car: slow, turns on a coin'],
-  x_cybertruck: [52, 12, 13, .85, 'Electric pickup: quick for its weight, long to stop'], x_escalade: [50, 9.5, 13.5, .85, 'Big SUV: strong, heavy to stop'], shvan: [41, 6.6, 12.5, .82, 'Van: slow to get going, long to stop'], ambulance: [43, 7, 12, .8, 'Ambulance: heavy, long to stop'],
-  lct95: [32, 4.4, 8.5, .68, 'Box truck: slow, and needs a lot of room to stop'], armored: [35, 4.8, 9, .66, 'Armoured truck: slow, and needs a lot of room to stop'],
+  x_model3: [60, 14, 20, 1.1], kiri: [57, 12.5, 19, 1.15], interceptor: [55, 12, 19, 1.05], cop: [53, 11, 18, 1],
+  negotiator: [48, 9.5, 17, 1], fairheaven: [45, 8.5, 16.5, 1], riverside: [47, 8.8, 15.5, .95], taxi: [43, 8, 15.5, .95], x_corolla: [42, 7.6, 16, 1.05], x_smart: [37, 7.4, 17.5, 1.3],
+  x_cybertruck: [52, 12, 13, .85], x_escalade: [50, 9.5, 13.5, .85], shvan: [41, 6.6, 12.5, .82], ambulance: [43, 7, 12, .8],
+  lct95: [32, 4.4, 8.5, .68], armored: [35, 4.8, 9, .66],
 };
 const CARTYPE = { sedan: 'fairheaven', police: 'cop', interceptor: 'interceptor', suv: 'x_escalade', van: 'shvan', swat: 'armored' };
-function carSpec(V) { if (V._cs && V._csM === V.model) return V._cs; const q = V.golf ? [9, 9, 17, 1, ''] : CARSPEC[V.type === 'interceptor' ? 'interceptor' : V.model && CARSPEC[V.model.name] ? V.model.name : CARTYPE[V.type] || 'fairheaven']; V._csM = V.model; return V._cs = { top: q[0], acc: q[1], brk: q[2], turn: q[3], note: q[4] }; }
+function carSpec(V) { if (V._cs && V._csM === V.model) return V._cs; const q = V.golf ? [9, 9, 17, 1] : CARSPEC[V.type === 'interceptor' ? 'interceptor' : V.model && CARSPEC[V.model.name] ? V.model.name : CARTYPE[V.type] || 'fairheaven']; V._csM = V.model; return V._cs = { top: q[0], acc: q[1], brk: q[2], turn: q[3] }; }
 
 // ---------- bullets ----------
 /* was it a parked car's solid that stopped the round? then make that car a real one */
@@ -60,5 +60,24 @@ function ambCarOnRay(o, d, max) {
   if (typeof AMB === 'undefined' || !AMB.cars || !AMB.group || !AMB.group.visible) return; let best = null, bt = max; for (const c of AMB.cars) { if (c.V || c.dead) continue; const x = c.x - o.x, z = c.z - o.z, t = x * d.x + z * d.z; if (t < 0 || t > bt + 4 || t > 160 || Math.abs(x * d.z - z * d.x) > 3) continue; const k = Math.cos(c.h), s = Math.sin(c.h), px = -x * k + z * s, pz = -x * s - z * k, vx = d.x * k - d.z * s, vz = d.x * s + d.z * k; let a = 0, b = bt; for (const [p, v, r0, r1] of [[px, vx, -.95, .95], [pz, vz, -2.4, 2.4], [o.y, d.y, 0, 1.5]]) { if (Math.abs(v) < 1e-6) { if (p < r0 || p > r1) { a = 1e9; } continue; } let u = (r0 - p) / v, w = (r1 - p) / v; if (u > w) [u, w] = [w, u]; a = Math.max(a, u); b = Math.min(b, w); } if (a < b && a < bt) { bt = a; best = c; } }
   if (best) { ambPromoteCar(best); const V = best.V; if (V) { V.g.visible = true; if (V.model) setVehicleDetail(V, true); } }
 }
-{ const _ds = doShot; doShot = function (o, d, w, mz) { const r = raycast(o.x, o.y, o.z, d.x, d.y, d.z, 160); ambCarOnRay(o, d, r.box ? r.t : 160); return _ds(o, d, w, mz); };
-  const _tc = takeCar; takeCar = function (V, rented, quiet) { const r = _tc(V, rented, quiet); if (V && !V.golf && V !== takeCar.last && P.inCar === V) { takeCar.last = V; const S = carSpec(V); later(1.2, () => { if (P.inCar === V) toast(`${S.note}. Top speed about ${Math.round(S.top * 3.6 / 5) * 5} km/h.`, 3.5); }); } return r; }; }
+{ const _ds = doShot; doShot = function (o, d, w, mz) { const r = raycast(o.x, o.y, o.z, d.x, d.y, d.z, 160); ambCarOnRay(o, d, r.box ? r.t : 160); return _ds(o, d, w, mz); }; }
+
+// ---------- the speedometer (bottom right while you drive); the same dial in every car ----------
+const SPEEDO = { c: null, face: null, last: '' };
+function speedoFace() {
+  const c = document.createElement('canvas'); c.width = c.height = 340; const x = c.getContext('2d'), at = k => (.75 + k / 260 * 1.5) * Math.PI; x.translate(170, 170);
+  x.fillStyle = 'rgba(8,10,12,.78)'; x.beginPath(); x.arc(0, 0, 166, 0, TAU); x.fill(); x.lineWidth = 4; x.strokeStyle = '#5b636a'; x.stroke();
+  for (let k = 0; k <= 260; k += 10) { const a = at(k), big = k % 20 === 0; x.strokeStyle = big ? '#f2f5f7' : '#8d969d'; x.lineWidth = big ? 5 : 2.5; x.beginPath(); x.moveTo(Math.cos(a) * 156, Math.sin(a) * 156); x.lineTo(Math.cos(a) * (big ? 136 : 145), Math.sin(a) * (big ? 136 : 145)); x.stroke(); }
+  x.fillStyle = '#f2f5f7'; x.font = '600 25px "Barlow Condensed", Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let k = 0; k <= 260; k += 20) { const a = at(k); x.fillText(k, Math.cos(a) * 115, Math.sin(a) * 115); }
+  return c;
+}
+function speedoTick() {
+  let c = SPEEDO.c; if (!c) { c = SPEEDO.c = document.createElement('canvas'); c.id = 'speedo'; c.width = c.height = 340; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Speedometer'); c.hidden = true; $('br').insertBefore(c, $('wname')); }
+  const V = G && P.inCar && P.alive ? PCAR : null; if (c.hidden !== !V) { c.hidden = !V; SPEEDO.last = ''; } if (!V) return;
+  const kmh = Math.abs(V.v || 0) * 3.6, fuel = clamp(V.fuel != null ? V.fuel : 1, 0, 1), key = kmh.toFixed(0) + '|' + fuel.toFixed(2); if (key === SPEEDO.last) return; SPEEDO.last = key;
+  const x = c.getContext('2d'), a = (.75 + Math.min(260, kmh) / 260 * 1.5) * Math.PI; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 340, 340); x.drawImage(SPEEDO.face || (SPEEDO.face = speedoFace()), 0, 0); x.translate(170, 170);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = '700 58px "Barlow Condensed", Arial'; x.fillText(Math.round(kmh), 0, 62); x.fillStyle = '#c5cbd0'; x.font = '500 21px "Barlow Condensed", Arial'; x.fillText('km/h', 0, 96);
+  x.fillStyle = '#3a4046'; x.fillRect(-34, 126, 68, 8); x.fillStyle = fuel < .15 ? '#ff5a4a' : '#e8b84a'; x.fillRect(-34, 126, 68 * fuel, 8); x.fillStyle = '#c5cbd0'; x.font = '600 18px "Barlow Condensed", Arial'; x.fillText('E', -46, 130); x.fillText('F', 46, 130);
+  x.strokeStyle = '#ff5a2a'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-Math.cos(a) * 20, -Math.sin(a) * 20); x.lineTo(Math.cos(a) * 132, Math.sin(a) * 132); x.stroke(); x.fillStyle = '#1b1f23'; x.beginPath(); x.arc(0, 0, 15, 0, TAU); x.fill(); x.strokeStyle = '#7b848b'; x.lineWidth = 3; x.stroke();
+}
+{ const _do = drawOverlay; drawOverlay = function () { const r = _do.apply(this, arguments); speedoTick(); return r; }; }

@@ -1942,7 +1942,7 @@ function drawHUD() {
   $('stb').style.width = sp + '%'; $('stb').className = sp < 25 ? 'low' : ''; $('stn').textContent = Math.floor(sp);
   $('armt').textContent = `${AMAP[G.armor].level !== '—' ? AMAP[G.armor].name : 'No armor'} · ${gearWeight().toFixed(1)} kg · IFAK ×${G.ifak}`;
   $('wname').textContent = P.inCar ? PCAR.hudName || (/^(police|interceptor|swat)$/.test(PCAR.type) ? 'Patrol car' : ({ suv: 'SUV', van: 'Van', truck: 'Truck' })[PCAR.type] || 'Car') : w.name;
-  $('ammo').innerHTML = P.inCar ? `${Math.round(Math.abs(PCAR.v) * 3.6)}<small> km/h · fuel ${Math.round((PCAR.fuel != null ? PCAR.fuel : 1) * 100)}%</small>` : unarmed ? '—' : `${A.mag}<small> / ${A.res}</small>`;
+  $('ammo').innerHTML = P.inCar ? '' : unarmed ? '—' : `${A.mag}<small> / ${A.res}</small>`;
   $('wsub').textContent = P.inCar ? 'E exit · V camera · Shift handbrake' : G.arrest ? 'Surrendered' : unarmed ? 'Holstered · 1/2 draw · G surrender' : (P.reloadT > 0 ? 'Reloading…' : `${w.cal} · ${w.auto ? 'full auto' : 'semi'} · 1/2/3 swap`);
   $('cross').style.opacity = P.inCar || G.arrest ? 0 : unarmed ? .35 : (P.ads > .5 ? .4 : 1);
   // timers
