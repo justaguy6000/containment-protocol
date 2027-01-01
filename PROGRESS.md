@@ -380,3 +380,14 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - `js/carhits.js`: bullets traced against the real car body (`carBullet`): each window bursts on its own (`splitPanes` cuts shared glass apart), metal dents and holes at the hit point, parked cars and distant traffic become real when hit. `CARSPEC` = top speed, pull, brakes, steering per model; the player is never told these, only shown the speedometer (`speedoTick`, test `speedo.js`). Test `carhits.js`, views `shotcar<model>`.
 - Police called to the lab stop at the kerb (`kerbFor`, `kerbSlot`); test `labcars.js`. The safehouse raid needs three gunmen stopped by you (`RAID_NEED`); test `raid.js`. Taxi comes below 4 stars; test `taxi.js`. Downtown traffic is halved by `ease` in `js/ambient.js`.
 - Aftermath: the bomb always leads to the ward unless it kills you itself (end of `js/respawn.js`). Every way into it saves a fresh `preblast` checkpoint; before, an old vial-mission save could be loaded instead, skipping the hospital. Tests `wake.js`, `wake2.js`, `wake3.js`.
+
+## Aftermath, part three (js/after3.js)
+- Every door in the dead city is stiff: E (or F) shoves it in three jolts and you slip through sideways; it stays ajar afterwards (`startShove`, `shoveTick`, `armsShove`).
+- Street cars are crumpled versions of the same models (`wreckModel`, made once per model), 15 km/h at most. The golf cart is untouched.
+- Hazards (`buildHazard`: nails, caltrops, strips, rebar) go into `ROUTE.spikes`; wrecks pop tires too.
+- New infected: sprinter and shambler; every one varies by ±18%. Axes are 80 cm; pistol infected now really hold one (the hand bone was never found before).
+- A grab ends with the one holding you (`killInfected`, `grabGuard`), so MASH SPACE can't stay up.
+- Every 30 s, 1 in 10: `fallNow`. Dust: red haze, sprint ×0.9 for 10 s (`P.lungT`).
+- Checkpoint: yellow beam, marker and edge arrows (`cpBeam`, `edgeArrows`).
+- Vial handed in: `cureStart` (lab, news; lines in js/cast.js), then `cureSave` (+$30,000, free roam) and a page restart into the living city.
+- Tests: after3, cure, cure2. Pictures: shove1 shove2 wreckSt wreckIn axeZ cpMark cpArrow lungs spikes.
