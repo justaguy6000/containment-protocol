@@ -48,6 +48,7 @@ function sleeveGeo(i, from, pad, roll) {
 /* index, middle, ring, little: [knuckle, middle joint, end joint, spread toward the thumb]; then the thumb: base [fold across, swing away, twist], middle joint, end joint. Radians, positive = closing */
 const POSES = {
   open: [.28, .32, .18, .05, .34, .4, .22, 0, .4, .46, .25, -.04, .46, .5, .28, -.1, .05, .1, 0, .12, .15], /* relaxed, by your side */
+  rest: [.5, .7, .4, .03, .62, .8, .45, 0, .72, .88, .48, -.02, .8, .95, .5, -.05, .25, .0, -.1, .28, .3], /* hanging loose, fingers a little curled */
   splay: [.02, .1, .06, .14, .0, .1, .06, .02, .02, .12, .07, -.1, .06, .16, .09, -.24, -.12, .42, 0, .0, .0], /* hands up, pushing off */
   fist: [1.42, 1.72, 1.0, .0, 1.45, 1.74, 1.0, 0, 1.48, 1.72, 1.0, 0, 1.5, 1.66, 1.0, .02, .62, -.18, -.5, .62, .78], /* thumb across the middle joints */
   point: [.06, .12, .08, .0, 1.2, 1.55, .9, 0, 1.3, 1.6, .9, 0, 1.35, 1.6, .9, 0, .5, -.05, -.3, .5, .5],

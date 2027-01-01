@@ -35,8 +35,14 @@ function armToQ(i, dt, x, y, z, q, ex, ey, ez, open, snap) {
 }
 function armsHide() { if (!ARMS.set) return; for (const a of ARMS.set) a.hand.visible = a.fore.visible = false; ARMS.leg.visible = false; for (const s of ARMS.s) { s.p.y = -.75; s.v.set(0, 0, 0); } }
 /* at your sides: low in the corners of your view, swinging as you walk, pumping when you run */
+/* arms that hang from your body, not from the screen: looking ahead you only catch a hand as it swings forward; look down and both are
+   there beside your legs. f: -1 swung back … 1 swung forward. The hand always follows the line of the forearm, so the wrist stays straight */
+function armHang(i, dt, s, f, br) {
+  const u = f > 0 ? mvEase(f) : 0, b = f < 0 ? -f : 0, hx = s * (.27 - .035 * u), hy = -.72 + .505 * u + .03 * b + br, hz = -.1 - .31 * u + .17 * b, ex = s * (.285 + .01 * u), ey = -.47 + .06 * u, ez = .05 - .1 * u + .13 * b;
+  const a = -P.pitch, c = Math.cos(a), n = Math.sin(a), rx = Math.atan2(hy - ey, ez - hz) + a; armTo(i, dt, hx, hy * c - hz * n, hy * n + hz * c, rx, Math.atan2(ex - hx, ez - hz + .2) * .25, s * -1.3, ex, ey * c - ez * n, ey * n + ez * c, 'rest');
+}
 function armsRest(dt) {
-  const mv = P.moving && P.onGround, run = P.sprinting, w = mv ? (run ? 1 : .55) : 0, ph = P.bob * .5, t = G.time; for (const i of [0, 1]) { const s = i ? 1 : -1, sw = Math.sin(ph) * s * w, br = Math.sin(t * 1.5 + i) * .004; if (run) armTo(i, dt, s * (.22 - sw * .03), -.2 + sw * .06 + br, -.4 - sw * .1, .55 + sw * .5, s * .35, s * .5, s * .36, -.5, .05, false); else armTo(i, dt, s * (.3 - Math.abs(sw) * .01), -.215 + Math.abs(sw) * .012 + br, -.43 - sw * .075, -.42 + sw * .35, s * .22, s * -.5, s * .4, -.46, .08, true); }
+  const mv = P.moving && P.onGround, run = P.sprinting, w = mv ? (run ? 1 : .55) : 0, ph = P.bob * .5, t = G.time; for (const i of [0, 1]) { const s = i ? 1 : -1, sw = Math.sin(ph) * s * w, br = Math.sin(t * 1.5 + i) * .004; if (run) armTo(i, dt, s * (.22 - sw * .03), -.2 + sw * .06 + br, -.4 - sw * .1, .55 + sw * .5, s * .35, s * .5, s * .36, -.5, .05, false); else armHang(i, dt, s, clamp(sw / .55, -1, 1) * Math.min(1, w * 1.8), br); }
 }
 function armsTick(dt) {
   if (!vmScene || !G) return; armsBuild(); const H = SL.hand, free = !P.inCar && P.alive && !G.ended, bare = !curW() && !P.card && !P.carry && !P.eat; if (ARMS.leg) ARMS.leg.visible = false; if (typeof FIST !== 'undefined' && FIST && FIST.parent) FIST.parent.remove(FIST); if (HANDSUP) HANDSUP.visible = false;

@@ -50,7 +50,9 @@ function musicEmbed(url) {
     if (/soundcloud\.com$/.test(h)) return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.trim())}&auto_play=true`;
   } catch (e) {} return null;
 }
-function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot || musicIndoors() || musicFight()); }
+function musicWanted() { return MUS.on && VIDEO.music > 0 && G && !G.ended && !G.paused && !CUT.on && !(typeof $ === 'function' && $('opts') && !$('opts').hidden) && (P.inCar || VIDEO.musicFoot || musicIndoors() || (musicFight() && musicWalls())); }
+/* on foot, music belongs to the building you are in (the fight music too): step outside and it stops */
+function musicWalls() { return (typeof INTERIOR !== 'undefined' && INTERIOR.on) || (typeof inBuilding === 'function' && !P.inCar && inBuilding(P.x, P.z, P.y || 0)); }
 /* inside buildings: the indoor playlist, quietly (24%) */
 const INDOOR_DEFAULT = 'https://music.youtube.com/playlist?list=PLA2XCIn1OV44'; /* Sunset Chill & Dance Remixes — plays at 24% indoors */
 if (typeof VIDEO !== 'undefined' && VIDEO.pl_indoor && /345eEKyGNyluygzMsS1n1H/.test(VIDEO.pl_indoor)) VIDEO.pl_indoor = null; /* the old Spotify default, if it got saved */
@@ -58,6 +60,8 @@ if (typeof VIDEO !== 'undefined' && VIDEO.pl_indoor && /345eEKyGNyluygzMsS1n1H/.
 function musicInside() { if (typeof INTERIOR !== 'undefined' && INTERIOR.on) return true; return typeof inBuilding === 'function' && typeof P !== 'undefined' && !P.inCar && inBuilding(P.x, P.z, P.y || 0) && !(G && ['assault', 'suv', 'escape', 'raid'].includes(G.phase)); }
 function musicIndoors() { return musicInside() && !!(VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT || (MUS.local.indoor && MUS.local.indoor.length)); }
 function musicTick() {
+  /* only ever one player: anything left over is shut off */
+  for (const f of document.querySelectorAll('iframe[title="music"]')) if (f !== MUS.frame) f.remove();
   if (G && !G.paused) moodTick(1 / 60);
   const indoor = musicIndoors() && !musicFight(), want = musicWanted(), u = indoor ? (VIDEO.pl_indoor != null ? VIDEO.pl_indoor : INDOOR_DEFAULT) : moodUrl(musMood());
   const mk = indoor ? 'indoor' : musMood(), loc = MUS.station > 0 || indoor ? (MUS.local[mk] && MUS.local[mk].length ? MUS.local[mk] : null) : null;
@@ -91,7 +95,7 @@ addEventListener('message', e => { if (!MUS.frame || e.source !== MUS.frame.cont
   if (d && (d.event === 'onStateChange' && d.info === 1 || d.event === 'infoDelivery' && d.info && d.info.playerState === 1)) { if (!MUS.playing && MUS.shown) { ytShow(false); try { lockPointer(); } catch (er) {} } MUS.playing = true; MUS.errs = 0; }
   if (d && d.event === 'onError' && ++MUS.errs <= 8) { ytSend('nextVideo'); return; } /* one song that can't play outside YouTube: skip it, not the whole playlist */
   if (d && d.event === 'onError') { MUS.failed[MUS.frameUrlSrc] = true; musicFrameClose(); toast('♪ YouTube won\'t play that playlist here (error ' + d.info + '). Playing Helix FM instead.', 4); } });
-function musicFrameClose() { if (MUS.frame) { MUS.frame.remove(); MUS.frame = null; MUS.frameUrl = ''; } clearInterval(MUS.hello); ytShow(false); }
+function musicFrameClose() { if (MUS.frame) { ytSend('stopVideo'); MUS.frame.remove(); MUS.frame = null; MUS.frameUrl = ''; } clearInterval(MUS.hello); ytShow(false); }
 /* the YouTube player only reports its state after we say hello, and it may load slowly: keep saying it until it answers */
 function ytSend(func, args) { try { MUS.frame && MUS.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} }
 function ytHello(f) { clearInterval(MUS.hello); let n = 0; const hi = () => { if (MUS.frame !== f || MUS.api || ++n > 40) { clearInterval(MUS.hello); return; } try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {} }; hi(); MUS.hello = setInterval(hi, 400); }

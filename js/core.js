@@ -107,13 +107,14 @@ const AU = {
       g.gain.value = .035 * this.alarmFall(); o.connect(g); g.connect(this.master); o.start(); l.start(); this.alarmNodes = [o, l, g];
     } else if (!on && this.alarmNodes) { this.alarmNodes[0].stop(); this.alarmNodes[1].stop(); this.alarmNodes = null; }
   },
-  // the lab's alarm is a real siren on the building: full volume inside, fading with distance outside, silent past ~260 m
+  // the lab's alarm is a real siren on the building: full volume inside, faint through the walls outside, silent past 45 m and in a car
   alarmFall() {
     if (typeof P === 'undefined' || !P) return 1; const x = P.inCar && typeof PCAR !== 'undefined' && PCAR ? PCAR.x : P.x, z = P.inCar && PCAR ? PCAR.z : P.z;
     if (typeof INTERIOR !== 'undefined' && INTERIOR.on) return 0;
     if (typeof inBuilding === 'function' && inBuilding(x, z, P.y || 0)) return 1;
+    if (P.inCar) return 0; /* not over the car radio */
     const dx = Math.max(0, Math.abs(x) - 32), dz = Math.max(0, z < -34 ? -34 - z : z - 24), d = Math.hypot(dx, dz);
-    return d > 260 ? 0 : .55 / (1 + (d / 30) ** 2) * (1 - d / 260);
+    return d > 45 ? 0 : .3 * (1 - d / 45) ** 2;
   },
   alarmTick() { if (this.alarmNodes) this.alarmNodes[2].gain.setTargetAtTime(.035 * this.alarmFall(), this.ctx.currentTime, .15); },
   engineSet(on, speed = 0) {

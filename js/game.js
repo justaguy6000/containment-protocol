@@ -1671,7 +1671,7 @@ function arriveBackupOld(n, swat) {
 // you killed an officer and lived a minute: units from other precincts converge on the institute
 function arriveRogueCops() {
   say('Dispatch', `All units, officer down at the Helix Institute. Precincts 4, 9 and 12 responding — suspect ${G.name} is armed and hostile.`, true, 6);
-  toast('Police from other stations are converging on the institute!', 4); AU.sirenSet(true, .04);
+  toast('Police from other stations are converging on the institute!', 4); AU.sirenSet(true, .04); later(9, () => { if (!P.inCar && !G.caught) AU.sirenSet(false); });
   const L = WANTED.lastPos || [P.x, P.z]; for (let i = 0; i < 4; i++) dispatchCar(L[0] + rand(-12, 12), L[1] + rand(-12, 12), { swat: i === 2 && WANTED.stars >= 3, crew: i === 2 ? 3 : 2, hunt: true, prefer: 'station' });
   const routes = [];
   routes.forEach((r, i) => { const V = makeVehicle(i % 2 ? 'police' : i === 2 ? 'swat' : 'interceptor'); V.lightsOn = true; V.arr = new Path(r, 8); V.s = 0; V.crewN = i === 2 ? 3 : 2; V.swat = i === 2; V.hunt = true;
