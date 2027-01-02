@@ -398,3 +398,9 @@ Already there before (render.js, world.js, actors.js, ragdoll.js): PBR, HDRI sky
 - Hotels and flats: `roomInfected` (30% of rooms, remembered in ROOMSTATE.zed). No lifts.
 - `fallRoll` (1 in 10 every 30 s): inside a building, half the time it's yours (`doomStart`, 10 s). Still inside: checkpoint, with the vial left in the street (`AFTER.dropAt`).
 - Test: ruins. Pictures: ruinShop ruinBeh ruinCafe ruinRoom ruinFlat ruinLobby ruinDown ruinFront.
+
+## Aftermath, part five (js/after5.js): the camp and noise
+- `deadCitySwitch` run twice in one session (Aftermath cheats) removed the cast and cart, and `buildCheckpoint` returned early. `campCheck` now puts back anybody or anything missing, once a second; a second start also resets kit, vial and bites.
+- Infected can't cross the gate line (`gateLine`), guards shoot from 55 m, no damage inside the camp. The marker hides on arrival and returns 60 m out (`CAMP.off`).
+- `NOISE.lvl` 0..1 (shots, collapses, shoved doors, sprinting, engines) drives `noiseCap` and `noiseGap` in `infectedTick`.
+- Test: camp. Pictures: campOnce campTwice campCart.

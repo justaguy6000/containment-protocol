@@ -578,15 +578,15 @@ function playInf(z_, k, once) {
 }
 function infectedTick(dt) {
   if (!AFTER.dead || !ASSETS.inf) return;
-  const inLabNow = inNavArea(P.x, P.z), cap = infectedCap() + (AFTER.vial ? 8 : 0) + (inLabNow ? 4 : 0);
+  const inLabNow = inNavArea(P.x, P.z), cap = noiseCap(infectedCap() + (AFTER.vial ? 8 : 0) + (inLabNow ? 4 : 0)); /* noise brings them (after5.js) */
   // spawn out of sight, 35–85 m away (in the lab: at nav points you can't see)
   AFTER.spawnT -= dt; const alive = AFTER.inf.filter(z => z.alive).length;
-  if (AFTER.spawnT <= 0 && alive < cap && AFTER.phase === 'mission' && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) { AFTER.spawnT = .5;
+  if (AFTER.spawnT <= 0 && alive < cap && AFTER.phase === 'mission' && !(typeof INTERIOR !== 'undefined' && INTERIOR.on)) { AFTER.spawnT = noiseGap();
     for (let tries = 0; tries < 6; tries++) { let x, z, y = 0;
       if (inLabNow && typeof NAV !== 'undefined' && NAV.length) { const n = NAV[Math.floor(Math.random() * NAV.length)]; x = n[0]; z = n[1]; y = n[2] || 0; if (Math.hypot(x - P.x, z - P.z) < 14) continue; }
       else { const a = rand(0, TAU), r = rand(35, 85); x = P.x + Math.sin(a) * r; z = P.z + Math.cos(a) * r; }
       if (AFTER_SAFE(x, z) || pointSolid(x, 1, z) || pointSolid(x, .3, z) || los(x, 1.6, z, P.x, P.y + 1.5, P.z)) continue;
-      spawnInfected(pickInfType(inLabNow), x, z, y); break; } }
+      const q = spawnInfected(pickInfType(inLabNow), x, z, y); if (q && noiseNow() > .45) q.alerted = 12; /* drawn by the racket */ break; } }
   const sees = (z_) => { const d = Math.hypot(z_.x - P.x, z_.z - P.z); if (d > 38 || !P.alive) return false; if (d < 4) return true; const a = Math.atan2(P.x - z_.x, P.z - z_.z); if (Math.abs(angWrap(a - z_.h)) > 1.5 && d > 9) return false; return los(z_.x, z_.y + 1.6, z_.z, P.x, (P.y || 0) + 1.4, P.z); };
   const heard = G.lastShot && G.time - G.lastShot[2] < .1 ? G.lastShot : null;
   for (let i = AFTER.inf.length - 1; i >= 0; i--) { const z_ = AFTER.inf[i], d = Math.hypot(z_.x - P.x, z_.z - P.z);
